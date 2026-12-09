@@ -16,10 +16,11 @@ import 'feature_verticals/verticals_module.dart';
 
 const String _envApiUrl = String.fromEnvironment('LAPASSION_API_URL');
 const String _envApiKey = String.fromEnvironment('LAPASSION_API_KEY');
+const bool _envSameOrigin = bool.fromEnvironment('LAPASSION_SAME_ORIGIN');
 
 void main() {
   final RecommendationGateway transport =
-      _envApiUrl.isNotEmpty && _envApiKey.isNotEmpty
+      _envApiKey.isNotEmpty && (_envApiUrl.isNotEmpty || _envSameOrigin)
           ? HttpRecommendationGateway(baseUrl: _envApiUrl, apiKey: _envApiKey)
           : MockRecommendationGateway();
   final OutboxRecommendationGateway outboxGateway = OutboxRecommendationGateway(

@@ -1,7 +1,7 @@
 name: lapassion_client
 description: La Passion 2.0 unified Flutter client (Web/Wasm PWA + Native Android/iOS).
 publish_to: "none"
-version: 0.0.1+1
+version: 1.0.0+1
 
 environment:
   sdk: ">=3.5.0 <4.0.0"
