@@ -12,7 +12,7 @@
 
     <artifactId>lp-persistence</artifactId>
     <name>La Passion 2.0 :: Persistence Adapter</name>
-    <description>PostgreSQL + PostGIS + Hibernate Panache (@TenantId) + Flyway adapter (populated in M1)</description>
+    <description>PostgreSQL + PostGIS + Hibernate Panache (@TenantId) + Flyway adapter</description>
 
     <dependencies>
         <dependency>
@@ -23,6 +23,32 @@
             <groupId>io.lapassion</groupId>
             <artifactId>lp-engine-api</artifactId>
         </dependency>
+
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-arc</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-hibernate-orm-panache</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-jdbc-postgresql</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-flyway</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-jackson</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.hibernate.orm</groupId>
+            <artifactId>hibernate-spatial</artifactId>
+        </dependency>
+
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
