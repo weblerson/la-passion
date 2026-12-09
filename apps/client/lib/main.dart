@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'core_contracts/dtos.dart';
 import 'core_contracts/mock_recommendation_gateway.dart';

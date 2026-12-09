@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Shared visual tokens for the La Passion 2.0 adaptive Mobile + PWA shell.
 class LaPassionTheme {
