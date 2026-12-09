@@ -135,6 +135,21 @@ public class PostgresEventRepository implements EventRepositoryPort {
                 .toList();
     }
 
+    @Override
+    public List<BehavioralEvent> listRecentForTenant(UUID tenantId, int limit) {
+        if (limit <= 0) {
+            return List.of();
+        }
+        return BehavioralEventEntity.<BehavioralEventEntity>find(
+                        "tenantId = ?1",
+                        Sort.descending("occurredAt").and("acceptedAt"),
+                        tenantId)
+                .range(0, limit - 1)
+                .stream()
+                .map(BehavioralEventEntity::toDomain)
+                .toList();
+    }
+
     private IngestionOutcome findExistingByIdempotencyKey(UUID tenantId, String idempotencyKey) {
         Object[] row =
                 (Object[])
