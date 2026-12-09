@@ -1,0 +1,13 @@
+.git
+.github
+.vscode
+.devcontainer
+.kb
+docs
+backend/*/target
+backend/.mvn/wrapper/*.jar
+apps/client/build
+apps/client/.dart_tool
+apps/client/android/.gradle
+apps/client/ios/Pods
+*.log

@@ -1,4 +1,4 @@
-.PHONY: help setup-hooks setup-vscode db-up db-down run-api run-pwa check-kb check-diagrams check-article check-backend check-client check
+.PHONY: help setup-hooks setup-vscode db-up db-down run-api run-pwa up-demo down-demo verify-e2e check-kb check-diagrams check-article check-backend check-client check
 
 help: ## Show available workspace tasks
 	@grep -E '^[a-zA-Z0-9_-]+:.*?## .*$$' $(MAKEFILE_LIST) | \
@@ -105,3 +105,41 @@ run-pwa: ## Run Flutter Web/Wasm PWA in Chrome
 		echo "Flutter SDK not found in PATH or $$HOME/flutter/bin/flutter."; exit 1; \
 	fi; \
 	(cd apps/client && "$$FLUTTER_BIN" run -d chrome --wasm)
+
+up-demo: ## Build and start lean production Compose stack (PostGIS + Quarkus + Nginx Wasm PWA) and seed demo tenants
+	@set -e; \
+	if command -v docker >/dev/null 2>&1 && [ -w /var/run/docker.sock ]; then \
+		CLI=docker; \
+	elif command -v podman >/dev/null 2>&1; then \
+		CLI=podman; \
+	else \
+		echo "Neither writable Docker daemon nor Podman found."; exit 1; \
+	fi; \
+	$$CLI compose -f infra/docker-compose.prod.yml up -d --build; \
+	i=0; \
+	until $$CLI exec lapassion-prod-api wget -qO- http://127.0.0.1:8080/readyz >/dev/null 2>&1; do \
+		i=$$((i + 1)); \
+		if [ "$$i" -ge 60 ]; then \
+			echo "ERROR: lapassion-prod-api failed to become ready within 120s."; \
+			$$CLI logs --tail 50 lapassion-prod-api || true; \
+			exit 1; \
+		fi; \
+		sleep 2; \
+	done; \
+	$$CLI exec -i lapassion-prod-postgis psql -U "$${POSTGRES_USER:-lapassion}" -d "$${POSTGRES_DB:-lapassion}" < infra/seed/00-init-demo-tenants.sql; \
+	python3 infra/seed/seed_demo.py
+	@echo ""
+	@echo "La Passion 2.0 Demo Stack READY:"
+	@echo "  • Web/Wasm PWA : http://localhost:$${LAPASSION_WEB_PORT:-8088}/"
+	@echo "  • Swagger UI   : http://localhost:$${LAPASSION_WEB_PORT:-8088}/q/swagger-ui"
+	@echo "  • Prometheus   : http://localhost:$${LAPASSION_WEB_PORT:-8088}/q/metrics"
+
+down-demo: ## Stop lean production Compose stack
+	@if command -v docker >/dev/null 2>&1 && [ -w /var/run/docker.sock ]; then \
+		docker compose -f infra/docker-compose.prod.yml down; \
+	elif command -v podman >/dev/null 2>&1; then \
+		podman compose -f infra/docker-compose.prod.yml down; \
+	fi
+
+verify-e2e: ## Run M5.2 E2E smoke, p95 < 100 ms latency, and < 350 MB RAM budget gates
+	python3 infra/scripts/verify_e2e.py
