@@ -24,7 +24,7 @@
         <mxCell id="leg_infra" value="Lean Container Infrastructure (Docker / PostGIS)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f3e8ff;strokeColor=#9333ea;fontStyle=1;fontSize=11;" vertex="1" parent="1">
           <mxGeometry x="960" y="80" width="300" height="30" as="geometry" />
         </mxCell>
-        <mxCell id="leg_stage" value="Iteration Status: Architecture Locked (Next: M0)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#475569;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+        <mxCell id="leg_stage" value="Iteration Status: M0 Completed (v0.0.1) • Next: M1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontStyle=1;fontSize=11;" vertex="1" parent="1">
           <mxGeometry x="1280" y="80" width="320" height="30" as="geometry" />
         </mxCell>
 
@@ -33,7 +33,7 @@
           <mxGeometry x="40" y="135" width="460" height="720" as="geometry" />
         </mxCell>
 
-        <mxCell id="c_design" value="core_design (M3.1)&#xa;Adaptive Mobile/Projector Shell&#xa;Dark/Light Theme • PT-BR / EN-US i18n" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dbeafe;strokeColor=#2563eb;fontSize=12;" vertex="1" parent="zone_client">
+        <mxCell id="c_design" value="core_design [M0 Shell / M3.1]&#xa;Adaptive Mobile/Projector Shell&#xa;Dark/Light Theme • PT-BR / EN-US i18n" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dbeafe;strokeColor=#2563eb;fontSize=12;" vertex="1" parent="zone_client">
           <mxGeometry x="30" y="55" width="400" height="70" as="geometry" />
         </mxCell>
 
@@ -49,15 +49,15 @@
           <mxGeometry x="30" y="350" width="400" height="75" as="geometry" />
         </mxCell>
 
-        <mxCell id="c_port" value="core_contracts: RecommendationGateway (Port) (M3.2)&#xa;Decouples all UI features from network &amp; backend state" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontSize=12;fontStyle=1;" vertex="1" parent="zone_client">
+        <mxCell id="c_port" value="core_contracts: RecommendationGateway [M0 Done]&#xa;Decouples all UI features from network &amp; backend state" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontSize=12;fontStyle=1;" vertex="1" parent="zone_client">
           <mxGeometry x="30" y="460" width="400" height="70" as="geometry" />
         </mxCell>
 
-        <mxCell id="c_mock" value="MockRecommendationGateway&#xa;Deterministic Offline Personas&#xa;(Non-Blocking UI Dev &amp; Fallback)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontSize=11;" vertex="1" parent="zone_client">
+        <mxCell id="c_mock" value="MockRecommendationGateway&#xa;[M0 Done] Offline Personas&#xa;(Non-Blocking UI Dev &amp; Fallback)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontSize=11;" vertex="1" parent="zone_client">
           <mxGeometry x="30" y="575" width="190" height="95" as="geometry" />
         </mxCell>
 
-        <mxCell id="c_http" value="HttpRecommendationGateway&#xa;REST /v1 Client + X-API-Key&#xa;+ Offline Outbox Queue (M4.3)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dbeafe;strokeColor=#2563eb;fontSize=11;fontStyle=1;" vertex="1" parent="zone_client">
+        <mxCell id="c_http" value="HttpRecommendationGateway&#xa;[M0 Port] REST /v1 Client&#xa;+ Offline Outbox Queue (M4.3)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dbeafe;strokeColor=#2563eb;fontSize=11;fontStyle=1;" vertex="1" parent="zone_client">
           <mxGeometry x="240" y="575" width="190" height="95" as="geometry" />
         </mxCell>
 
@@ -82,7 +82,7 @@
           <mxGeometry x="535" y="290" width="210" height="410" as="geometry" />
         </mxCell>
 
-        <mxCell id="oas_box" value="contracts/openapi/&#xa;openapi-v1.yaml (M0.2)&#xa;&#xa;• POST /v1/events&#xa;• POST /v1/events/batch&#xa;• POST /v1/recommendations/query&#xa;• POST /v1/feedback&#xa;• GET /v1/users/{id}/clusters&#xa;• DELETE /v1/users/{id} (LGPD)&#xa;• RFC 9457 Error Envelope" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;fontSize=11;align=left;spacingLeft=10;fontStyle=1;" vertex="1" parent="zone_contract">
+        <mxCell id="oas_box" value="contracts/openapi/&#xa;openapi-v1.yaml [M0 Done]&#xa;&#xa;• POST /v1/events&#xa;• POST /v1/events/batch&#xa;• POST /v1/recommendations/query&#xa;• POST /v1/feedback&#xa;• GET /v1/users/{id}/clusters&#xa;• DELETE /v1/users/{id} (LGPD)&#xa;• RFC 9457 Error Envelope" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;fontSize=11;align=left;spacingLeft=10;fontStyle=1;" vertex="1" parent="zone_contract">
           <mxGeometry x="15" y="55" width="180" height="230" as="geometry" />
         </mxCell>
 
@@ -99,15 +99,15 @@
           <mxGeometry x="780" y="135" width="820" height="550" as="geometry" />
         </mxCell>
 
-        <mxCell id="b_api" value="lp-api (Quarkus REST /v1 Adapter) (M0.4 / M1 / M4)&#xa;Hashed X-API-Key Filter → TenantContext • Bean Validation&#xa;Caffeine Profile Cache • SmallRye OpenAPI • /healthz &amp; /q/metrics" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dbeafe;strokeColor=#2563eb;fontSize=12;fontStyle=1;" vertex="1" parent="zone_backend">
+        <mxCell id="b_api" value="lp-api (Quarkus 3.40.2 /v1) [M0 Probes Done]&#xa;/healthz, /readyz, /q/openapi &amp; Virtual Threads&#xa;M1+: Auth Filter • Bean Validation • Metrics" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dbeafe;strokeColor=#2563eb;fontSize=12;fontStyle=1;" vertex="1" parent="zone_backend">
           <mxGeometry x="30" y="60" width="360" height="100" as="geometry" />
         </mxCell>
 
-        <mxCell id="b_domain" value="lp-domain (100% Pure Java) (M0.2 / M2.1)&#xa;Tenant, EndUser, CatalogItem, BehavioralEvent, GeoPoint (WGS84)&#xa;Local TZ Cyclical Time (sin/cos), Haversine &amp; Recency Decay" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontSize=12;fontStyle=1;" vertex="1" parent="zone_backend">
+        <mxCell id="b_domain" value="lp-domain (100% Pure Java) [M0 Done]&#xa;Tenant, EndUser, CatalogItem, BehavioralEvent, GeoPoint (WGS84)&#xa;Local TZ Resolution, Haversine &amp; Validation Invariants" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontSize=12;fontStyle=1;" vertex="1" parent="zone_backend">
           <mxGeometry x="430" y="60" width="360" height="100" as="geometry" />
         </mxCell>
 
-        <mxCell id="b_spi" value="lp-engine-api (100% Pure Java Hexagonal SPI) (M0.2)&#xa;ScoringEngine • ClusteringProvider • Repository Ports&#xa;+ Shared ScoringEngineContractTest" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontSize=12;fontStyle=1;" vertex="1" parent="zone_backend">
+        <mxCell id="b_spi" value="lp-engine-api (100% Pure Java Hexagonal SPI) [M0 Done]&#xa;ScoringEngine • ClusteringProvider • Repository Ports&#xa;+ Shared ScoringEngineContractTest" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontSize=12;fontStyle=1;" vertex="1" parent="zone_backend">
           <mxGeometry x="220" y="205" width="390" height="90" as="geometry" />
         </mxCell>
 
@@ -115,7 +115,7 @@
           <mxGeometry x="30" y="355" width="230" height="110" as="geometry" />
         </mxCell>
 
-        <mxCell id="b_base" value="lp-engine-baseline (Tier 0) (M2.2)&#xa;Zero-Dependency Frequency + Decay&#xa;Cold-Start Ladder &amp; Permanent Shim" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontSize=11;fontStyle=1;" vertex="1" parent="zone_backend">
+        <mxCell id="b_base" value="lp-engine-baseline (Tier 0) [M0 Done]&#xa;Cyclical Time + Exponential Decay&#xa;Cold-Start Ladder &amp; Permanent Shim" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontSize=11;fontStyle=1;" vertex="1" parent="zone_backend">
           <mxGeometry x="295" y="355" width="235" height="110" as="geometry" />
         </mxCell>
 
