@@ -93,4 +93,18 @@ class HttpRecommendationGateway implements RecommendationGateway {
         jsonDecode(response.body) as Map<String, dynamic>;
     return UserClustersResponseDto.fromJson(decoded);
   }
+
+  @override
+  Future<MetricsSummaryDto> fetchMetricsSummary({int windowHours = 24}) async {
+    final Uri uri = Uri.parse(
+      '$baseUrl/v1/metrics/summary?window_hours=$windowHours',
+    );
+    final http.Response response = await _client.get(uri, headers: _headers);
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw StateError('Metrics summary failed (${response.statusCode})');
+    }
+    final Map<String, dynamic> decoded =
+        jsonDecode(response.body) as Map<String, dynamic>;
+    return MetricsSummaryDto.fromJson(decoded);
+  }
 }

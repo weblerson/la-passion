@@ -37,6 +37,19 @@ class RequestContextDto {
     return occurredAt.toLocal();
   }
 
+  factory RequestContextDto.fromJson(Map<String, dynamic> json) {
+    final Object? rawOrigin = json['origin'];
+    return RequestContextDto(
+      occurredAt: DateTime.parse(json['occurred_at'] as String),
+      timezone: json['timezone'] as String?,
+      utcOffsetMinutes: (json['utc_offset_minutes'] as num?)?.toInt(),
+      origin: rawOrigin is Map<String, dynamic>
+          ? GeoPointDto.fromJson(rawOrigin)
+          : null,
+      channel: json['channel'] as String?,
+    );
+  }
+
   Map<String, dynamic> toJson() => <String, dynamic>{
         'occurred_at': occurredAt.toUtc().toIso8601String(),
         if (timezone != null) 'timezone': timezone,
@@ -80,6 +93,19 @@ class IngestEventRequestDto {
   final String itemId;
   final RequestContextDto context;
   final double weight;
+
+  factory IngestEventRequestDto.fromJson(Map<String, dynamic> json) {
+    return IngestEventRequestDto(
+      idempotencyKey: json['idempotency_key'] as String?,
+      externalUserId: json['external_user_id'] as String,
+      eventType: json['event_type'] as String,
+      itemId: json['item_id'] as String,
+      context: RequestContextDto.fromJson(
+        json['context'] as Map<String, dynamic>,
+      ),
+      weight: (json['weight'] as num?)?.toDouble() ?? 1.0,
+    );
+  }
 
   Map<String, dynamic> toJson() => <String, dynamic>{
         if (idempotencyKey != null) 'idempotency_key': idempotencyKey,
@@ -226,6 +252,55 @@ class UserClustersResponseDto {
           .whereType<Map<String, dynamic>>()
           .map(ClusterSummaryDto.fromJson)
           .toList(),
+    );
+  }
+}
+
+class MetricsSummaryDto {
+  const MetricsSummaryDto({
+    required this.windowHours,
+    required this.totalQueries,
+    required this.impressions,
+    required this.acceptedCount,
+    required this.dismissedCount,
+    required this.overriddenCount,
+    required this.acceptanceRateAt1,
+    required this.acceptanceRateAtK,
+    required this.fallbackRatio,
+    required this.cacheHitRatio,
+    required this.latencyP50Ms,
+    required this.latencyP95Ms,
+  });
+
+  final int windowHours;
+  final int totalQueries;
+  final int impressions;
+  final int acceptedCount;
+  final int dismissedCount;
+  final int overriddenCount;
+  final double acceptanceRateAt1;
+  final double acceptanceRateAtK;
+  final double fallbackRatio;
+  final double cacheHitRatio;
+  final double latencyP50Ms;
+  final double latencyP95Ms;
+
+  factory MetricsSummaryDto.fromJson(Map<String, dynamic> json) {
+    return MetricsSummaryDto(
+      windowHours: (json['window_hours'] as num?)?.toInt() ?? 24,
+      totalQueries: (json['total_queries'] as num?)?.toInt() ?? 0,
+      impressions: (json['impressions'] as num?)?.toInt() ?? 0,
+      acceptedCount: (json['accepted_count'] as num?)?.toInt() ?? 0,
+      dismissedCount: (json['dismissed_count'] as num?)?.toInt() ?? 0,
+      overriddenCount: (json['overridden_count'] as num?)?.toInt() ?? 0,
+      acceptanceRateAt1:
+          (json['acceptance_rate_at_1'] as num?)?.toDouble() ?? 0.0,
+      acceptanceRateAtK:
+          (json['acceptance_rate_at_k'] as num?)?.toDouble() ?? 0.0,
+      fallbackRatio: (json['fallback_ratio'] as num?)?.toDouble() ?? 0.0,
+      cacheHitRatio: (json['cache_hit_ratio'] as num?)?.toDouble() ?? 0.0,
+      latencyP50Ms: (json['latency_p50_ms'] as num?)?.toDouble() ?? 0.0,
+      latencyP95Ms: (json['latency_p95_ms'] as num?)?.toDouble() ?? 0.0,
     );
   }
 }

@@ -1,11 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core_contracts/dtos.dart';
+import '../core_contracts/location_context_port.dart';
 import '../core_design/app_localizations.dart';
 import '../core_design/app_theme.dart';
 import '../feature_verticals/verticals_module.dart';
 
-/// Interactive Time-Travel Context Lab + SMILE Cluster Inspector for extension demos.
+/// Interactive Time-Travel Context Lab + SMILE Cluster Inspector + Mobile Telemetry & Outbox.
 class SimulatorLabPane extends StatelessWidget {
   const SimulatorLabPane({
     super.key,
@@ -16,10 +17,18 @@ class SimulatorLabPane extends StatelessWidget {
     required this.originPreset,
     required this.recommendationsResult,
     required this.clustersResult,
+    this.metricsSummary,
+    this.useDeviceGps = false,
+    this.locationResolution,
+    this.simulateOffline = false,
+    this.pendingOutboxCount = 0,
     required this.onMinuteChanged,
     required this.onDayChanged,
     required this.onPersonaChanged,
     required this.onOriginChanged,
+    this.onUseDeviceGpsChanged,
+    this.onSimulateOfflineChanged,
+    this.onFlushOutbox,
     this.showControls = true,
     this.showClusters = true,
   });
@@ -31,10 +40,18 @@ class SimulatorLabPane extends StatelessWidget {
   final ManausOriginPreset originPreset;
   final RecommendationResultDto? recommendationsResult;
   final UserClustersResponseDto? clustersResult;
+  final MetricsSummaryDto? metricsSummary;
+  final bool useDeviceGps;
+  final LocationResolution? locationResolution;
+  final bool simulateOffline;
+  final int pendingOutboxCount;
   final ValueChanged<int> onMinuteChanged;
   final ValueChanged<int> onDayChanged;
   final ValueChanged<DemoPersona> onPersonaChanged;
   final ValueChanged<ManausOriginPreset> onOriginChanged;
+  final ValueChanged<bool>? onUseDeviceGpsChanged;
+  final ValueChanged<bool>? onSimulateOfflineChanged;
+  final VoidCallback? onFlushOutbox;
   final bool showControls;
   final bool showClusters;
 
@@ -53,9 +70,86 @@ class SimulatorLabPane extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       children: <Widget>[
         if (showControls) ...<Widget>[
+          if (onUseDeviceGpsChanged != null ||
+              onSimulateOfflineChanged != null) ...<Widget>[
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 10,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 6,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: <Widget>[
+                        if (onUseDeviceGpsChanged != null)
+                          FilterChip(
+                            avatar: Icon(
+                              useDeviceGps
+                                  ? Icons.gps_fixed_rounded
+                                  : Icons.pin_drop_rounded,
+                              size: 15,
+                            ),
+                            label: Text(
+                              useDeviceGps
+                                  ? strings.originModeDeviceGps
+                                  : strings.originModeDemo,
+                              style: const TextStyle(fontSize: 12),
+                            ),
+                            visualDensity: VisualDensity.compact,
+                            selected: useDeviceGps,
+                            onSelected: onUseDeviceGpsChanged,
+                          ),
+                        if (onSimulateOfflineChanged != null)
+                          FilterChip(
+                            avatar: Icon(
+                              simulateOffline
+                                  ? Icons.cloud_off_rounded
+                                  : Icons.cloud_done_rounded,
+                              size: 15,
+                            ),
+                            label: Text(
+                              strings.simulateOfflineLabel,
+                              style: const TextStyle(fontSize: 12),
+                            ),
+                            visualDensity: VisualDensity.compact,
+                            selected: simulateOffline,
+                            onSelected: onSimulateOfflineChanged,
+                          ),
+                        if (onFlushOutbox != null)
+                          ActionChip(
+                            avatar: const Icon(Icons.sync_rounded, size: 15),
+                            label: Text(
+                              '${strings.syncNowLabel} ($pendingOutboxCount)',
+                              style: const TextStyle(fontSize: 12),
+                            ),
+                            visualDensity: VisualDensity.compact,
+                            onPressed: onFlushOutbox,
+                          ),
+                      ],
+                    ),
+                    if (locationResolution != null) ...<Widget>[
+                      const SizedBox(height: 6),
+                      Text(
+                        _gpsStatusText(locationResolution!),
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: scheme.onSurface.withValues(alpha: 0.72),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+          ],
           Card(
             child: Padding(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(14),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
@@ -181,7 +275,7 @@ class SimulatorLabPane extends StatelessWidget {
                         ManausOriginPreset.values.map((ManausOriginPreset o) {
                       return ChoiceChip(
                         label: Text(o.label),
-                        selected: originPreset == o,
+                        selected: !useDeviceGps && originPreset == o,
                         onSelected: (_) => onOriginChanged(o),
                       );
                     }).toList(),
@@ -190,10 +284,94 @@ class SimulatorLabPane extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 12),
         ],
         if (showClusters) _buildClusterInspector(context),
+        if (showClusters && metricsSummary != null) ...<Widget>[
+          const SizedBox(height: 14),
+          _buildMetricsSummaryCard(context, metricsSummary!),
+        ],
       ],
+    );
+  }
+
+  String _gpsStatusText(LocationResolution resolution) {
+    final String sourceLabel = switch (resolution.source) {
+      LocationSource.deviceGps => strings.gpsSourceDevice,
+      LocationSource.demoOverride => strings.gpsSourceDemo,
+      LocationSource.manualFallback => strings.gpsSourceFallback,
+    };
+    return '$sourceLabel (${resolution.origin.lat.toStringAsFixed(4)}, ${resolution.origin.lon.toStringAsFixed(4)})';
+  }
+
+  Widget _buildMetricsSummaryCard(
+    BuildContext context,
+    MetricsSummaryDto summary,
+  ) {
+    final ThemeData theme = Theme.of(context);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Row(
+              children: <Widget>[
+                Icon(
+                  Icons.insights_rounded,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    strings.onlineMetricsTitle,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              children: <Widget>[
+                Chip(
+                  label: Text(
+                    '${strings.acceptAt1Label}: ${(summary.acceptanceRateAt1 * 100).toStringAsFixed(0)}%',
+                    style: const TextStyle(fontSize: 12),
+                  ),
+                ),
+                Chip(
+                  label: Text(
+                    '${strings.acceptAtKLabel}: ${(summary.acceptanceRateAtK * 100).toStringAsFixed(0)}%',
+                    style: const TextStyle(fontSize: 12),
+                  ),
+                ),
+                Chip(
+                  label: Text(
+                    '${strings.dismissedCountLabel}: ${summary.dismissedCount}',
+                    style: const TextStyle(fontSize: 12),
+                  ),
+                ),
+                Chip(
+                  label: Text(
+                    '${strings.cacheHitLabel}: ${(summary.cacheHitRatio * 100).toStringAsFixed(0)}%',
+                    style: const TextStyle(fontSize: 12),
+                  ),
+                ),
+                Chip(
+                  label: Text(
+                    'p50: ${summary.latencyP50Ms.toStringAsFixed(1)} ms',
+                    style: const TextStyle(fontSize: 12),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
     );
   }
 

@@ -53,6 +53,40 @@ class AppStrings {
       ? 'Destino "$name" selecionado — evento + feedback aceito!'
       : 'Selected "$name" — behavioral event + accepted feedback logged!';
 
+  String get dismissTooltip =>
+      _pt ? 'Dispensar sugestão' : 'Dismiss suggestion';
+  String dismissedFeedbackBanner(String name) => _pt
+      ? 'Sugestão "$name" dispensada — cooldown aplicado!'
+      : 'Dismissed "$name" — cooldown applied!';
+  String get queuedOfflineSuffix =>
+      _pt ? ' (enfileirado no Outbox offline)' : ' (queued in offline outbox)';
+
+  String get originModeDemo => _pt ? 'Pino Demo' : 'Demo Pin';
+  String get originModeDeviceGps => _pt ? 'GPS Real' : 'Device GPS';
+  String get gpsSourceDevice => _pt ? 'GPS nativo ativo' : 'Live device GPS';
+  String get gpsSourceDemo => _pt ? 'Pino simulado' : 'Simulated pin';
+  String get gpsSourceFallback =>
+      _pt ? 'Fallback manual (GPS indisponível)' : 'Manual fallback (GPS unavailable)';
+
+  String get outboxSectionTitle =>
+      _pt ? 'Telemetria, Outbox Offline & GPS' : 'Telemetry, Offline Outbox & GPS';
+  String get simulateOfflineLabel =>
+      _pt ? 'Modo Offline (Outbox)' : 'Offline Mode (Outbox)';
+  String get syncNowLabel => _pt ? 'Sincronizar' : 'Sync Now';
+  String pendingEventsLabel(int count) => _pt
+      ? '$count pendente(s) para envio'
+      : '$count pending sync';
+  String syncedOutboxBanner(int events, int feedback) => _pt
+      ? 'Outbox sincronizado: $events evento(s), $feedback feedback(s).'
+      : 'Outbox synced: $events event(s), $feedback feedback item(s).';
+
+  String get onlineMetricsTitle =>
+      _pt ? 'Métricas Online (Ciclo Fechado)' : 'Online Metrics (Closed Loop)';
+  String get acceptAt1Label => _pt ? 'Aceite @1' : 'Accept @1';
+  String get acceptAtKLabel => _pt ? 'Aceite @K' : 'Accept @K';
+  String get cacheHitLabel => _pt ? 'Cache Hit' : 'Cache Hit';
+  String get dismissedCountLabel => _pt ? 'Dispensados' : 'Dismissed';
+
   String get timeTravelTitle =>
       _pt ? 'Simulador Time-Travel & Contexto' : 'Time-Travel & Context Lab';
   String get simulatedClock =>
@@ -122,6 +156,10 @@ class AppStrings {
       'recent_destination' || 'recent_choice' =>
         _pt ? 'Escolha recente' : 'Recent choice',
       'fallback_popular' => _pt ? 'Popular no tenant' : 'Tenant popular',
+      'feedback_dismiss_cooldown' =>
+        _pt ? 'Cooldown pós-dispensa' : 'Dismiss cooldown',
+      'feedback_accepted_boost' =>
+        _pt ? 'Reforço de aceite' : 'Accepted boost',
       _ => code,
     };
   }

@@ -14,6 +14,8 @@ class MobilityShowcasePane extends StatelessWidget {
     required this.strings,
     required this.vertical,
     required this.originPreset,
+    this.activeOriginPoint,
+    this.originBadgeLabel,
     required this.searchText,
     required this.onSearchChanged,
     required this.onVerticalChanged,
@@ -22,12 +24,15 @@ class MobilityShowcasePane extends StatelessWidget {
     required this.isLoading,
     required this.selectedItemId,
     required this.onSelectRecommendation,
+    this.onDismissRecommendation,
     required this.useNetworkMapTiles,
   });
 
   final AppStrings strings;
   final DemoVertical vertical;
   final ManausOriginPreset originPreset;
+  final GeoPointDto? activeOriginPoint;
+  final String? originBadgeLabel;
   final String searchText;
   final ValueChanged<String> onSearchChanged;
   final ValueChanged<DemoVertical> onVerticalChanged;
@@ -36,6 +41,7 @@ class MobilityShowcasePane extends StatelessWidget {
   final bool isLoading;
   final String? selectedItemId;
   final ValueChanged<ScoredRecommendationDto> onSelectRecommendation;
+  final ValueChanged<ScoredRecommendationDto>? onDismissRecommendation;
   final bool useNetworkMapTiles;
 
   @override
@@ -72,7 +78,7 @@ class MobilityShowcasePane extends StatelessWidget {
             Chip(
               avatar: Icon(Icons.near_me, size: 16, color: scheme.primary),
               label: Text(
-                originPreset.label,
+                originBadgeLabel ?? originPreset.label,
                 style: const TextStyle(fontSize: 12),
               ),
               visualDensity: VisualDensity.compact,
@@ -103,7 +109,7 @@ class MobilityShowcasePane extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         MobilityMapCard(
-          origin: originPreset.point,
+          origin: activeOriginPoint ?? originPreset.point,
           recommendations: filtered,
           clusters:
               clustersResult?.clusters ?? const <ClusterSummaryDto>[],
@@ -151,6 +157,9 @@ class MobilityShowcasePane extends StatelessWidget {
               strings: strings,
               isSelected: item.itemId == selectedItemId,
               onTap: () => onSelectRecommendation(item),
+              onDismiss: onDismissRecommendation == null
+                  ? null
+                  : () => onDismissRecommendation!(item),
             ),
           ),
       ],
@@ -164,12 +173,14 @@ class _RecommendationCard extends StatelessWidget {
     required this.strings,
     required this.isSelected,
     required this.onTap,
+    this.onDismiss,
   });
 
   final ScoredRecommendationDto item;
   final AppStrings strings;
   final bool isSelected;
   final VoidCallback onTap;
+  final VoidCallback? onDismiss;
 
   @override
   Widget build(BuildContext context) {
@@ -235,8 +246,8 @@ class _RecommendationCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
                       Container(
                         padding: const EdgeInsets.symmetric(
@@ -259,6 +270,24 @@ class _RecommendationCard extends StatelessWidget {
                           ),
                         ),
                       ),
+                      if (onDismiss != null) ...<Widget>[
+                        const SizedBox(width: 4),
+                        IconButton(
+                          tooltip: strings.dismissTooltip,
+                          visualDensity: VisualDensity.compact,
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(
+                            minWidth: 28,
+                            minHeight: 28,
+                          ),
+                          icon: Icon(
+                            Icons.close_rounded,
+                            size: 16,
+                            color: scheme.onSurface.withValues(alpha: 0.65),
+                          ),
+                          onPressed: onDismiss,
+                        ),
+                      ],
                     ],
                   ),
                 ],

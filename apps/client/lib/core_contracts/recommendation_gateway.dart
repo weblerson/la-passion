@@ -17,4 +17,6 @@ abstract interface class RecommendationGateway {
   });
 
   Future<UserClustersResponseDto> fetchUserClusters(String externalUserId);
+
+  Future<MetricsSummaryDto> fetchMetricsSummary({int windowHours = 24});
 }

@@ -3,7 +3,10 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import 'core_contracts/dtos.dart';
+import 'core_contracts/http_recommendation_gateway.dart';
+import 'core_contracts/location_context_port.dart';
 import 'core_contracts/mock_recommendation_gateway.dart';
+import 'core_contracts/offline_outbox.dart';
 import 'core_contracts/recommendation_gateway.dart';
 import 'core_design/app_localizations.dart';
 import 'core_design/app_theme.dart';
@@ -11,8 +14,24 @@ import 'feature_mobility/mobility_module.dart';
 import 'feature_simulator/simulator_module.dart';
 import 'feature_verticals/verticals_module.dart';
 
+const String _envApiUrl = String.fromEnvironment('LAPASSION_API_URL');
+const String _envApiKey = String.fromEnvironment('LAPASSION_API_KEY');
+
 void main() {
-  runApp(LaPassionApp(gateway: MockRecommendationGateway()));
+  final RecommendationGateway transport =
+      _envApiUrl.isNotEmpty && _envApiKey.isNotEmpty
+          ? HttpRecommendationGateway(baseUrl: _envApiUrl, apiKey: _envApiKey)
+          : MockRecommendationGateway();
+  final OutboxRecommendationGateway outboxGateway = OutboxRecommendationGateway(
+    delegate: transport,
+    store: SharedPreferencesOutboxStore(),
+  );
+  runApp(
+    LaPassionApp(
+      gateway: outboxGateway,
+      locationPort: const GeolocatorLocationAdapter(),
+    ),
+  );
 }
 
 /// Root adaptive Flutter shell (Web/Wasm PWA + Native Android/iOS) decoupled via RecommendationGateway.
@@ -20,11 +39,13 @@ class LaPassionApp extends StatefulWidget {
   const LaPassionApp({
     super.key,
     required this.gateway,
+    this.locationPort = const GeolocatorLocationAdapter(),
     this.initialLocale = AppLocale.ptBr,
     this.enableNetworkMapTiles = true,
   });
 
   final RecommendationGateway gateway;
+  final LocationContextPort locationPort;
   final AppLocale initialLocale;
   final bool enableNetworkMapTiles;
 
@@ -46,6 +67,7 @@ class _LaPassionAppState extends State<LaPassionApp> {
       themeMode: _themeMode,
       home: AdaptiveShowcasePage(
         gateway: widget.gateway,
+        locationPort: widget.locationPort,
         locale: _locale,
         isDarkMode: _themeMode == ThemeMode.dark,
         enableNetworkMapTiles: widget.enableNetworkMapTiles,
@@ -71,6 +93,7 @@ class AdaptiveShowcasePage extends StatefulWidget {
   const AdaptiveShowcasePage({
     super.key,
     required this.gateway,
+    required this.locationPort,
     required this.locale,
     required this.isDarkMode,
     required this.enableNetworkMapTiles,
@@ -79,6 +102,7 @@ class AdaptiveShowcasePage extends StatefulWidget {
   });
 
   final RecommendationGateway gateway;
+  final LocationContextPort locationPort;
   final AppLocale locale;
   final bool isDarkMode;
   final bool enableNetworkMapTiles;
@@ -97,17 +121,43 @@ class _AdaptiveShowcasePageState extends State<AdaptiveShowcasePage> {
   int _dayOfWeek = DateTime.wednesday;
   String _searchText = '';
   int _mobileTabIndex = 0;
+  bool _useDeviceGps = false;
+  LocationResolution? _locationResolution;
 
   RecommendationResultDto? _recommendationsResult;
   UserClustersResponseDto? _clustersResult;
+  MetricsSummaryDto? _metricsSummary;
   String? _selectedItemId;
   bool _isLoading = false;
   int _requestGeneration = 0;
 
+  OutboxRecommendationGateway? get _outboxGateway =>
+      widget.gateway is OutboxRecommendationGateway
+          ? widget.gateway as OutboxRecommendationGateway
+          : null;
+
   @override
   void initState() {
     super.initState();
-    unawaited(_refresh());
+    _outboxGateway?.pendingCountNotifier.addListener(_onOutboxChanged);
+    unawaited(_initAndRefresh());
+  }
+
+  @override
+  void dispose() {
+    _outboxGateway?.pendingCountNotifier.removeListener(_onOutboxChanged);
+    super.dispose();
+  }
+
+  void _onOutboxChanged() {
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
+  Future<void> _initAndRefresh() async {
+    await _outboxGateway?.init();
+    await _refresh();
   }
 
   DateTime _buildSimulatedUtcInstant() {
@@ -131,6 +181,12 @@ class _AdaptiveShowcasePageState extends State<AdaptiveShowcasePage> {
       _isLoading = true;
     });
 
+    final LocationResolution resolvedOrigin =
+        await widget.locationPort.resolveOrigin(
+      demoFallback: _origin.point,
+      demoOverrideActive: !_useDeviceGps,
+    );
+
     final RecommendationQueryDto query = RecommendationQueryDto(
       externalUserId: _persona.externalUserId,
       topK: 5,
@@ -138,7 +194,7 @@ class _AdaptiveShowcasePageState extends State<AdaptiveShowcasePage> {
         occurredAt: _buildSimulatedUtcInstant(),
         timezone: 'America/Manaus',
         utcOffsetMinutes: -240,
-        origin: _origin.point,
+        origin: resolvedOrigin.origin,
         channel: _vertical.channel,
       ),
     );
@@ -147,17 +203,21 @@ class _AdaptiveShowcasePageState extends State<AdaptiveShowcasePage> {
       final (
         RecommendationResultDto recs,
         UserClustersResponseDto clusters,
+        MetricsSummaryDto metrics,
       ) = await (
         widget.gateway.queryRecommendations(query),
         widget.gateway.fetchUserClusters(_persona.externalUserId),
+        widget.gateway.fetchMetricsSummary(),
       ).wait;
 
       if (!mounted || gen != _requestGeneration) {
         return;
       }
       setState(() {
+        _locationResolution = resolvedOrigin;
         _recommendationsResult = recs;
         _clustersResult = clusters;
+        _metricsSummary = metrics;
         _isLoading = false;
       });
     } catch (_) {
@@ -165,6 +225,7 @@ class _AdaptiveShowcasePageState extends State<AdaptiveShowcasePage> {
         return;
       }
       setState(() {
+        _locationResolution = resolvedOrigin;
         _isLoading = false;
       });
     }
@@ -182,7 +243,7 @@ class _AdaptiveShowcasePageState extends State<AdaptiveShowcasePage> {
       occurredAt: _buildSimulatedUtcInstant(),
       timezone: 'America/Manaus',
       utcOffsetMinutes: -240,
-      origin: _origin.point,
+      origin: _locationResolution?.origin ?? _origin.point,
       channel: _vertical.channel,
     );
 
@@ -210,14 +271,80 @@ class _AdaptiveShowcasePageState extends State<AdaptiveShowcasePage> {
     setState(() {
       _selectedItemId = item.itemId;
     });
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          AppStrings.of(widget.locale).acceptedFeedbackBanner(item.name),
+    final AppStrings strings = AppStrings.of(widget.locale);
+    final bool queued = _outboxGateway?.simulateOffline ?? false;
+    ScaffoldMessenger.of(context)
+      ..clearSnackBars()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            strings.acceptedFeedbackBanner(item.name) +
+                (queued ? strings.queuedOfflineSuffix : ''),
+          ),
+          duration: const Duration(seconds: 2),
         ),
-        duration: const Duration(seconds: 2),
-      ),
+      );
+    unawaited(_refresh());
+  }
+
+  Future<void> _handleDismissRecommendation(
+    ScoredRecommendationDto item,
+  ) async {
+    final String? recId = _recommendationsResult?.recommendationId;
+    if (recId == null) {
+      return;
+    }
+
+    await widget.gateway.recordFeedback(
+      recommendationId: recId,
+      externalUserId: _persona.externalUserId,
+      outcome: 'dismissed',
+      itemId: item.itemId,
+      rankPosition: item.rank,
     );
+
+    if (!mounted) {
+      return;
+    }
+    final AppStrings strings = AppStrings.of(widget.locale);
+    final bool queued = _outboxGateway?.simulateOffline ?? false;
+    ScaffoldMessenger.of(context)
+      ..clearSnackBars()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            strings.dismissedFeedbackBanner(item.name) +
+                (queued ? strings.queuedOfflineSuffix : ''),
+          ),
+          duration: const Duration(seconds: 2),
+        ),
+      );
+    unawaited(_refresh());
+  }
+
+  Future<void> _handleFlushOutbox() async {
+    final OutboxRecommendationGateway? outbox = _outboxGateway;
+    if (outbox == null) {
+      return;
+    }
+    final OutboxFlushResult flushed = await outbox.flushOutbox();
+    if (!mounted) {
+      return;
+    }
+    final AppStrings strings = AppStrings.of(widget.locale);
+    ScaffoldMessenger.of(context)
+      ..clearSnackBars()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            strings.syncedOutboxBanner(
+              flushed.flushedEvents,
+              flushed.flushedFeedback,
+            ),
+          ),
+          duration: const Duration(seconds: 2),
+        ),
+      );
     unawaited(_refresh());
   }
 
@@ -277,10 +404,16 @@ class _AdaptiveShowcasePageState extends State<AdaptiveShowcasePage> {
       body: LayoutBuilder(
         builder: (BuildContext context, BoxConstraints constraints) {
           final bool wide = constraints.maxWidth >= 940;
+          final String originChipLabel =
+              _locationResolution?.source == LocationSource.deviceGps
+                  ? strings.originModeDeviceGps
+                  : _origin.label;
           final MobilityShowcasePane appPane = MobilityShowcasePane(
             strings: strings,
             vertical: _vertical,
             originPreset: _origin,
+            activeOriginPoint: _locationResolution?.origin,
+            originBadgeLabel: originChipLabel,
             searchText: _searchText,
             onSearchChanged: (String text) {
               setState(() {
@@ -299,8 +432,73 @@ class _AdaptiveShowcasePageState extends State<AdaptiveShowcasePage> {
             isLoading: _isLoading,
             selectedItemId: _selectedItemId,
             onSelectRecommendation: _handleSelectRecommendation,
+            onDismissRecommendation: _handleDismissRecommendation,
             useNetworkMapTiles: widget.enableNetworkMapTiles,
           );
+
+          final OutboxRecommendationGateway? outbox = _outboxGateway;
+          SimulatorLabPane buildSimulator({
+            bool showControls = true,
+            bool showClusters = true,
+          }) {
+            return SimulatorLabPane(
+              strings: strings,
+              minuteOfDay: _minuteOfDay,
+              dayOfWeek: _dayOfWeek,
+              persona: _persona,
+              originPreset: _origin,
+              recommendationsResult: _recommendationsResult,
+              clustersResult: _clustersResult,
+              metricsSummary: _metricsSummary,
+              useDeviceGps: _useDeviceGps,
+              locationResolution: _locationResolution,
+              simulateOffline: outbox?.simulateOffline ?? false,
+              pendingOutboxCount: outbox?.pendingCountNotifier.value ?? 0,
+              showControls: showControls,
+              showClusters: showClusters,
+              onMinuteChanged: (int min) {
+                setState(() {
+                  _minuteOfDay = min;
+                });
+                unawaited(_refresh());
+              },
+              onDayChanged: (int dow) {
+                setState(() {
+                  _dayOfWeek = dow;
+                });
+                unawaited(_refresh());
+              },
+              onPersonaChanged: (DemoPersona p) {
+                setState(() {
+                  _persona = p;
+                  _selectedItemId = null;
+                });
+                unawaited(_refresh());
+              },
+              onOriginChanged: (ManausOriginPreset o) {
+                setState(() {
+                  _useDeviceGps = false;
+                  _origin = o;
+                });
+                unawaited(_refresh());
+              },
+              onUseDeviceGpsChanged: (bool value) {
+                setState(() {
+                  _useDeviceGps = value;
+                });
+                unawaited(_refresh());
+              },
+              onSimulateOfflineChanged: outbox == null
+                  ? null
+                  : (bool value) {
+                      setState(() {
+                        outbox.setSimulateOffline(value);
+                      });
+                    },
+              onFlushOutbox:
+                  outbox == null ? null : () => unawaited(_handleFlushOutbox()),
+            );
+          }
 
           if (wide) {
             return Row(
@@ -310,98 +508,15 @@ class _AdaptiveShowcasePageState extends State<AdaptiveShowcasePage> {
                   width: 1,
                   color: Theme.of(context).colorScheme.outline,
                 ),
-                Expanded(
-                  flex: 5,
-                  child: SimulatorLabPane(
-                    strings: strings,
-                    minuteOfDay: _minuteOfDay,
-                    dayOfWeek: _dayOfWeek,
-                    persona: _persona,
-                    originPreset: _origin,
-                    recommendationsResult: _recommendationsResult,
-                    clustersResult: _clustersResult,
-                    onMinuteChanged: (int min) {
-                      setState(() {
-                        _minuteOfDay = min;
-                      });
-                      unawaited(_refresh());
-                    },
-                    onDayChanged: (int dow) {
-                      setState(() {
-                        _dayOfWeek = dow;
-                      });
-                      unawaited(_refresh());
-                    },
-                    onPersonaChanged: (DemoPersona p) {
-                      setState(() {
-                        _persona = p;
-                        _selectedItemId = null;
-                      });
-                      unawaited(_refresh());
-                    },
-                    onOriginChanged: (ManausOriginPreset o) {
-                      setState(() {
-                        _origin = o;
-                      });
-                      unawaited(_refresh());
-                    },
-                  ),
-                ),
+                Expanded(flex: 5, child: buildSimulator()),
               ],
             );
           }
 
           return switch (_mobileTabIndex) {
             0 => appPane,
-            1 => SimulatorLabPane(
-                strings: strings,
-                minuteOfDay: _minuteOfDay,
-                dayOfWeek: _dayOfWeek,
-                persona: _persona,
-                originPreset: _origin,
-                recommendationsResult: _recommendationsResult,
-                clustersResult: _clustersResult,
-                showClusters: false,
-                onMinuteChanged: (int min) {
-                  setState(() {
-                    _minuteOfDay = min;
-                  });
-                  unawaited(_refresh());
-                },
-                onDayChanged: (int dow) {
-                  setState(() {
-                    _dayOfWeek = dow;
-                  });
-                  unawaited(_refresh());
-                },
-                onPersonaChanged: (DemoPersona p) {
-                  setState(() {
-                    _persona = p;
-                    _selectedItemId = null;
-                  });
-                  unawaited(_refresh());
-                },
-                onOriginChanged: (ManausOriginPreset o) {
-                  setState(() {
-                    _origin = o;
-                  });
-                  unawaited(_refresh());
-                },
-              ),
-            _ => SimulatorLabPane(
-                strings: strings,
-                minuteOfDay: _minuteOfDay,
-                dayOfWeek: _dayOfWeek,
-                persona: _persona,
-                originPreset: _origin,
-                recommendationsResult: _recommendationsResult,
-                clustersResult: _clustersResult,
-                showControls: false,
-                onMinuteChanged: (_) {},
-                onDayChanged: (_) {},
-                onPersonaChanged: (_) {},
-                onOriginChanged: (_) {},
-              ),
+            1 => buildSimulator(showClusters: false),
+            _ => buildSimulator(showControls: false),
           };
         },
       ),

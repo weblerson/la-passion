@@ -7,11 +7,20 @@ import 'recommendation_gateway.dart';
 /// day-of-week shifts, multi-vertical switching, and live interaction reinforcement.
 class MockRecommendationGateway implements RecommendationGateway {
   final Map<String, int> _acceptedBoosts = <String, int>{};
+  final Set<String> _dismissedKeys = <String>{};
+  int _totalQueries = 0;
+  int _fallbackQueries = 0;
+  int _impressions = 0;
+  int _acceptedCount = 0;
+  int _acceptedAt1Count = 0;
+  int _dismissedCount = 0;
+  int _overriddenCount = 0;
 
   @override
   Future<RecommendationResultDto> queryRecommendations(
     RecommendationQueryDto query,
   ) async {
+    _totalQueries++;
     final String channel = query.context.channel ?? 'rides';
     final DateTime local = query.context.resolveLocalWallClock();
     final int minute = local.hour * 60 + local.minute;
@@ -19,6 +28,7 @@ class MockRecommendationGateway implements RecommendationGateway {
         local.weekday == DateTime.saturday || local.weekday == DateTime.sunday;
 
     if (query.externalUserId == 'new_user') {
+      _fallbackQueries++;
       return _coldStartResult(channel, query.topK);
     }
 
@@ -33,12 +43,16 @@ class MockRecommendationGateway implements RecommendationGateway {
         isWeekend: isWeekend,
         origin: query.context.origin,
       );
-      final int extraSelections =
-          _acceptedBoosts['${query.externalUserId}:${seed.itemId}'] ?? 0;
-      final double boosted = math.min(
+      final String userItemKey = '${query.externalUserId}:${seed.itemId}';
+      final int extraSelections = _acceptedBoosts[userItemKey] ?? 0;
+      final bool isDismissed = _dismissedKeys.contains(userItemKey);
+      double adjusted = math.min(
         1.0,
         baseScore + extraSelections * 0.06,
       );
+      if (isDismissed) {
+        adjusted = adjusted * 0.10;
+      }
       final List<String> reasons = _deriveReasons(
         userId: query.externalUserId,
         seed: seed,
@@ -47,7 +61,10 @@ class MockRecommendationGateway implements RecommendationGateway {
         origin: query.context.origin,
         hasBoost: extraSelections > 0,
       );
-      scored.add(_ScoredSeed(seed: seed, score: boosted, reasons: reasons));
+      if (isDismissed) {
+        reasons.add('feedback_dismiss_cooldown');
+      }
+      scored.add(_ScoredSeed(seed: seed, score: adjusted, reasons: reasons));
     }
 
     scored.sort((_ScoredSeed a, _ScoredSeed b) => b.score.compareTo(a.score));
@@ -87,6 +104,7 @@ class MockRecommendationGateway implements RecommendationGateway {
   @override
   Future<void> recordEvent(IngestEventRequestDto event) async {
     final String key = '${event.externalUserId}:${event.itemId}';
+    _dismissedKeys.remove(key);
     _acceptedBoosts[key] = (_acceptedBoosts[key] ?? 0) + 1;
   }
 
@@ -98,10 +116,58 @@ class MockRecommendationGateway implements RecommendationGateway {
     String? itemId,
     int? rankPosition,
   }) async {
-    if (outcome == 'accepted' && itemId != null) {
-      final String key = '$externalUserId:$itemId';
-      _acceptedBoosts[key] = (_acceptedBoosts[key] ?? 0) + 1;
+    final String normalized = outcome.trim().toLowerCase();
+    switch (normalized) {
+      case 'impression':
+        _impressions++;
+      case 'accepted':
+        _acceptedCount++;
+        if (rankPosition == 1) {
+          _acceptedAt1Count++;
+        }
+        if (itemId != null) {
+          final String key = '$externalUserId:$itemId';
+          _dismissedKeys.remove(key);
+          _acceptedBoosts[key] = (_acceptedBoosts[key] ?? 0) + 1;
+        }
+      case 'dismissed':
+        _dismissedCount++;
+        if (itemId != null) {
+          _dismissedKeys.add('$externalUserId:$itemId');
+        }
+      case 'overridden':
+        _overriddenCount++;
+        if (itemId != null) {
+          _dismissedKeys.remove('$externalUserId:$itemId');
+        }
     }
+  }
+
+  @override
+  Future<MetricsSummaryDto> fetchMetricsSummary({int windowHours = 24}) async {
+    final int totalDecisions =
+        _acceptedCount + _dismissedCount + _overriddenCount;
+    final int denominator = math.max(_impressions, totalDecisions);
+    final double acceptAt1 =
+        denominator == 0 ? 0.0 : _acceptedAt1Count / denominator;
+    final double acceptAtK =
+        denominator == 0 ? 0.0 : _acceptedCount / denominator;
+    final double fallbackRatio =
+        _totalQueries == 0 ? 0.0 : _fallbackQueries / _totalQueries;
+    return MetricsSummaryDto(
+      windowHours: windowHours,
+      totalQueries: _totalQueries,
+      impressions: _impressions,
+      acceptedCount: _acceptedCount,
+      dismissedCount: _dismissedCount,
+      overriddenCount: _overriddenCount,
+      acceptanceRateAt1: acceptAt1.clamp(0.0, 1.0),
+      acceptanceRateAtK: acceptAtK.clamp(0.0, 1.0),
+      fallbackRatio: fallbackRatio,
+      cacheHitRatio: _totalQueries > 1 ? 0.9 : 0.0,
+      latencyP50Ms: 1.5,
+      latencyP95Ms: 2.0,
+    );
   }
 
   @override
