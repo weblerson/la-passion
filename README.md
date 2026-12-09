@@ -10,7 +10,7 @@ Engineered as a **Componentized Hexagonal Monorepo**:
 
 ## Status
 
-**Current Stage:** **Milestone `M4` Completed (`v0.4.0` — Native Mobile Targets, Closed-Loop Feedback & Profile Cache)** • Next: **Milestone `M5` — Lean Production Stack & Extension Kit (`v1.0.0`)**
+**Current Stage:** **Milestone `M5` Completed (`v1.0.0` — Production Extension Release, Contracts Frozen)** • Next: Partner integrations & external `ScoringEngine` plugins ([Onboarding & Extensibility Guide](.kb/architecture/01-extensibility-and-onboarding.md))
 
 - [x] **Discovery & Legacy v1.0 Audit:** Audited [`weblerson/lapassion-service`](https://github.com/weblerson/lapassion-service), [`weblerson/lapassion-app`](https://github.com/weblerson/lapassion-app), and [`docs/La Passion.docx`](docs/La%20Passion.docx) ([Audit Report](.kb/research/01-legacy-v1-audit.md))
 - [x] **Architecture, Contracts & Git Hooks Locked:** Ratified [ADR-001](.kb/architecture/adr/ADR-001-kb-governance.md), [ADR-002 (Tech Stack)](.kb/architecture/adr/ADR-002-tech-stack.md), [ADR-003 (Componentization & Change Isolation)](.kb/architecture/adr/ADR-003-componentized-hexagonal-and-change-isolation.md), [Componentization & Pivot Protocol](.kb/contracts/componentization-and-change-protocol.md), and enforced `.githooks/` (`commit-msg`, `pre-commit`, `pre-push`)
@@ -20,7 +20,7 @@ Engineered as a **Componentized Hexagonal Monorepo**:
 - [x] **`M2` (`v0.2.0`) — Spatio-Temporal Clustering & Benchmark Harness:** Pure-Java `SpatioTemporalFeatures`, upgraded `lp-engine-baseline`, SMILE DBSCAN (`lp-engine-smile`), `/v1/recommendations/query` + `/v1/users/{id}/clusters`, and chronological `lp-simulator` achieving `88.75% HR@1` & `1.024 ms` p95 ([M2 spec](.kb/roadmap/milestones/M2-clustering-engine-and-benchmark-harness.md) • [v0.2.0 notes](.kb/history/releases/v0.2.0.md) • [Benchmark](.kb/research/spikes/M2-benchmark-results.md))
 - [x] **`M3` (`v0.3.0`) — Flutter Wasm PWA, Mobility Showcase & Time-Travel Lab:** Bilingual (`PT-BR`/`EN-US`) adaptive shell, `flutter_map` OpenStreetMap pins & cluster halos, `00:00–23:59` Time-Travel Clock, Multi-Vertical Switcher, Cluster Inspector, and `flutter build web --wasm` PWA bundle ([M3 spec](.kb/roadmap/milestones/M3-flutter-pwa-and-time-travel-demo.md) • [v0.3.0 notes](.kb/history/releases/v0.3.0.md))
 - [x] **`M4` (`v0.4.0`) — Native Mobile & Closed-Loop Feedback:** `/v1/feedback` + `/v1/metrics/summary` + `/q/metrics`, Caffeine `< 25 ms` profile cache & `FeedbackAdjuster`, real device GPS (`LocationContextPort`) & offline idempotent outbox for Android/iOS + Wasm PWA ([M4 spec](.kb/roadmap/milestones/M4-native-mobile-and-closed-loop-feedback.md) • [v0.4.0 notes](.kb/history/releases/v0.4.0.md))
-- [ ] **`M5` (`v1.0.0`) — Lean Production Stack & Extension Presentation Kit:** `< 350 MB` production Compose stack (`Quarkus` + `PostGIS` + `Nginx` Wasm PWA), `< 100 ms` p95 E2E gate, `v1.0.0` contract freeze & 5-minute external tenant onboarding guide ([M5 spec](.kb/roadmap/milestones/M5-deployment-docs-and-extension-release.md))
+- [x] **`M5` (`v1.0.0`) — Lean Production Stack & Extension Presentation Kit:** One-command Docker/Podman Compose (`make up-demo`), E2E gate **`p95 = 6.12 ms` & `290.43 MiB` RAM** (`make verify-e2e`), `v1.0.0` contract freeze & 5-minute external tenant onboarding guide ([M5 spec](.kb/roadmap/milestones/M5-deployment-docs-and-extension-release.md) • [Onboarding Guide](.kb/architecture/01-extensibility-and-onboarding.md) • [v1.0.0 notes](.kb/history/releases/v1.0.0.md))
 
 ---
 
@@ -121,6 +121,20 @@ flutter run -d chrome --wasm \
   --dart-define=LAPASSION_API_KEY=<your_tenant_api_key>
 ```
 
+### 5. One-Command Production & Extension Demo Stack (`make up-demo`)
+```bash
+# Build & launch PostGIS + Quarkus API + Nginx Wasm PWA (< 350 MB RAM) and seed 3 demo tenants:
+make up-demo
+
+# Verify full HTTP E2E lifecycle, warm p95 < 100 ms latency, and < 350 MB RAM budget:
+make verify-e2e
+
+# Tear down demo containers:
+make down-demo
+```
+- **Live Demo URL:** `http://localhost:8088/` (PWA + `/v1/*` proxy + `/q/swagger-ui` + `/q/metrics`)
+- **Partner Integration & Adding Engines:** See [01-extensibility-and-onboarding.md](.kb/architecture/01-extensibility-and-onboarding.md).
+
 ---
 
 ## Development Commands
@@ -153,7 +167,7 @@ All architectural decisions, research reports, LLM/component contracts, and mile
 - **Portal & Taxonomy:** [Knowledgebase Index](.kb/README.md) • [Taxonomy](.kb/TAXONOMY.md)
 - **Domain:** [Product Vision & Domain](.kb/domain/01-product-vision-and-domain.md) • [Contextual Clustering & Theory](.kb/domain/02-contextual-clustering-and-rec-theory.md)
 - **Research:** [Legacy v1.0 Audit](.kb/research/01-legacy-v1-audit.md) • [Decision Drivers](.kb/research/02-planning-decision-drivers.md) • [Backend Evaluation (Java/Quarkus)](.kb/research/03-backend-stack-evaluation-2026.md) • [Client Evaluation (Flutter vs. Compose in VS Code)](.kb/research/04-client-stack-flutter-vs-compose-vscode.md)
-- **Architecture & ADRs:** [System Overview](.kb/architecture/00-system-overview.md) • [ADR-001 KB](.kb/architecture/adr/ADR-001-kb-governance.md) • [ADR-002 Tech Stack](.kb/architecture/adr/ADR-002-tech-stack.md) • [ADR-003 Componentization & Change Isolation](.kb/architecture/adr/ADR-003-componentized-hexagonal-and-change-isolation.md)
+- **Architecture & ADRs:** [System Overview](.kb/architecture/00-system-overview.md) • [Extensibility & Onboarding (`v1.0.0`)](.kb/architecture/01-extensibility-and-onboarding.md) • [ADR-001 KB](.kb/architecture/adr/ADR-001-kb-governance.md) • [ADR-002 Tech Stack](.kb/architecture/adr/ADR-002-tech-stack.md) • [ADR-003 Componentization & Change Isolation](.kb/architecture/adr/ADR-003-componentized-hexagonal-and-change-isolation.md)
 - **Contracts:** [Contracts Index](.kb/contracts/README.md) • [Coding & Atomic Commit Standards](.kb/contracts/coding-standards.md) • [Componentization & Non-Blocking Change Protocol](.kb/contracts/componentization-and-change-protocol.md) • [Living Paper (Google Docs) & `draw.io` Contract](.kb/contracts/living-docs-article-and-diagrams-contract.md) • [Scoring Engine SPI](.kb/contracts/scoring-engine-port-contract.md) • [Domain & Event Contract](.kb/contracts/domain-and-event-contract-draft.md) • [Recommendation API Contract](.kb/contracts/recommendation-api-contract-draft.md)
 - **Roadmap & History:** [End-to-End Development Plan](.kb/roadmap/development-plan.md) (`M0`–`M5`) • [Changelog](.kb/history/CHANGELOG.md)
 - **LLM & Contributor Guardrails:** [AGENTS.md](AGENTS.md)
