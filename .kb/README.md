@@ -1,0 +1,54 @@
+# Knowledgebase & Governance — La Passion 2.0 (`.kb`)
+
+Welcome to the central knowledgebase (`.kb`) of **La Passion 2.0**. This directory is the **Single Source of Truth** for domain research, legacy v1.0 audits, technology evaluations, architectural decision records (ADRs), LLM & component contracts, and the project's end-to-end roadmap and version history.
+
+---
+
+## Quick Navigation Map
+
+### 1. Governance & Structure
+- [TAXONOMY.md](./TAXONOMY.md) — Structural plan for `.kb`, naming conventions, document lifecycle, and maintenance protocols.
+
+### 2. Domain Knowledge (`domain/`)
+- [01-product-vision-and-domain.md](./domain/01-product-vision-and-domain.md) — Product vision, Recommendation-as-a-Service (RaaS) value proposition, core ubiquitous language, target verticals, and v1.0 $\to$ v2.0 evolution.
+- [02-contextual-clustering-and-rec-theory.md](./domain/02-contextual-clustering-and-rec-theory.md) — Temporal & spatial behavioral clustering fundamentals, cold-start handling, evaluation metrics (`HR@K`, `MRR`, `NDCG@K`), privacy-by-design, and recommendation UX agency.
+
+### 3. Engineering Research & Audits (`research/`)
+- [01-legacy-v1-audit.md](./research/01-legacy-v1-audit.md) — Complete technical audit of legacy v1.0 (`lapassion-service`, `lapassion-app`, and `docs/La Passion.docx`), gap inventory, defects, and lessons learned.
+- [02-planning-decision-drivers.md](./research/02-planning-decision-drivers.md) — Stakeholder alignment record across all 5 foundational axes (ratified in `ADR-002` & `ADR-003`).
+- [03-backend-stack-evaluation-2026.md](./research/03-backend-stack-evaluation-2026.md) — Comparative evaluation of **Java 21/25 + Quarkus 3.x LTS** (+ PostgreSQL/PostGIS + SMILE/Tribuo) vs. Python/FastAPI, Kotlin, and Go/Rust.
+- [04-client-stack-flutter-vs-compose-vscode.md](./research/04-client-stack-flutter-vs-compose-vscode.md) — Comparative evaluation of **Flutter (Dart)** vs. **Kotlin Compose Multiplatform** for VS Code DX, native cross-platform mobile (no React/JS), and single-codebase Web/Wasm PWA delivery.
+
+### 4. Architecture & Decisions (`architecture/`)
+- [00-system-overview.md](./architecture/00-system-overview.md) — *(Accepted)* Componentized Hexagonal Monorepo Architecture, target directory layout, and one-way dependency matrix.
+- [ADR-000-template.md](./architecture/adr/ADR-000-template.md) — Standard template for Architecture Decision Records.
+- [ADR-001-kb-governance.md](./architecture/adr/ADR-001-kb-governance.md) — *(Accepted)* Adoption of `.kb` for continuous governance, contracts, and version history.
+- [ADR-002-tech-stack.md](./architecture/adr/ADR-002-tech-stack.md) — *(Accepted)* Monorepo stack: Java 21/25 + Quarkus 3.x LTS + PostgreSQL/PostGIS + SMILE + Unified Flutter (Web/Wasm PWA + Native Mobile).
+- [ADR-003-componentized-hexagonal-and-change-isolation.md](./architecture/adr/ADR-003-componentized-hexagonal-and-change-isolation.md) — *(Accepted)* Componentized Hexagonal ports/adapters, OpenAPI firewall, and non-blocking mid-plan change isolation.
+
+### 5. Development & LLM Contracts (`contracts/`)
+- [contracts/README.md](./contracts/README.md) — *(Active v1.1.0)* Contract governance, protected boundaries, and compatibility rules.
+- [coding-standards.md](./contracts/coding-standards.md) — *(Active v1.0.0)* Engineering quality, testing pyramid, **Atomic Conventional Commits**, stack lints, and CI gates.
+- [componentization-and-change-protocol.md](./contracts/componentization-and-change-protocol.md) — *(Active v1.0.0)* Component isolation invariants, fallback shims (`lp-engine-baseline`, `MockRecommendationGateway`), Blast-Radius Classification (`Class A/B/C`), and the **6-Step Non-Blocking Plan Modification Protocol**.
+- [scoring-engine-port-contract.md](./contracts/scoring-engine-port-contract.md) — *(Active Draft v0.1.0)* Pure-Java `ScoringEngine` & `ClusteringProvider` SPI decoupling Quarkus from SMILE/ONNX algorithms.
+- [domain-and-event-contract-draft.md](./contracts/domain-and-event-contract-draft.md) — *(Active Draft v0.2.0)* Canonical multi-tenant entities (`Tenant`, `EndUser`, `CatalogItem`, `BehavioralEvent`, `RequestContext`, `FeedbackEvent`) and WGS84/timezone invariants.
+- [recommendation-api-contract-draft.md](./contracts/recommendation-api-contract-draft.md) — *(Active Draft v0.2.0)* Canonical `/v1` REST/JSON OpenAPI firewall contract for ingestion, contextual recommendation querying, feedback reporting, and RFC 9457 error envelopes.
+
+### 6. End-to-End Planning & History (`roadmap/` & `history/`)
+- [development-plan.md](./roadmap/development-plan.md) — *(Active v1.0)* End-to-end componentized roadmap (`M0`–`M5`) & non-blocking dependency DAG.
+- [M0-monorepo-foundation-and-contracts.md](./roadmap/milestones/M0-monorepo-foundation-and-contracts.md) — *(Planned — `v0.0.1`)* Monorepo skeleton, Maven Wrapper (`./mvnw`), pure-Java ports, OpenAPI `/v1`, Flutter shell & path-filtered CI.
+- [M1-multitenant-core-and-ingestion.md](./roadmap/milestones/M1-multitenant-core-and-ingestion.md) — *(Planned — `v0.1.0`)* Multi-tenant PostGIS Flyway schema, `@TenantId` API key auth, LGPD user erasure & idempotent event ingestion.
+- [M2-clustering-engine-and-benchmark-harness.md](./roadmap/milestones/M2-clustering-engine-and-benchmark-harness.md) — *(Planned — `v0.2.0`)* Cyclical/geodesic features, `lp-engine-baseline`, `lp-engine-smile` (`DBSCAN`/`HDBSCAN`), and `lp-simulator` chronological `HR@K`/`MRR` benchmarks.
+- [M3-flutter-pwa-and-time-travel-demo.md](./roadmap/milestones/M3-flutter-pwa-and-time-travel-demo.md) — *(Planned — `v0.3.0`)* Unified Flutter Web/Wasm PWA, Uber-like Mobility showcase, Time-Travel Clock simulator, Multi-Vertical switcher & Cluster Inspector.
+- [M4-native-mobile-and-closed-loop-feedback.md](./roadmap/milestones/M4-native-mobile-and-closed-loop-feedback.md) — *(Planned — `v0.4.0`)* Closed-loop `/v1/feedback` metrics, Caffeine profile cache, real mobile GPS & offline outbox sync for Android/iOS.
+- [M5-deployment-docs-and-extension-release.md](./roadmap/milestones/M5-deployment-docs-and-extension-release.md) — *(Planned — `v1.0.0`)* Lean `< 350 MB` production containers, E2E `< 100 ms` p95 gate, `v1.0.0` contract freeze & Extension Project Presentation Kit.
+- [CHANGELOG.md](./history/CHANGELOG.md) — Chronological semantic changelog for the software and its specifications.
+
+---
+
+## Golden Rules of `.kb`
+
+1. **Researched Means Documented:** Every relevant finding on clustering algorithms, recommendation metrics, privacy rules, cloud costs, or framework trade-offs must be synthesized in `domain/` or `research/` with dates and sources.
+2. **Contract Before Code:** No core subsystem (API endpoints, domain schemas, `ScoringEngine` SPI, persistence models, or client `RecommendationGateway`) may alter public interfaces without updating its contract in `contracts/` first.
+3. **Non-Blocking Pivots via Componentization:** Mid-plan modifications must follow [componentization-and-change-protocol.md](./contracts/componentization-and-change-protocol.md) and record `ADR-NNN` entries so sibling/subsequent milestones never stall.
+4. **Atomic Commits, Living History & Root `README.md`:** Every milestone slice or structural change is committed atomically (enforced by `.githooks/`) and updates `history/CHANGELOG.md` and the root [README.md](../README.md).

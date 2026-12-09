@@ -1,0 +1,37 @@
+# Milestone M4: Native Cross-Platform Mobile, Live Sync & Closed-Loop Feedback
+
+**Status:** Planned  
+**Target Version:** `v0.4.0`  
+**Parent Plan:** [development-plan.md](../development-plan.md)  
+**Governing Contracts:** [recommendation-api-contract-draft.md](../../contracts/recommendation-api-contract-draft.md) (`v0.2.0`), [scoring-engine-port-contract.md](../../contracts/scoring-engine-port-contract.md), [componentization-and-change-protocol.md](../../contracts/componentization-and-change-protocol.md)
+
+---
+
+## 1. Milestone Objective
+
+Complete the closed-loop recommendation lifecycle (`Impression` $\to$ `Accept / Dismiss / Override` $\to$ online quality metrics & profile cache updates) and harden the **same unified Flutter codebase** (`apps/client`) as a **native cross-platform mobile application (Android & iOS)** with real GPS context and offline-resilient telemetry queueing.
+
+---
+
+## 2. Atomic Sub-Milestones
+
+### M4.1 — Closed-Loop Feedback Ingestion & Online Metrics (`lp-persistence` + `lp-api`)
+- [ ] Implement `POST /v1/feedback` linked to `recommendation_id` (`impression`, `accepted`, `dismissed`, `overridden`).
+- [ ] Expose tenant-scoped online evaluation metrics (`GET /v1/metrics/summary` + Micrometer `/q/metrics`: impressions, acceptance rate `@1` / `@K`, fallback ratio, and `p50`/`p95` serving latency).
+
+### M4.2 — Serving Profile Cache & Feedback-Aware Score Blending (`lp-engine-*` + `lp-api`)
+- [ ] Add bounded in-memory profile caching (`quarkus-cache` / Caffeine keyed by `(tenant_id, user_id)`) with instant invalidation/incremental refresh when new `BehavioralEvent`s arrive, guaranteeing `< 25 ms` warm queries.
+- [ ] Incorporate recent `FeedbackEvent` signals (e.g., temporary cooldown on explicitly `dismissed` suggestions within the current session window) inside a clean `FeedbackAdjuster` decorator around `ScoringEngine`.
+
+### M4.3 — Native Mobile Device Adapters (`apps/client` — Android & iOS)
+- [ ] Abstract location acquisition behind a `LocationContextPort`:
+  - Native mobile (`Android` / `iOS`): real GPS coordinates via Wasm-safe `geolocator` with explicit permission rationale and manual fallback if denied;
+  - Simulator / Demo override: seamlessly yields to the `feature_simulator` Time-Travel origin pin when demo mode is active.
+- [ ] Add lightweight offline event/feedback outbox queue (persisting events locally when mobile connectivity drops and flushing idempotently via `idempotency_key` upon reconnection).
+- [ ] Configure Android (`.apk` release/debug signing, adaptive icons, network security config) and iOS project targets (`Info.plist` location permission strings) and verify clean builds alongside `flutter build web --wasm`.
+
+---
+
+## 3. Non-Blocking Isolation & Fallback Guarantee
+- Native hardware plugins (`LocationContextPort`, offline outbox) sit behind abstract Dart interfaces so Web/Wasm PWA builds never import unsupported native-only `dart:io` APIs.
+- Feedback score adjustments wrap `ScoringEngine` via the Decorator pattern—disabling or modifying feedback rules never touches core SMILE clustering math.
