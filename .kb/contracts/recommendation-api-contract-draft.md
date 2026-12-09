@@ -1,7 +1,7 @@
 # Recommendation Service REST API Contract
 
 **Status:** Active Draft (Canonical OpenAPI `/v1` Firewall Baseline)  
-**Version:** 0.2.0  
+**Version:** 0.4.0  
 **Last Updated:** 2026-12-09  
 **Related ADRs:** [ADR-002](../architecture/adr/ADR-002-tech-stack.md), [ADR-003](../architecture/adr/ADR-003-componentized-hexagonal-and-change-isolation.md)  
 **Related Contracts:** [domain-and-event-contract-draft.md](./domain-and-event-contract-draft.md), [componentization-and-change-protocol.md](./componentization-and-change-protocol.md)
@@ -34,6 +34,7 @@ This contract defines the HTTP/JSON interface for **La Passion 2.0** (`/v1`, mat
 | `/v1/events/batch` | `POST` | Ingest up to `500` historical/buffered events atomically or with per-item status. | `200` / `201` |
 | `/v1/recommendations/query` | `POST` | Compute ranked top-$K$ contextual recommendations in real time. | `200 OK` |
 | `/v1/feedback` | `POST` | Record `impression`, `accepted`, `dismissed`, or `overridden` outcome. | `201 Created` |
+| `/v1/metrics/summary` | `GET` | Read tenant-scoped online acceptance (`@1`/`@K`), fallback, cache hit, and latency summary (`?window_hours=24`). | `200 OK` |
 | `/v1/users/{external_user_id}/clusters` | `GET` | Inspect discovered behavioral/temporal clusters for debugging & transparency. | `200 OK` |
 
 ---
@@ -139,6 +140,26 @@ Using `POST` for contextual queries allows structured geo/time/custom context pa
   "rank_position": 1,
   "outcome": "accepted",
   "occurred_at": "2026-12-10T11:25:12Z"
+}
+```
+
+### 3.4 Online Metrics Summary — `GET /v1/metrics/summary?window_hours=24`
+
+**Response (`200 OK`):**
+```json
+{
+  "window_hours": 24,
+  "total_queries": 42,
+  "impressions": 40,
+  "accepted_count": 28,
+  "dismissed_count": 4,
+  "overridden_count": 8,
+  "acceptance_rate_at_1": 0.55,
+  "acceptance_rate_at_k": 0.70,
+  "fallback_ratio": 0.05,
+  "cache_hit_ratio": 0.88,
+  "latency_p50_ms": 2.4,
+  "latency_p95_ms": 6.1
 }
 ```
 

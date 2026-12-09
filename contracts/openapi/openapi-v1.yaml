@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: La Passion 2.0 Contextual Recommendation API
-  version: 0.2.0
+  version: 0.4.0
   description: >-
     Versioned REST/JSON firewall contract (/v1) for multi-tenant behavioral event ingestion,
     real-time spatio-temporal contextual recommendations, cluster explainability,
@@ -24,6 +24,8 @@ tags:
     description: Real-time contextual ranking and cluster inspection
   - name: Feedback
     description: Closed-loop recommendation outcome reporting
+  - name: Metrics
+    description: Tenant-scoped online evaluation and serving latency metrics
 
 security:
   - ApiKeyAuth: []
@@ -273,7 +275,28 @@ paths:
         "400":
           $ref: "#/components/responses/ErrorResponse"
 
-components:
+  /v1/metrics/summary:
+    get:
+      tags: [Metrics]
+      summary: Tenant-scoped online recommendation acceptance, fallback, and latency metrics
+      parameters:
+        - name: window_hours
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 720
+            default: 24
+      responses:
+        "200":
+          description: Online recommendation quality and serving telemetry summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MetricsSummaryResponse"
+        "401":
+          $ref: "#/components/responses/ErrorResponse"
   securitySchemes:
     ApiKeyAuth:
       type: apiKey
@@ -635,6 +658,58 @@ components:
         recorded_at:
           type: string
           format: date-time
+
+    MetricsSummaryResponse:
+      type: object
+      required:
+        - window_hours
+        - total_queries
+        - impressions
+        - accepted_count
+        - dismissed_count
+        - overridden_count
+        - acceptance_rate_at_1
+        - acceptance_rate_at_k
+        - fallback_ratio
+        - cache_hit_ratio
+        - latency_p50_ms
+        - latency_p95_ms
+      properties:
+        window_hours:
+          type: integer
+        total_queries:
+          type: integer
+          format: int64
+        impressions:
+          type: integer
+          format: int64
+        accepted_count:
+          type: integer
+          format: int64
+        dismissed_count:
+          type: integer
+          format: int64
+        overridden_count:
+          type: integer
+          format: int64
+        acceptance_rate_at_1:
+          type: number
+          format: double
+        acceptance_rate_at_k:
+          type: number
+          format: double
+        fallback_ratio:
+          type: number
+          format: double
+        cache_hit_ratio:
+          type: number
+          format: double
+        latency_p50_ms:
+          type: number
+          format: double
+        latency_p95_ms:
+          type: number
+          format: double
 
     ClusterSummaryItem:
       type: object

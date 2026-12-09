@@ -8,6 +8,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+- **Contracts (`v0.4.0`):** Extended [openapi-v1.yaml](../../contracts/openapi/openapi-v1.yaml) and [recommendation-api-contract-draft.md](../contracts/recommendation-api-contract-draft.md) (Class B additive) with tenant-scoped `GET /v1/metrics/summary` (`MetricsSummaryResponse`) for online acceptance (`@1`/`@K`), fallback ratio, cache hit ratio, and `p50`/`p95` serving latency.
+
 ### Fixed
 - **Backend (`backend/pom.xml`):** Pinned `com.github.haifengl:smile-core` from `7.4.0` (compiled with Java 25 bytecode, classfile major `69`) to **`4.4.2`** (Java 21 LTS bytecode, classfile major `65`) so the `lp-engine-smile` build and GitHub Actions `verify-backend` job compile and pass tests cleanly under Temurin JDK 21.
 
