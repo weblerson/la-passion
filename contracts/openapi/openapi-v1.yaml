@@ -1,0 +1,716 @@
+openapi: 3.1.0
+info:
+  title: La Passion 2.0 Contextual Recommendation API
+  version: 0.2.0
+  description: >-
+    Versioned REST/JSON firewall contract (/v1) for multi-tenant behavioral event ingestion,
+    real-time spatio-temporal contextual recommendations, cluster explainability,
+    closed-loop feedback, and LGPD/GDPR user erasure.
+  license:
+    name: Apache-2.0
+servers:
+  - url: http://localhost:8080
+    description: Local Quarkus development server
+tags:
+  - name: Health
+    description: Liveness and readiness probes
+  - name: Users
+    description: Tenant-scoped end-user management and LGPD erasure
+  - name: Catalog
+    description: Recommendable items and mobility destinations
+  - name: Events
+    description: Idempotent behavioral telemetry ingestion
+  - name: Recommendations
+    description: Real-time contextual ranking and cluster inspection
+  - name: Feedback
+    description: Closed-loop recommendation outcome reporting
+
+security:
+  - ApiKeyAuth: []
+
+paths:
+  /healthz:
+    get:
+      tags: [Health]
+      summary: Liveness probe
+      security: []
+      responses:
+        "200":
+          description: Service process is alive
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+  /readyz:
+    get:
+      tags: [Health]
+      summary: Readiness probe
+      security: []
+      responses:
+        "200":
+          description: Service is ready to receive traffic
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+        "503":
+          description: Service dependencies are not ready
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /v1/users:
+    post:
+      tags: [Users]
+      summary: Upsert a tenant-scoped end user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpsertUserRequest"
+      responses:
+        "200":
+          description: Existing user updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EndUserResponse"
+        "201":
+          description: User created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EndUserResponse"
+        "400":
+          $ref: "#/components/responses/ErrorResponse"
+        "401":
+          $ref: "#/components/responses/ErrorResponse"
+    get:
+      tags: [Users]
+      summary: List tenant-scoped end users (paginated)
+      parameters:
+        - $ref: "#/components/parameters/LimitParam"
+        - $ref: "#/components/parameters/OffsetParam"
+      responses:
+        "200":
+          description: Paginated list of end users
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedUsersResponse"
+        "401":
+          $ref: "#/components/responses/ErrorResponse"
+
+  /v1/users/{external_user_id}:
+    parameters:
+      - $ref: "#/components/parameters/ExternalUserIdPath"
+    get:
+      tags: [Users]
+      summary: Fetch user profile summary
+      responses:
+        "200":
+          description: User found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EndUserResponse"
+        "404":
+          $ref: "#/components/responses/ErrorResponse"
+    delete:
+      tags: [Users]
+      summary: Erase user behavioral events, feedback, and cached profiles (LGPD/GDPR)
+      responses:
+        "204":
+          description: User data erased
+        "404":
+          $ref: "#/components/responses/ErrorResponse"
+
+  /v1/users/{external_user_id}/clusters:
+    parameters:
+      - $ref: "#/components/parameters/ExternalUserIdPath"
+    get:
+      tags: [Recommendations]
+      summary: Inspect discovered spatio-temporal behavioral clusters for an end user
+      responses:
+        "200":
+          description: Discovered behavioral clusters
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserClustersResponse"
+        "404":
+          $ref: "#/components/responses/ErrorResponse"
+
+  /v1/items:
+    post:
+      tags: [Catalog]
+      summary: Upsert a tenant catalog item or destination
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CatalogItemInput"
+      responses:
+        "200":
+          description: Catalog item updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CatalogItemResponse"
+        "201":
+          description: Catalog item created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CatalogItemResponse"
+        "400":
+          $ref: "#/components/responses/ErrorResponse"
+    get:
+      tags: [Catalog]
+      summary: List tenant catalog items (paginated)
+      parameters:
+        - $ref: "#/components/parameters/LimitParam"
+        - $ref: "#/components/parameters/OffsetParam"
+        - name: category
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Paginated catalog items
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedCatalogItemsResponse"
+
+  /v1/events:
+    post:
+      tags: [Events]
+      summary: Ingest a single idempotent behavioral event
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IngestEventRequest"
+      responses:
+        "201":
+          description: Event ingested
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IngestEventResponse"
+        "200":
+          description: Duplicate idempotency_key safely ignored
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IngestEventResponse"
+        "400":
+          $ref: "#/components/responses/ErrorResponse"
+
+  /v1/events/batch:
+    post:
+      tags: [Events]
+      summary: Ingest a batch of up to 500 behavioral events
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BatchIngestEventsRequest"
+      responses:
+        "200":
+          description: Batch ingestion result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BatchIngestEventsResponse"
+        "400":
+          $ref: "#/components/responses/ErrorResponse"
+
+  /v1/recommendations/query:
+    post:
+      tags: [Recommendations]
+      summary: Query ranked top-K contextual recommendations
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RecommendationQueryRequest"
+      responses:
+        "200":
+          description: Ranked recommendation set
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecommendationQueryResponse"
+        "400":
+          $ref: "#/components/responses/ErrorResponse"
+
+  /v1/feedback:
+    post:
+      tags: [Feedback]
+      summary: Record recommendation impression or outcome feedback
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FeedbackEventRequest"
+      responses:
+        "201":
+          description: Feedback recorded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FeedbackEventResponse"
+        "400":
+          $ref: "#/components/responses/ErrorResponse"
+
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
+
+  parameters:
+    ExternalUserIdPath:
+      name: external_user_id
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 128
+    LimitParam:
+      name: limit
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 200
+        default: 50
+    OffsetParam:
+      name: offset
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 0
+        default: 0
+
+  responses:
+    ErrorResponse:
+      description: Structured RFC 9457 / application error envelope
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorEnvelope"
+
+  schemas:
+    HealthStatus:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [UP, DOWN]
+        service:
+          type: string
+        version:
+          type: string
+
+    GeoPoint:
+      type: object
+      required: [lat, lon]
+      properties:
+        lat:
+          type: number
+          format: double
+          minimum: -90.0
+          maximum: 90.0
+        lon:
+          type: number
+          format: double
+          minimum: -180.0
+          maximum: 180.0
+
+    RequestContext:
+      type: object
+      properties:
+        occurred_at:
+          type: string
+          format: date-time
+        timezone:
+          type: string
+          example: America/Manaus
+        utc_offset_minutes:
+          type: integer
+          minimum: -720
+          maximum: 840
+        origin:
+          $ref: "#/components/schemas/GeoPoint"
+        channel:
+          type: string
+          maxLength: 64
+        extra:
+          type: object
+          additionalProperties: true
+
+    UpsertUserRequest:
+      type: object
+      required: [external_user_id]
+      properties:
+        external_user_id:
+          type: string
+          minLength: 1
+          maxLength: 128
+        display_label:
+          type: string
+          maxLength: 128
+        default_timezone:
+          type: string
+          example: America/Manaus
+
+    EndUserResponse:
+      type: object
+      required: [user_id, external_user_id, created_at]
+      properties:
+        user_id:
+          type: string
+          format: uuid
+        external_user_id:
+          type: string
+        display_label:
+          type: string
+        default_timezone:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+
+    PaginatedUsersResponse:
+      type: object
+      required: [items, limit, offset, total]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/EndUserResponse"
+        limit:
+          type: integer
+        offset:
+          type: integer
+        total:
+          type: integer
+
+    CatalogItemInput:
+      type: object
+      required: [name]
+      properties:
+        external_item_id:
+          type: string
+          maxLength: 128
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        subtitle:
+          type: string
+          maxLength: 256
+        category:
+          type: string
+          maxLength: 64
+        location:
+          $ref: "#/components/schemas/GeoPoint"
+        attributes:
+          type: object
+          additionalProperties: true
+
+    CatalogItemResponse:
+      allOf:
+        - $ref: "#/components/schemas/CatalogItemInput"
+        - type: object
+          required: [item_id]
+          properties:
+            item_id:
+              type: string
+              format: uuid
+
+    PaginatedCatalogItemsResponse:
+      type: object
+      required: [items, limit, offset, total]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/CatalogItemResponse"
+        limit:
+          type: integer
+        offset:
+          type: integer
+        total:
+          type: integer
+
+    IngestEventRequest:
+      type: object
+      required: [external_user_id, event_type, context]
+      properties:
+        idempotency_key:
+          type: string
+          maxLength: 128
+        external_user_id:
+          type: string
+          minLength: 1
+          maxLength: 128
+        event_type:
+          type: string
+          enum:
+            - destination_selected
+            - trip_completed
+            - item_viewed
+            - item_purchased
+            - action_triggered
+        item_id:
+          type: string
+          format: uuid
+        item:
+          $ref: "#/components/schemas/CatalogItemInput"
+        context:
+          $ref: "#/components/schemas/RequestContext"
+        weight:
+          type: number
+          format: double
+          exclusiveMinimum: 0.0
+          maximum: 100.0
+          default: 1.0
+
+    IngestEventResponse:
+      type: object
+      required: [event_id, item_id, deduplicated, accepted_at]
+      properties:
+        event_id:
+          type: string
+          format: uuid
+        item_id:
+          type: string
+          format: uuid
+        deduplicated:
+          type: boolean
+        accepted_at:
+          type: string
+          format: date-time
+
+    BatchIngestEventsRequest:
+      type: object
+      required: [events]
+      properties:
+        events:
+          type: array
+          minItems: 1
+          maxItems: 500
+          items:
+            $ref: "#/components/schemas/IngestEventRequest"
+
+    BatchIngestEventsResponse:
+      type: object
+      required: [accepted_count, deduplicated_count, results]
+      properties:
+        accepted_count:
+          type: integer
+        deduplicated_count:
+          type: integer
+        results:
+          type: array
+          items:
+            $ref: "#/components/schemas/IngestEventResponse"
+
+    RecommendationQueryRequest:
+      type: object
+      required: [external_user_id, context]
+      properties:
+        external_user_id:
+          type: string
+          minLength: 1
+          maxLength: 128
+        top_k:
+          type: integer
+          minimum: 1
+          maximum: 50
+          default: 5
+        context:
+          $ref: "#/components/schemas/RequestContext"
+
+    ScoredRecommendationItem:
+      type: object
+      required: [rank, item_id, name, score, confidence, reason_codes]
+      properties:
+        rank:
+          type: integer
+          minimum: 1
+        item_id:
+          type: string
+          format: uuid
+        external_item_id:
+          type: string
+        name:
+          type: string
+        subtitle:
+          type: string
+        category:
+          type: string
+        location:
+          $ref: "#/components/schemas/GeoPoint"
+        score:
+          type: number
+          format: double
+          minimum: 0.0
+          maximum: 1.0
+        confidence:
+          type: string
+          enum: [high, medium, low]
+        reason_codes:
+          type: array
+          items:
+            type: string
+
+    RecommendationQueryResponse:
+      type: object
+      required: [recommendation_id, strategy, model_version, latency_ms, recommendations]
+      properties:
+        recommendation_id:
+          type: string
+          format: uuid
+        strategy:
+          type: string
+          enum: [personalized_cluster, hybrid_cohort, fallback_popular]
+        model_version:
+          type: string
+        latency_ms:
+          type: integer
+        recommendations:
+          type: array
+          items:
+            $ref: "#/components/schemas/ScoredRecommendationItem"
+
+    FeedbackEventRequest:
+      type: object
+      required: [recommendation_id, external_user_id, outcome]
+      properties:
+        recommendation_id:
+          type: string
+          format: uuid
+        external_user_id:
+          type: string
+          minLength: 1
+          maxLength: 128
+        item_id:
+          type: string
+          format: uuid
+        rank_position:
+          type: integer
+          minimum: 1
+        outcome:
+          type: string
+          enum: [impression, accepted, dismissed, overridden]
+        occurred_at:
+          type: string
+          format: date-time
+
+    FeedbackEventResponse:
+      type: object
+      required: [feedback_id, recorded_at]
+      properties:
+        feedback_id:
+          type: string
+          format: uuid
+        recorded_at:
+          type: string
+          format: date-time
+
+    ClusterSummaryItem:
+      type: object
+      required: [cluster_id, label, event_count, dominant_hour_local]
+      properties:
+        cluster_id:
+          type: string
+        label:
+          type: string
+        event_count:
+          type: integer
+        dominant_hour_local:
+          type: integer
+          minimum: 0
+          maximum: 23
+        dominant_day_of_week:
+          type: integer
+          minimum: 1
+          maximum: 7
+        centroid:
+          $ref: "#/components/schemas/GeoPoint"
+        top_item_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+
+    UserClustersResponse:
+      type: object
+      required: [external_user_id, model_version, clusters]
+      properties:
+        external_user_id:
+          type: string
+        model_version:
+          type: string
+        clusters:
+          type: array
+          items:
+            $ref: "#/components/schemas/ClusterSummaryItem"
+
+    ErrorDetail:
+      type: object
+      required: [field, issue]
+      properties:
+        field:
+          type: string
+        issue:
+          type: string
+
+    ErrorBody:
+      type: object
+      required: [code, message, request_id]
+      properties:
+        code:
+          type: string
+          enum:
+            - UNAUTHORIZED
+            - FORBIDDEN
+            - VALIDATION_ERROR
+            - INVALID_COORDINATES
+            - NOT_FOUND
+            - CONFLICT
+            - RATE_LIMITED
+            - INTERNAL_ERROR
+        message:
+          type: string
+        request_id:
+          type: string
+        details:
+          type: array
+          items:
+            $ref: "#/components/schemas/ErrorDetail"
+
+    ErrorEnvelope:
+      type: object
+      required: [error]
+      properties:
+        error:
+          $ref: "#/components/schemas/ErrorBody"
