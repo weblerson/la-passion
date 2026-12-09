@@ -46,7 +46,7 @@ flowchart LR
 - **Goal:** Scaffold the VS Code monorepo, Maven multi-module backend (`./mvnw`), canonical `openapi-v1.yaml`, pure-Java `lp-domain` & `lp-engine-api`, Flutter client workspace (`apps/client`), Docker Compose (`PostgreSQL + PostGIS`), and decoupled GitHub Actions CI.
 - **Isolation Output:** Produces the immutable ports (`ScoringEngine`, `RecommendationGateway`, `openapi-v1.yaml`) that unlock independent work across `M1`, `M2`, and `M3`.
 
-### Milestone `M1`: Multi-Tenant Persistence, Auth & Event Ingestion (`v0.1.0`)
+### Milestone `M1`: Multi-Tenant Persistence, Auth & Event Ingestion (`v0.1.0`) *(Completed — 2026-12-09)*
 - **Spec:** [M1-multitenant-core-and-ingestion.md](./milestones/M1-multitenant-core-and-ingestion.md)
 - **Goal:** Deliver production-grade multi-tenant data isolation (`@TenantId`), hashed API keys, Flyway PostGIS migrations, paginated `/v1/users` & `/v1/items`, LGPD user erasure, and atomic/idempotent `/v1/events` (+ `/batch`) backed by `@QuarkusTest` Dev Services.
 - **Isolation Guarantee:** Encapsulated inside `lp-persistence` and `lp-api`; already serves valid `/v1/recommendations/query` responses by delegating to `lp-engine-baseline` if `M2.3` is not yet wired.
