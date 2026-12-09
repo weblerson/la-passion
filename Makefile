@@ -1,0 +1,41 @@
+.PHONY: help setup-hooks check-kb check-backend check-client check
+
+help: ## Show available workspace tasks
+	@grep -E '^[a-zA-Z0-9_-]+:.*?## .*$$' $(MAKEFILE_LIST) | \
+		awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2}'
+
+setup-hooks: ## Activate repository-local Git hooks (.githooks)
+	git config core.hooksPath .githooks
+	chmod +x .githooks/commit-msg .githooks/pre-commit .githooks/pre-push
+	@echo "Git hooks enabled from .githooks/ (commit-msg, pre-commit, pre-push)"
+
+check-kb: ## Validate .kb/ structure and all relative Markdown links
+	@python3 -c 'import os, re, sys; root = os.getcwd(); broken = []; \
+	[broken.append((os.path.relpath(os.path.join(dp, fn), root), m.group(1))) \
+	for dp, dns, fns in os.walk(root) if not dns.__setitem__(slice(None), [d for d in dns if d not in (".git", "target", "build", ".dart_tool")]) \
+	for fn in fns if fn.endswith(".md") \
+	for text in [re.sub(r"```.*?```", "", open(os.path.join(dp, fn), encoding="utf-8").read(), flags=re.DOTALL)] \
+	for m in re.finditer(r"\[[^\]]+\]\(([^)]+)\)", text) \
+	if not m.group(1).strip().startswith(("http://", "https://", "mailto:", "#")) and m.group(1).split("#")[0] \
+	and not os.path.exists(os.path.normpath(os.path.join(dp, m.group(1).split("#")[0].replace("%20", " "))))]; \
+	print("ERROR: Broken links:", broken) or sys.exit(1) if broken else print("KB & Markdown links OK.")'
+
+check-backend: ## Run backend quality gate (pure-Java isolation + Maven tests when scaffolded)
+	@if [ -x backend/mvnw ]; then \
+		(cd backend && ./mvnw test); \
+	else \
+		echo "Backend not yet scaffolded (scheduled for Milestone M0.1). Skipping."; \
+	fi
+
+check-client: ## Run Flutter client quality gate (analyze + test when scaffolded & SDK present)
+	@if [ -f apps/client/pubspec.yaml ]; then \
+		if command -v flutter >/dev/null 2>&1; then \
+			(cd apps/client && flutter analyze --fatal-infos && flutter test); \
+		else \
+			echo "Flutter SDK not detected locally; client check deferred to CI / local SDK install."; \
+		fi; \
+	else \
+		echo "Client not yet scaffolded (scheduled for Milestone M0.3). Skipping."; \
+	fi
+
+check: check-kb check-backend check-client ## Run full decoupled local quality gate

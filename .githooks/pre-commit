@@ -1,0 +1,141 @@
+#!/bin/sh
+# Pre-commit guardrails for La Passion 2.0:
+#   1. Enforces 'master' over 'main' branch convention
+#   2. Blocks accidental .env / private key / credential commits
+#   3. Enforces commit atomicity (no mixing backend + client runtime code; size guard)
+#   4. Enforces Hexagonal & Wasm component firewalls on staged Java/Dart files
+#   5. Validates .kb/ contract->CHANGELOG sync & relative markdown links
+
+set -eu
+
+# 1. Branch Name Guard (forbid 'main')
+current_branch=$(git symbolic-ref --short HEAD 2>/dev/null || echo "")
+if [ "$current_branch" = "main" ]; then
+    echo "ERROR [pre-commit]: Committing on branch 'main' is forbidden (AGENTS.md)."
+    echo "  Switch/rename to 'master': git branch -M master"
+    exit 1
+fi
+
+staged_files=$(git diff --cached --name-only --diff-filter=ACMR)
+if [ -z "$staged_files" ]; then
+    exit 0
+fi
+
+# 2. Secret & Forbidden File Guard
+for f in $staged_files; do
+    case "$f" in
+        .env|*/.env|*.pem|*.key|*.p12|*.jks|*.keystore)
+            echo "ERROR [pre-commit]: Refusing to commit sensitive file '$f'."
+            exit 1
+            ;;
+    esac
+done
+
+if git diff --cached -U0 | grep -Eq '^\+.*-----BEGIN [A-Z ]*PRIVATE KEY-----'; then
+    echo "ERROR [pre-commit]: Detected private key material in staged diff."
+    exit 1
+fi
+
+# 3. Atomicity & Component Isolation Guard
+has_backend=0
+has_client=0
+has_contract_or_adr=0
+has_changelog=0
+has_md=0
+file_count=0
+
+for f in $staged_files; do
+    file_count=$((file_count + 1))
+    case "$f" in
+        backend/*) has_backend=1 ;;
+        apps/client/*) has_client=1 ;;
+        .kb/contracts/*|.kb/architecture/adr/*|contracts/*) has_contract_or_adr=1 ;;
+    esac
+    case "$f" in
+        .kb/history/CHANGELOG.md) has_changelog=1 ;;
+    esac
+    case "$f" in
+        *.md) has_md=1 ;;
+    esac
+done
+
+if [ "$has_backend" -eq 1 ] && [ "$has_client" -eq 1 ] && [ "${ALLOW_CROSS_COMPONENT_COMMIT:-0}" != "1" ]; then
+    echo "ERROR [pre-commit]: Non-atomic cross-component commit detected."
+    echo "  Staged files touch BOTH 'backend/' and 'apps/client/'."
+    echo "  Rule: Split backend and client changes into separate atomic commits"
+    echo "        (or set ALLOW_CROSS_COMPONENT_COMMIT=1 only when strictly justified)."
+    exit 1
+fi
+
+if [ "$file_count" -gt 30 ] && [ "${ALLOW_WIDE_COMMIT:-0}" != "1" ]; then
+    echo "ERROR [pre-commit]: Commit stages $file_count files (threshold: 30)."
+    echo "  Rule: Split large changes into smaller atomic commits along component boundaries"
+    echo "        (or set ALLOW_WIDE_COMMIT=1 for initial scaffolding / generated artifacts)."
+    exit 1
+fi
+
+# 4. Hexagonal Purity & Flutter Wasm Firewall Checks
+for f in $staged_files; do
+    case "$f" in
+        backend/lp-domain/*.java|backend/lp-engine-api/*.java)
+            if [ -f "$f" ] && grep -Eq '^[[:space:]]*import[[:space:]]+(io\.quarkus\.|jakarta\.persistence\.|org\.hibernate\.|jakarta\.ws\.rs\.)' "$f"; then
+                echo "ERROR [pre-commit]: Hexagonal isolation violation in '$f'."
+                echo "  Rule: 'lp-domain' and 'lp-engine-api' must remain 100% pure Java"
+                echo "        with zero Quarkus, JPA/Hibernate, or JAX-RS imports (ADR-003)."
+                exit 1
+            fi
+            ;;
+        apps/client/*.dart)
+            if [ -f "$f" ] && grep -Eq "^[[:space:]]*import[[:space:]]+['\"](dart:html|dart:js|package:js/)" "$f"; then
+                echo "ERROR [pre-commit]: Legacy non-Wasm web import detected in '$f'."
+                echo "  Rule: 'dart:html', 'dart:js', and 'package:js' are forbidden."
+                echo "        Use Wasm-compatible 'package:web' / 'dart:js_interop' (ADR-002)."
+                exit 1
+            fi
+            ;;
+    esac
+done
+
+# 5. Contract / ADR Traceability Reminder
+if [ "$has_contract_or_adr" -eq 1 ] && [ "$has_changelog" -eq 0 ] && [ "${ALLOW_SKIP_CHANGELOG:-0}" != "1" ]; then
+    echo "ERROR [pre-commit]: Staged changes modify contracts or ADRs without updating '.kb/history/CHANGELOG.md'."
+    echo "  Rule: Keep contract and architectural decisions traceable in CHANGELOG.md"
+    echo "        (or set ALLOW_SKIP_CHANGELOG=1 for minor typo fixes)."
+    exit 1
+fi
+
+# 6. Markdown Relative Link Integrity Check
+if [ "$has_md" -eq 1 ] && command -v python3 >/dev/null 2>&1; then
+    python3 -c '
+import os, re, sys
+root = os.getcwd()
+broken = []
+for dirpath, dirnames, filenames in os.walk(root):
+    dirnames[:] = [d for d in dirnames if d not in (".git", "target", "build", ".dart_tool", "node_modules")]
+    for fn in filenames:
+        if not fn.endswith(".md"):
+            continue
+        fp = os.path.join(dirpath, fn)
+        with open(fp, encoding="utf-8") as fh:
+            content = fh.read()
+        # Strip fenced code blocks before scanning links
+        content = re.sub(r"```.*?```", "", content, flags=re.DOTALL)
+        for m in re.finditer(r"\[[^\]]+\]\(([^)]+)\)", content):
+            link = m.group(1).strip()
+            if link.startswith(("http://", "https://", "mailto:", "#")):
+                continue
+            clean = link.split("#")[0].replace("%20", " ")
+            if not clean:
+                continue
+            target = os.path.normpath(os.path.join(dirpath, clean))
+            if not os.path.exists(target):
+                broken.append((os.path.relpath(fp, root), link))
+if broken:
+    print("ERROR [pre-commit]: Broken relative markdown link(s) detected:")
+    for src, lnk in broken:
+        print(f"  - {src} -> {lnk}")
+    sys.exit(1)
+'
+fi
+
+exit 0

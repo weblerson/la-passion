@@ -1,0 +1,17 @@
+#!/bin/sh
+# Pre-push safety hook (triggered only when the project owner manually runs git push).
+# Reminder: AI/LLM agents must NEVER run git push (AGENTS.md Rule #7).
+
+set -eu
+
+current_branch=$(git symbolic-ref --short HEAD 2>/dev/null || echo "")
+if [ "$current_branch" = "main" ]; then
+    echo "ERROR [pre-push]: Pushing branch 'main' is blocked. Use 'master' (AGENTS.md)."
+    exit 1
+fi
+
+if command -v make >/dev/null 2>&1 && [ -f Makefile ]; then
+    make check-kb
+fi
+
+exit 0

@@ -1,0 +1,68 @@
+#!/bin/sh
+# Enforces atomic Conventional Commits format & mandatory component scopes.
+# Enable locally via: make setup-hooks (git config core.hooksPath .githooks)
+
+set -eu
+
+commit_msg_file="$1"
+first_line=$(head -n 1 "$commit_msg_file" | tr -d '\r')
+
+# Allow standard Git-generated merge and revert messages
+case "$first_line" in
+    Merge\ *|Revert\ \"*\")
+        exit 0
+        ;;
+esac
+
+# 1. Enforce ASCII-only English header (catches accidental non-English diacritics)
+non_ascii=$(printf '%s' "$first_line" | LC_ALL=C tr -d ' -~')
+if [ -n "$non_ascii" ]; then
+    echo "ERROR [commit-msg]: Commit header contains non-ASCII characters."
+    echo "  Rule:  All commit messages must be written strictly in English (AGENTS.md)."
+    echo "  Got:   $first_line"
+    exit 1
+fi
+
+# 2. Enforce max 72-character header length
+header_len=${#first_line}
+if [ "$header_len" -gt 72 ]; then
+    echo "ERROR [commit-msg]: Commit header exceeds 72 characters ($header_len chars)."
+    echo "  Rule:  Keep atomic commit summaries concise (<= 72 chars)."
+    echo "  Got:   $first_line"
+    exit 1
+fi
+
+# 3. Forbid trailing period
+case "$first_line" in
+    *.)
+        echo "ERROR [commit-msg]: Commit header must not end with a period '.'."
+        echo "  Got:   $first_line"
+        exit 1
+        ;;
+esac
+
+# 4. Enforce strict <type>(<scope>): <lowercase summary>
+types="feat|fix|docs|refactor|perf|test|build|ci|chore"
+scopes="kb|repo|ci|infra|contracts|domain|engine|persistence|api|sim|client|pwa"
+pattern="^(${types})\((${scopes})\)(!)?: [a-z0-9][a-zA-Z0-9 _,/+'\"()&:.-]{2,}$"
+
+if ! printf '%s\n' "$first_line" | grep -Eq "$pattern"; then
+    echo "ERROR [commit-msg]: Commit message violates La Passion Conventional Commits contract."
+    echo "  Expected: <type>(<scope>): <imperative lowercase summary in English>"
+    echo "  Types:    feat, fix, docs, refactor, perf, test, build, ci, chore"
+    echo "  Scopes:   kb, repo, ci, infra, contracts, domain, engine, persistence, api, sim, client, pwa"
+    echo "  Got:      $first_line"
+    exit 1
+fi
+
+# 5. Block vague / non-atomic placeholder summaries
+summary=$(printf '%s' "$first_line" | sed -E 's/^[^:]+: //')
+case "$summary" in
+    wip|wip\ *|temp|temp\ *|tmp|update|updates|fix|fixes|fix\ stuff|misc|changes)
+        echo "ERROR [commit-msg]: Vague or WIP commit summary rejected ('$summary')."
+        echo "  Rule:  Every commit must be atomic and clearly state its single change."
+        exit 1
+        ;;
+esac
+
+exit 0

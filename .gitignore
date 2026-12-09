@@ -1,0 +1,49 @@
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+
+# Java / Maven / Quarkus (backend/)
+target/
+.quarkus/
+*.class
+*.jar
+!**/gradle-wrapper.jar
+!backend/.mvn/wrapper/*.jar
+hs_err_pid*
+
+# Flutter / Dart (apps/client/)
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+apps/client/build/
+apps/client/.metadata
+**/ios/Pods/
+**/ios/.symlinks/
+**/android/.gradle/
+**/android/local.properties
+
+# OS & Editor Noise (preserve shared .vscode/*.json configs)
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+.idea/
+*.iml
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+!.vscode/launch.json
+!.vscode/tasks.json
+
+# Logs & Coverage
+*.log
+coverage/
+lcov.info
