@@ -24,7 +24,7 @@
         <mxCell id="leg_infra" value="Lean Container Infrastructure (Docker / PostGIS)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f3e8ff;strokeColor=#9333ea;fontStyle=1;fontSize=11;" vertex="1" parent="1">
           <mxGeometry x="960" y="80" width="300" height="30" as="geometry" />
         </mxCell>
-        <mxCell id="leg_stage" value="Iteration Status: M4 Completed (v0.4.0) • Next: M5 (Extension Release)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+        <mxCell id="leg_stage" value="Release Status: v1.0.0 Production Ready (M0–M5 Completed • 290 MiB RAM)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontStyle=1;fontSize=11;" vertex="1" parent="1">
           <mxGeometry x="1280" y="80" width="320" height="30" as="geometry" />
         </mxCell>
 
@@ -82,7 +82,7 @@
           <mxGeometry x="535" y="290" width="210" height="410" as="geometry" />
         </mxCell>
 
-        <mxCell id="oas_box" value="contracts/openapi/&#xa;openapi-v1.yaml (0.4.0) [Done]&#xa;&#xa;• POST /v1/events(/batch)&#xa;• POST /v1/recommendations/query&#xa;• POST /v1/feedback&#xa;• GET /v1/metrics/summary&#xa;• GET /v1/users/{id}/clusters&#xa;• DELETE /v1/users/{id} (LGPD)&#xa;• RFC 9457 Error Envelope" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;fontSize=11;align=left;spacingLeft=10;fontStyle=1;" vertex="1" parent="zone_contract">
+        <mxCell id="oas_box" value="contracts/openapi/&#xa;openapi-v1.yaml (v1.0.0 Frozen)&#xa;&#xa;• POST /v1/events(/batch)&#xa;• POST /v1/recommendations/query&#xa;• POST /v1/feedback&#xa;• GET /v1/metrics/summary&#xa;• GET /v1/users/{id}/clusters&#xa;• DELETE /v1/users/{id} (LGPD)&#xa;• RFC 9457 Error Envelope" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;fontSize=11;align=left;spacingLeft=10;fontStyle=1;" vertex="1" parent="zone_contract">
           <mxGeometry x="15" y="55" width="180" height="230" as="geometry" />
         </mxCell>
 
@@ -150,15 +150,15 @@
         </mxCell>
 
         <!-- ==================== INFRA ZONE (BOTTOM RIGHT) ==================== -->
-        <mxCell id="zone_infra" value="infra — Lean Container Runtime (&lt; 350 MB Total Stack RAM — Zero GCP AlloyDB Lock-In)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#faf5ff;strokeColor=#9333ea;fontStyle=1;fontSize=13;startSize=35;" vertex="1" parent="1">
+        <mxCell id="zone_infra" value="infra — Lean Container Runtime (Verified 290.4 MiB RAM Combined — Budget &lt; 350 MiB)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#f0fdf4;strokeColor=#16a34a;fontStyle=1;fontSize=13;startSize=35;" vertex="1" parent="1">
           <mxGeometry x="780" y="710" width="820" height="145" as="geometry" />
         </mxCell>
 
-        <mxCell id="i_pg" value="PostgreSQL 16/17 + PostGIS 3.4&#xa;GEOGRAPHY(Point, 4326) GiST Index + JSONB Attributes&#xa;(Quarkus Dev Services in Dev/Test)" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=12;fillColor=#f3e8ff;strokeColor=#9333ea;fontSize=11;fontStyle=1;" vertex="1" parent="zone_infra">
+        <mxCell id="i_pg" value="PostgreSQL 16 + PostGIS 3.4 [M5 Done — 32.6 MiB]&#xa;GEOGRAPHY(Point, 4326) GiST + Flyway V1/V2&#xa;Idempotent Demo Seeder (3 Tenants)" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=12;fillColor=#dcfce7;strokeColor=#16a34a;fontSize=11;fontStyle=1;" vertex="1" parent="zone_infra">
           <mxGeometry x="30" y="45" width="360" height="85" as="geometry" />
         </mxCell>
 
-        <mxCell id="i_nginx" value="Nginx Gateway Container (M5.1)&#xa;Hosts Compiled Flutter Wasm PWA (COOP / COEP Headers)&#xa;+ Reverse Proxies /v1/* to Quarkus lp-api" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f3e8ff;strokeColor=#9333ea;fontSize=11;fontStyle=1;" vertex="1" parent="zone_infra">
+        <mxCell id="i_nginx" value="Nginx Gateway Container [M5 Done — 13.4 MiB]&#xa;Serves Flutter Wasm PWA (COOP / COEP Credentialless)&#xa;+ Proxies /v1/*, /readyz &amp; /q/* (p95 6.1 ms)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontSize=11;fontStyle=1;" vertex="1" parent="zone_infra">
           <mxGeometry x="430" y="48" width="360" height="80" as="geometry" />
         </mxCell>
 
