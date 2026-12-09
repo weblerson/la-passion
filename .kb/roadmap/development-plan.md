@@ -51,7 +51,7 @@ flowchart LR
 - **Goal:** Deliver production-grade multi-tenant data isolation (`@TenantId`), hashed API keys, Flyway PostGIS migrations, paginated `/v1/users` & `/v1/items`, LGPD user erasure, and atomic/idempotent `/v1/events` (+ `/batch`) backed by `@QuarkusTest` Dev Services.
 - **Isolation Guarantee:** Encapsulated inside `lp-persistence` and `lp-api`; already serves valid `/v1/recommendations/query` responses by delegating to `lp-engine-baseline` if `M2.3` is not yet wired.
 
-### Milestone `M2`: Spatio-Temporal Clustering Engine & Benchmark Harness (`v0.2.0`)
+### Milestone `M2`: Spatio-Temporal Clustering Engine & Benchmark Harness (`v0.2.0`) *(Completed — 2026-12-09)*
 - **Spec:** [M2-clustering-engine-and-benchmark-harness.md](./milestones/M2-clustering-engine-and-benchmark-harness.md)
 - **Goal:** Build the pure-Java intelligence core: cyclical time ($\sin/\cos$) & Haversine feature builder, **Tier 0** `lp-engine-baseline` (cold-start ladder), **Tier 1** `lp-engine-smile` (`DBSCAN`/`HDBSCAN` + temporal clustering), `/v1/users/{id}/clusters` explainability, and `lp-simulator` chronological evaluation (`HR@K`, `MRR`, `NDCG@K`, `p95 < 100 ms`).
 - **Isolation Guarantee:** Zero DB/HTTP coupling; runs headless in seconds. Swapping or tuning clustering models inside `lp-engine-smile` has zero impact on `M1` schemas or `M3` Flutter code.

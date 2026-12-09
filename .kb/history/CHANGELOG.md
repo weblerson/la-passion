@@ -8,6 +8,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-09 (Milestone `M2` Completed — Spatio-Temporal Clustering Engine & Benchmark Harness)
+
+### Added
+- **`M2.1` Pure-Java Feature Builder & SPI Extensions (`lp-domain`, `lp-engine-api`):** Implemented `SpatioTemporalFeatures` (5D local cyclical encoding, `23:55 ↔ 00:05` wrap-around similarity, geodesic proximity, circular means, and `exp(-λΔt)` decay), extended `TenantCohortSnapshot` + `ClusteringProvider` + `EventRepositoryPort.listRecentForTenant`, and added `ColdStartLadder`, `EngineSnapshotValidator`, and `ResilientScoringEngine`.
+- **`M2.2` Upgraded Tier 0 Baseline Engine (`lp-engine-baseline`):** Added Origin-Destination route affinity, self-location (`< 120 m`) dampening, cohort time-window blending, and human-readable `reason_codes` passing `ScoringEngineContractTest`.
+- **`M2.3` SMILE DBSCAN Clustering & Live API Endpoints (`lp-engine-smile`, `lp-persistence`, `lp-api`):** Implemented `SpatialPlaceClusterer` (`150 m` Haversine DBSCAN pin coalescing), `SmileClusteringProvider` (`5D` cyclical DBSCAN), `SmileScoringEngine`, `EngineProducer` (`smile` primary + `ResilientScoringEngine` fallback), `RecommendationService`, `POST /v1/recommendations/query`, and `GET /v1/users/{external_user_id}/clusters`, verified end-to-end against PostGIS in `RecommendationEndpointsTest`.
+- **`M2.4` Synthetic Routine Simulator & Benchmarks (`lp-simulator`, `.kb/research/spikes/M2-benchmark-results.md`):** Built `RoutineSimulator` (4 persona archetypes, 20 users, `1,430` events over 8 weeks), zero-leakage `ChronologicalEvaluator` (frozen 70/30 holdout + online prequential replay), and `BenchmarkCli` (`smile-st-cluster-v1`: `88.75% HR@1`, `0.9215 MRR`, `0.9386 NDCG@5`, `1.024 ms` p95 online; `100%` Night-Shift & Food-Delivery; `83.93%` Habit-Drift).
+- **4-Surface Living Sync (`v0.2.0`):** Updated `draw.io` Tabs 1 & 3, updated Sections `2.1.2`, `4`, and `5` of `docs/article/la-passion-2-artigo.md` + synced Google Doc (`13uSjBf5HrL5qaY6BzxeqGbD9JQCA3vQIQu3p654nM7M`) with A4 ABNT `3, 2, 3, 2` margins & `Times New Roman`, published [v0.2.0.md](./releases/v0.2.0.md), and synchronized `README.md`.
+
 ## [0.1.0] - 2026-12-09 (Milestone `M1` Completed — Multi-Tenant PostGIS Core, Security & Event Ingestion)
 
 ### Added
