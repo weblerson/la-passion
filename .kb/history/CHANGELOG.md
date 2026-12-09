@@ -8,6 +8,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+---
+
+## [0.0.1] - 2026-12-09 (Milestone `M0` Completed — Monorepo Foundation, Pure Ports & Contract Firewall)
+
+### Added
+- **`M0.1` Multi-Module Maven & PostGIS Compose (`backend/`, `infra/`):** Committed Apache Maven Wrapper (`backend/mvnw`), parent BOM (`Java 21` bytecode, `Quarkus 3.40.2 LTS`, `SMILE 7.4.0`, `AssertJ 3.27.7`), 7 isolated Maven modules (`lp-domain`, `lp-engine-api`, `lp-engine-baseline`, `lp-engine-smile`, `lp-persistence`, `lp-api`, `lp-simulator`), `infra/docker-compose.yml` (`postgis/postgis:16-3.4-alpine`), and `.env.example`.
+- **`M0.2` Pure-Java Domain, Engine SPI & OpenAPI Firewall (`lp-domain`, `lp-engine-api`, `lp-engine-baseline`, `contracts/openapi/openapi-v1.yaml`):** Implemented immutable domain records, WGS84 `GeoPoint` bounds + Haversine distance, local-timezone `RequestContext`, hexagonal `ScoringEngine`/`ClusteringProvider`/repository ports, shared `ScoringEngineContractTest`, deterministic `BaselineScoringEngine`, and OpenAPI 3.1 `/v1` contract.
+- **`M0.3` Unified Flutter Client Shell & VS Code Configs (`apps/client/`, `.vscode/`):** Scaffolded modular Dart/Flutter client (`core_contracts`, `core_design`, `feature_mobility`, `feature_simulator`, `feature_verticals`), Wasm-safe `analysis_options.yaml` (banning `dart:html`), PWA manifest/bootstrap, `MockRecommendationGateway` + `HttpRecommendationGateway`, `gateway_contract_test.dart`, and `.vscode/{extensions,settings,launch}.json`.
+- **`M0.4` Quarkus Probes & Decoupled CI (`lp-api`, `.github/workflows/ci.yml`):** Implemented Virtual-Thread `/healthz` and `/readyz` endpoints + SmallRye OpenAPI verified by `@QuarkusTest`, and path-filtered parallel GitHub Actions jobs (`verify-kb`, `verify-backend`, `verify-client`).
+- **4-Surface Living Sync (`v0.0.1`):** Updated `draw.io` Tab 1 component badges, expanded Section 4 of `docs/article/la-passion-2-artigo.md` + 3-way synced Google Docs (`13uSjBf5HrL5qaY6BzxeqGbD9JQCA3vQIQu3p654nM7M`), added [v0.0.1.md](./releases/v0.0.1.md), and synchronized root `README.md`.
+
 ### Added (2026-12-09 — Google Docs ABNT Page Geometry `3, 2, 3, 2` & `Times New Roman` Skill/Contract)
 - **Workspace Skill (`.agents/skills/gdocs-abnt-academic-style/SKILL.md`):** Added reusable `gdocs` styling procedure enforcing paginated A4 geometry with ABNT `3, 2, 3, 2` cm margins (`Top/Left 85.04 pt`, `Right/Bottom 56.69 pt`) and uniform `Times New Roman` across named styles, body paragraphs, and tables.
 - **Contract & Rule Enforcement ([living-docs-article-and-diagrams-contract.md](../contracts/living-docs-article-and-diagrams-contract.md), [AGENTS.md](../../AGENTS.md)):** Mandated post-create/post-sync margin and `Times New Roman` verification on the remote Google Doc (`13uSjBf5HrL5qaY6BzxeqGbD9JQCA3vQIQu3p654nM7M`) and applied the formatting to the live document.

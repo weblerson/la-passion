@@ -41,7 +41,7 @@ flowchart LR
 
 ## 3. End-to-End Phases & Milestones Summary
 
-### Milestone `M0`: Monorepo Foundation, Pure Ports & Contract Firewall (`v0.0.1`)
+### Milestone `M0`: Monorepo Foundation, Pure Ports & Contract Firewall (`v0.0.1`) *(Completed — 2026-12-09)*
 - **Spec:** [M0-monorepo-foundation-and-contracts.md](./milestones/M0-monorepo-foundation-and-contracts.md)
 - **Goal:** Scaffold the VS Code monorepo, Maven multi-module backend (`./mvnw`), canonical `openapi-v1.yaml`, pure-Java `lp-domain` & `lp-engine-api`, Flutter client workspace (`apps/client`), Docker Compose (`PostgreSQL + PostGIS`), and decoupled GitHub Actions CI.
 - **Isolation Output:** Produces the immutable ports (`ScoringEngine`, `RecommendationGateway`, `openapi-v1.yaml`) that unlock independent work across `M1`, `M2`, and `M3`.

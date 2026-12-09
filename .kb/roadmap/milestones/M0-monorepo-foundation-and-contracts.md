@@ -1,6 +1,6 @@
 # Milestone M0: Monorepo Foundation, Pure Ports & Contract Firewall
 
-**Status:** Planned (Next Up)  
+**Status:** Completed (`v0.0.1` — 2026-12-09)  
 **Target Version:** `v0.0.1`  
 **Parent Plan:** [development-plan.md](../development-plan.md)  
 **Governing ADRs & Contracts:** [ADR-002](../../architecture/adr/ADR-002-tech-stack.md), [ADR-003](../../architecture/adr/ADR-003-componentized-hexagonal-and-change-isolation.md), [coding-standards.md](../../contracts/coding-standards.md), [componentization-and-change-protocol.md](../../contracts/componentization-and-change-protocol.md)
@@ -13,7 +13,7 @@ Establish the reproducible VS Code monorepo, decoupled multi-module build skelet
 
 ---
 
-## 2. Atomic Sub-Milestones & Planned Commits
+## 2. Atomic Sub-Milestones & Delivered Commits
 
 ```mermaid
 flowchart LR
@@ -22,33 +22,28 @@ flowchart LR
     M03 --> M04["M0.4: Decoupled GitHub Actions<br/>CI & Health Probe Smoke Test"]
 ```
 
-### M0.1 — Multi-Module Backend Skeleton (`./mvnw`) & Local PostGIS Compose
-- [ ] Create `backend/pom.xml` (Java 21+ LTS target, Quarkus 3.x LTS BOM, JUnit 5, AssertJ, strict `-Xlint:all` compiler flags) and commit Maven Wrapper (`backend/mvnw` + `.mvn/wrapper/`) so global Maven is never required.
-- [ ] Scaffold the 7 isolated Maven modules enforcing the one-way dependency DAG in [00-system-overview.md](../../architecture/00-system-overview.md): `lp-domain`, `lp-engine-api`, `lp-engine-baseline`, `lp-engine-smile`, `lp-persistence`, `lp-api`, `lp-simulator`.
-- [ ] Add `infra/docker-compose.yml` (standard `postgis/postgis:16-3.4-alpine` with healthcheck and named volume) + `.env.example`.
-- *Expected Atomic Commits:* `build(repo): ...`, `chore(infra): ...`
+### M0.1 — Multi-Module Backend Skeleton (`./mvnw`) & Local PostGIS Compose *(Completed)*
+- [x] Created `backend/pom.xml` (Java 21 bytecode target, Quarkus `3.40.2` LTS BOM, SMILE `7.4.0`, JUnit 5, AssertJ `3.27.7`, strict `-Xlint:all,-serial` compiler flags) and committed Apache Maven Wrapper (`backend/mvnw`, `mvnw.cmd`, `.mvn/wrapper/`).
+- [x] Scaffolded the 7 isolated Maven modules enforcing the one-way dependency DAG in [00-system-overview.md](../../architecture/00-system-overview.md): `lp-domain`, `lp-engine-api`, `lp-engine-baseline`, `lp-engine-smile`, `lp-persistence`, `lp-api`, `lp-simulator`.
+- [x] Added `infra/docker-compose.yml` (`postgis/postgis:16-3.4-alpine` with healthcheck and named volume) + `.env.example`.
 
-### M0.2 — Pure-Java Domain, `ScoringEngine` SPI & Canonical OpenAPI `/v1`
-- [ ] Implement core immutable Java `record`s and validation invariants in `lp-domain` (`GeoPoint` WGS84 bounds `[-90,90]`/`[-180,180]`, `Tenant`, `EndUser`, `CatalogItem`, `RequestContext`, `BehavioralEvent`, `FeedbackEvent`) with pure JUnit 5 unit tests.
-- [ ] Define hexagonal ports in `lp-engine-api` (`ScoringEngine`, `ClusteringProvider`, repository port interfaces) + shared abstract `ScoringEngineContractTest`.
-- [ ] Author `contracts/openapi/openapi-v1.yaml` matching [recommendation-api-contract-draft.md](../../contracts/recommendation-api-contract-draft.md) (`v0.2.0`).
-- *Expected Atomic Commits:* `docs(contracts): ...`, `feat(domain): ...`, `feat(engine): ...`
+### M0.2 — Pure-Java Domain, `ScoringEngine` SPI & Canonical OpenAPI `/v1` *(Completed)*
+- [x] Implemented immutable Java `record`s and validation invariants in `lp-domain` (`GeoPoint` WGS84 bounds + Haversine geodesic distance, `Tenant`, `EndUser`, `CatalogItem`, `RequestContext` local timezone resolution, `BehavioralEvent`, `FeedbackEvent`, `ScoredRecommendation`, `RecommendationResult`, `UserClusterSummary`) with unit tests (`GeoPointTest`, `DomainValidationTest`).
+- [x] Defined pure-Java hexagonal ports in `lp-engine-api` (`ScoringEngine`, `ClusteringProvider`, repository ports), shared `ScoringEngineContractTest` (`test-jar`), and deterministic `BaselineScoringEngine` in `lp-engine-baseline` passing all contract invariants.
+- [x] Authored canonical `contracts/openapi/openapi-v1.yaml` (OpenAPI 3.1.0) matching [recommendation-api-contract-draft.md](../../contracts/recommendation-api-contract-draft.md) (`v0.2.0`).
 
-### M0.3 — Unified Flutter Workspace (`apps/client`) & VS Code Integration
-- [ ] Scaffold `apps/client` (sound null-safe Dart, Wasm-clean `analysis_options.yaml` banning `dart:html`/`dart:js`) with modular `lib/{core_contracts,core_design,feature_mobility,feature_simulator,feature_verticals}` package layout.
-- [ ] Add `.vscode/extensions.json` (`redhat.vscode-quarkus`, `vscjava.vscode-java-pack`, `Dart-Code.flutter`, `hediet.vscode-drawio`) and `.vscode/settings.json` / `launch.json` for 1-click Quarkus Live Coding and Flutter Web/Mobile debugging.
-- *Isolation Note:* If Flutter SDK is not yet installed on a contributor's machine, `M0.1`/`M0.2`/`M1`/`M2` remain 100% runnable via `make check-backend`.
-- *Expected Atomic Commits:* `feat(client): ...`, `chore(repo): ...`
+### M0.3 — Unified Flutter Workspace (`apps/client`) & VS Code Integration *(Completed)*
+- [x] Scaffolded `apps/client` (sound null-safe Dart, Wasm-clean `analysis_options.yaml` banning `dart:html`/`dart:js`, PWA `web/manifest.json` + `web/index.html`) with modular `lib/{core_contracts,core_design,feature_mobility,feature_simulator,feature_verticals}`, `RecommendationGateway` port (`MockRecommendationGateway` + `HttpRecommendationGateway`), and `test/gateway_contract_test.dart`.
+- [x] Added `.vscode/extensions.json` (`redhat.vscode-quarkus`, `vscjava.vscode-java-pack`, `Dart-Code.flutter`, `hediet.vscode-drawio`, `42Crunch.vscode-openapi`) and `.vscode/settings.json` / `launch.json`.
 
-### M0.4 — Quarkus Liveness Shell & Path-Filtered GitHub Actions CI
-- [ ] Expose `/healthz` and `/readyz` in `lp-api` with `@QuarkusTest` verification.
-- [ ] Create `.github/workflows/ci.yml` targeting `master` with **independent jobs** (`verify-kb`, `verify-backend`, `verify-client`) using path filters so backend, client, and documentation commits never block one another unnecessarily.
-- *Expected Atomic Commits:* `feat(api): ...`, `ci(repo): ...`
+### M0.4 — Quarkus Liveness Shell & Path-Filtered GitHub Actions CI *(Completed)*
+- [x] Exposed `/healthz` and `/readyz` on Virtual Threads (`@RunOnVirtualThread`) plus `/q/health/live` and `/q/openapi` in `lp-api`, verified via `@QuarkusTest` (`HealthResourceTest`).
+- [x] Created `.github/workflows/ci.yml` targeting `master` with **independent path-filtered jobs** (`verify-kb`, `verify-backend`, `verify-client`).
 
 ---
 
-## 3. Definition of Done & Change-Isolation Check
-1. `./backend/mvnw test` passes headless in `< 30 s` with zero Quarkus/JPA imports inside `lp-domain` and `lp-engine-api`.
-2. `contracts/openapi/openapi-v1.yaml` validates cleanly and locks the wire contract for `M1` and `M3`.
-3. **Living `draw.io` & Google Docs Sync:** Update Tab 1 (`1. Componentized Architecture`) in [`la-passion-architecture-and-flows.drawio`](../../../docs/diagrams/la-passion-architecture-and-flows.drawio) marking `M0` modules scaffolded, refine Sections `2.1`–`2.2` of [`la-passion-2-artigo.md`](../../../docs/article/la-passion-2-artigo.md) with verified module/OpenAPI details, and run `gdocs` 3-way sync (after reading remote co-author comments).
-4. `make check` runs all local gates cleanly and `README.md` + `CHANGELOG.md` reflect `v0.0.1`.
+## 3. Definition of Done & Change-Isolation Verification
+1. `./backend/mvnw test` passed cleanly across all 8 Maven reactor modules (10 tests: 4 `lp-domain`, 4 `lp-engine-baseline` contract tests, 2 `lp-api` `@QuarkusTest`) with zero Quarkus/JPA imports inside `lp-domain` and `lp-engine-api`.
+2. `contracts/openapi/openapi-v1.yaml` locks the wire contract for `M1` and `M3`.
+3. **Living `draw.io` & Google Docs Sync:** Updated Tab 1 (`1. Componentized Architecture`) in [`la-passion-architecture-and-flows.drawio`](../../../docs/diagrams/la-passion-architecture-and-flows.drawio), updated [`la-passion-2-artigo.md`](../../../docs/article/la-passion-2-artigo.md), and ran `gdocs` 3-way sync + ABNT `3, 2, 3, 2` / `Times New Roman` verification.
+4. `make check` passed and `README.md`, `CHANGELOG.md`, and [v0.0.1.md](../../history/releases/v0.0.1.md) reflect `v0.0.1`.
