@@ -32,6 +32,7 @@
         <smile.version>7.4.0</smile.version>
         <assertj.version>3.27.7</assertj.version>
         <compiler-plugin.version>3.14.0</compiler-plugin.version>
+        <jar-plugin.version>3.4.2</jar-plugin.version>
         <surefire-plugin.version>3.5.3</surefire-plugin.version>
     </properties>
 
@@ -104,6 +105,11 @@
                             <arg>-Xlint:all,-serial</arg>
                         </compilerArgs>
                     </configuration>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-jar-plugin</artifactId>
+                    <version>${jar-plugin.version}</version>
                 </plugin>
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
