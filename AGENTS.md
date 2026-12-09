@@ -8,7 +8,7 @@ All human contributors and AI / LLM coding agents MUST follow these rules withou
 
 2. **Language Policy (English Engineering + `PT-BR` Living Academic Paper):**
    - **Engineering Artifacts (English Only):** Write all source code, identifiers, comments, docstrings, SQL migrations, `.drawio` diagram labels, commit messages, `.kb/` documents, ADRs, contracts, roadmaps, and root `README.md` strictly in **English**.
-   - **Living Academic Paper (`PT-BR` + Bilingual Abstract):** Write and maintain [`docs/article/la-passion-2-artigo.md`](docs/article/la-passion-2-artigo.md) and its online Google Docs mirror strictly in formal academic **Brazilian Portuguese (`PT-BR`)** (with bilingual `Resumo` and `Abstract`), preserving the structure and academic tone of the read-only archival baseline [`docs/La Passion.docx`](docs/La%20Passion.docx).
+   - **Living Academic Paper (`PT-BR` + Bilingual Abstract & Canonical Authors):** Write and maintain [`docs/article/la-passion-2-artigo.md`](docs/article/la-passion-2-artigo.md) and its online Google Docs mirror strictly in formal academic **Brazilian Portuguese (`PT-BR`)** (with bilingual `Resumo` and `Abstract`), preserving the structure and academic tone of the read-only archival baseline [`docs/La Passion.docx`](docs/La%20Passion.docx) and always listing the three official co-authors verbatim: **William Yuri Ribeiro Silva**, **Matheus Gomes Dourado**, and **Sérgio Rodrigues da Silva Junior**.
    - Preserve other non-English strings inside code **only** within explicit UI localization catalogs (`PT-BR`/`EN-US`) or localized demo fixtures (e.g., Manaus place names).
 
 3. **Atomic Conventional Commits (Mandatory & Hook-Enforced):**
