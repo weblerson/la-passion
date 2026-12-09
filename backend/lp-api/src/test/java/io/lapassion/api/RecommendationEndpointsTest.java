@@ -2,9 +2,11 @@ package io.lapassion.api;
 
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.greaterThan;
 import static org.hamcrest.Matchers.greaterThanOrEqualTo;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.lessThan;
 import static org.hamcrest.Matchers.notNullValue;
 
 import io.lapassion.domain.Tenant;
@@ -268,7 +270,45 @@ class RecommendationEndpointsTest {
                 .body("accepted_count", equalTo(1))
                 .body("acceptance_rate_at_1", equalTo(1.0F))
                 .body("acceptance_rate_at_k", equalTo(1.0F))
+                .body("cache_hit_ratio", greaterThan(0.0F))
+                .body("latency_p50_ms", lessThan(25.0F))
                 .body("total_queries", greaterThanOrEqualTo(4));
+
+        // 7. FeedbackAdjuster cooldown: dismissing #1 (UFAM) demotes it on the next query
+        given()
+                .header("X-API-Key", KEY_A)
+                .contentType(ContentType.JSON)
+                .body(
+                        Map.of(
+                                "recommendation_id", recId,
+                                "external_user_id", "commuter-br",
+                                "item_id", ufamId,
+                                "rank_position", 1,
+                                "outcome", "dismissed",
+                                "occurred_at", "2026-12-14T11:36:00Z"))
+                .when()
+                .post("/v1/feedback")
+                .then()
+                .statusCode(201);
+
+        given()
+                .header("X-API-Key", KEY_A)
+                .contentType(ContentType.JSON)
+                .body(
+                        Map.of(
+                                "external_user_id", "commuter-br",
+                                "top_k", 5,
+                                "context",
+                                        Map.of(
+                                                "occurred_at", "2026-12-14T11:37:00Z",
+                                                "timezone", "America/Manaus")))
+                .when()
+                .post("/v1/recommendations/query")
+                .then()
+                .statusCode(200)
+                .body("recommendations[0].item_id", equalTo(pontaNegraId))
+                .body("recommendations[1].item_id", equalTo(ufamId))
+                .body("recommendations[1].reason_codes", hasItem("feedback_dismiss_cooldown"));
 
         // Tenant B sees isolated zero metrics
         given()

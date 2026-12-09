@@ -1,6 +1,7 @@
 package io.lapassion.api;
 
 import io.lapassion.engine.api.ClusteringProvider;
+import io.lapassion.engine.api.FeedbackAdjuster;
 import io.lapassion.engine.api.ResilientScoringEngine;
 import io.lapassion.engine.api.ScoringEngine;
 import io.lapassion.engine.baseline.BaselineScoringEngine;
@@ -10,7 +11,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.inject.Produces;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 
-/** CDI wiring exposing the configured ScoringEngine (with fallback decorator) and ClusteringProvider. */
+/** CDI wiring exposing the configured ScoringEngine (wrapped with FeedbackAdjuster and fallback) and ClusteringProvider. */
 @ApplicationScoped
 public class EngineProducer {
 
@@ -24,10 +25,12 @@ public class EngineProducer {
     @ApplicationScoped
     public ScoringEngine scoringEngine() {
         BaselineScoringEngine baseline = new BaselineScoringEngine();
-        if ("baseline".equalsIgnoreCase(engineProvider)) {
-            return baseline;
-        }
-        return new ResilientScoringEngine(new SmileScoringEngine(), baseline, fallbackOnError);
+        ScoringEngine activeEngine =
+                "baseline".equalsIgnoreCase(engineProvider)
+                        ? baseline
+                        : new ResilientScoringEngine(
+                                new SmileScoringEngine(), baseline, fallbackOnError);
+        return new FeedbackAdjuster(activeEngine);
     }
 
     @Produces

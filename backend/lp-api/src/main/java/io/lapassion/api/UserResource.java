@@ -4,6 +4,7 @@ import io.lapassion.api.dto.RecommendationDtos;
 import io.lapassion.api.dto.UserDtos;
 import io.lapassion.api.http.ApiException;
 import io.lapassion.api.service.RecommendationService;
+import io.lapassion.api.service.ServingProfileCache;
 import io.lapassion.domain.EndUser;
 import io.lapassion.engine.api.UserRepositoryPort;
 import io.lapassion.persistence.TenantContext;
@@ -36,15 +37,18 @@ public class UserResource {
     private final TenantContext tenantContext;
     private final UserRepositoryPort userRepository;
     private final RecommendationService recommendationService;
+    private final ServingProfileCache profileCache;
 
     @Inject
     public UserResource(
             TenantContext tenantContext,
             UserRepositoryPort userRepository,
-            RecommendationService recommendationService) {
+            RecommendationService recommendationService,
+            ServingProfileCache profileCache) {
         this.tenantContext = tenantContext;
         this.userRepository = userRepository;
         this.recommendationService = recommendationService;
+        this.profileCache = profileCache;
     }
 
     @POST
@@ -102,6 +106,8 @@ public class UserResource {
         if (!erased) {
             throw ApiException.notFound("User not found: " + externalUserId);
         }
+        profileCache.invalidateUserProfile(tenantId, externalUserId);
+        profileCache.invalidateUserFeedback(tenantId, externalUserId);
         return Response.noContent().build();
     }
 

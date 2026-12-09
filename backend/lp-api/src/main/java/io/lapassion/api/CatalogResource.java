@@ -1,6 +1,7 @@
 package io.lapassion.api;
 
 import io.lapassion.api.dto.CatalogDtos;
+import io.lapassion.api.service.ServingProfileCache;
 import io.lapassion.engine.api.CatalogRepositoryPort;
 import io.lapassion.persistence.TenantContext;
 import io.smallrye.common.annotation.RunOnVirtualThread;
@@ -29,11 +30,16 @@ public class CatalogResource {
 
     private final TenantContext tenantContext;
     private final CatalogRepositoryPort catalogRepository;
+    private final ServingProfileCache profileCache;
 
     @Inject
-    public CatalogResource(TenantContext tenantContext, CatalogRepositoryPort catalogRepository) {
+    public CatalogResource(
+            TenantContext tenantContext,
+            CatalogRepositoryPort catalogRepository,
+            ServingProfileCache profileCache) {
         this.tenantContext = tenantContext;
         this.catalogRepository = catalogRepository;
+        this.profileCache = profileCache;
     }
 
     @POST
@@ -42,6 +48,7 @@ public class CatalogResource {
         UUID tenantId = tenantContext.requireTenantId();
         CatalogRepositoryPort.UpsertCatalogOutcome outcome =
                 catalogRepository.upsert(tenantId, request.toDomain(tenantId));
+        profileCache.invalidateTenantCohort(tenantId);
         int status = outcome.created() ? 201 : 200;
         return Response.status(status)
                 .entity(CatalogDtos.CatalogItemResponse.fromDomain(outcome.item()))

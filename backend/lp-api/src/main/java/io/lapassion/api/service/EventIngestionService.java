@@ -20,12 +20,16 @@ public class EventIngestionService {
 
     private final CatalogRepositoryPort catalogRepository;
     private final EventRepositoryPort eventRepository;
+    private final ServingProfileCache profileCache;
 
     @Inject
     public EventIngestionService(
-            CatalogRepositoryPort catalogRepository, EventRepositoryPort eventRepository) {
+            CatalogRepositoryPort catalogRepository,
+            EventRepositoryPort eventRepository,
+            ServingProfileCache profileCache) {
         this.catalogRepository = catalogRepository;
         this.eventRepository = eventRepository;
+        this.profileCache = profileCache;
     }
 
     @Transactional
@@ -58,7 +62,12 @@ public class EventIngestionService {
                         context,
                         weight);
 
-        return eventRepository.appendIdempotent(domainEvent);
+        EventRepositoryPort.IngestionOutcome outcome = eventRepository.appendIdempotent(domainEvent);
+        if (!outcome.deduplicated()) {
+            profileCache.invalidateUserProfile(tenantId, request.externalUserId());
+            profileCache.invalidateTenantCohort(tenantId);
+        }
+        return outcome;
     }
 
     @Transactional

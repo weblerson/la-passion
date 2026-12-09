@@ -2,6 +2,7 @@ package io.lapassion.api;
 
 import io.lapassion.api.dto.FeedbackDtos;
 import io.lapassion.api.service.RecommendationMetricsCollector;
+import io.lapassion.api.service.ServingProfileCache;
 import io.lapassion.domain.FeedbackEvent;
 import io.lapassion.engine.api.FeedbackRepositoryPort;
 import io.lapassion.persistence.TenantContext;
@@ -26,15 +27,18 @@ public class FeedbackResource {
     private final TenantContext tenantContext;
     private final FeedbackRepositoryPort feedbackRepository;
     private final RecommendationMetricsCollector metricsCollector;
+    private final ServingProfileCache profileCache;
 
     @Inject
     public FeedbackResource(
             TenantContext tenantContext,
             FeedbackRepositoryPort feedbackRepository,
-            RecommendationMetricsCollector metricsCollector) {
+            RecommendationMetricsCollector metricsCollector,
+            ServingProfileCache profileCache) {
         this.tenantContext = tenantContext;
         this.feedbackRepository = feedbackRepository;
         this.metricsCollector = metricsCollector;
+        this.profileCache = profileCache;
     }
 
     @POST
@@ -43,6 +47,7 @@ public class FeedbackResource {
         UUID tenantId = tenantContext.requireTenantId();
         FeedbackEvent recorded = feedbackRepository.record(request.toDomain(tenantId));
         metricsCollector.recordFeedback(recorded.outcome());
+        profileCache.invalidateUserFeedback(tenantId, recorded.externalUserId());
         return Response.status(201)
                 .entity(FeedbackDtos.FeedbackEventResponse.fromDomain(recorded))
                 .build();
