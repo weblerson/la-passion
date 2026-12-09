@@ -78,6 +78,12 @@ la_passion/
 │   ├── pre-commit                             # Branch, secret, atomicity & .kb markdown link checks
 │   └── pre-push                               # Pre-push master branch & integrity verification
 ├── .kb/                                       # Single Source of Truth knowledgebase & contracts
+├── docs/
+│   ├── La Passion.docx                        # Read-only legacy v1.0 baseline article
+│   ├── article/
+│   │   └── la-passion-2-artigo.md             # Living PT-BR academic paper (3-way synced to Google Docs)
+│   └── diagrams/
+│       └── la-passion-architecture-and-flows.drawio # Living 3-tab draw.io architecture, user & service flows
 ├── contracts/
 │   └── openapi/
 │       └── openapi-v1.yaml                    # Canonical OpenAPI 3.1 contract firewall (M0+)

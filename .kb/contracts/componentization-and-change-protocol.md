@@ -73,9 +73,10 @@ To prevent cascading breakage or schedule delays across subsequent stages:
   - What changed and why (linking the ADR/Contract);
   - Which fallback/shim keeps downstream milestones `M(X+1)..M5` unblocked.
 
-### Step 5 — Commit Governance Atomically
+### Step 5 — Commit Governance, Diagram & Article Updates Atomically
 - Update `.kb/history/CHANGELOG.md` and root `README.md`.
-- Create a dedicated atomic commit (`docs(kb): ...` or `docs(contracts): ...`) **before** mixing in implementation code.
+- If the change alters module topology, user flows, or service pipelines, update [`docs/diagrams/la-passion-architecture-and-flows.drawio`](../../docs/diagrams/la-passion-architecture-and-flows.drawio) (`docs(diagrams): ...`) and synchronize [`docs/article/la-passion-2-artigo.md`](../../docs/article/la-passion-2-artigo.md) with the online Google Doc mirror (`13uSjBf5HrL5qaY6BzxeqGbD9JQCA3vQIQu3p654nM7M`) per [living-docs-article-and-diagrams-contract.md](./living-docs-article-and-diagrams-contract.md) (`docs(article): ...`).
+- Create dedicated atomic documentation commit(s) **before** mixing in implementation code.
 
 ### Step 6 — Implement in Component-Scoped Atomic Commits
 - Implement the code change strictly within the isolated component(s), updating `MockRecommendationGateway` / contract tests as needed, and commit in small atomic Conventional Commits (`feat(<scope>): ...` / `refactor(<scope>): ...`).

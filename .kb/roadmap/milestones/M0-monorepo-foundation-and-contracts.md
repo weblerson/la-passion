@@ -36,7 +36,7 @@ flowchart LR
 
 ### M0.3 — Unified Flutter Workspace (`apps/client`) & VS Code Integration
 - [ ] Scaffold `apps/client` (sound null-safe Dart, Wasm-clean `analysis_options.yaml` banning `dart:html`/`dart:js`) with modular `lib/{core_contracts,core_design,feature_mobility,feature_simulator,feature_verticals}` package layout.
-- [ ] Add `.vscode/extensions.json` (`redhat.vscode-quarkus`, `vscjava.vscode-java-pack`, `Dart-Code.flutter`) and `.vscode/settings.json` / `launch.json` for 1-click Quarkus Live Coding and Flutter Web/Mobile debugging.
+- [ ] Add `.vscode/extensions.json` (`redhat.vscode-quarkus`, `vscjava.vscode-java-pack`, `Dart-Code.flutter`, `hediet.vscode-drawio`) and `.vscode/settings.json` / `launch.json` for 1-click Quarkus Live Coding and Flutter Web/Mobile debugging.
 - *Isolation Note:* If Flutter SDK is not yet installed on a contributor's machine, `M0.1`/`M0.2`/`M1`/`M2` remain 100% runnable via `make check-backend`.
 - *Expected Atomic Commits:* `feat(client): ...`, `chore(repo): ...`
 
@@ -50,4 +50,5 @@ flowchart LR
 ## 3. Definition of Done & Change-Isolation Check
 1. `./backend/mvnw test` passes headless in `< 30 s` with zero Quarkus/JPA imports inside `lp-domain` and `lp-engine-api`.
 2. `contracts/openapi/openapi-v1.yaml` validates cleanly and locks the wire contract for `M1` and `M3`.
-3. `make check` runs all available local gates cleanly and `README.md` + `CHANGELOG.md` reflect `v0.0.1`.
+3. **Living `draw.io` & Google Docs Sync:** Update Tab 1 (`1. Componentized Architecture`) in [`la-passion-architecture-and-flows.drawio`](../../../docs/diagrams/la-passion-architecture-and-flows.drawio) marking `M0` modules scaffolded, refine Sections `2.1`–`2.2` of [`la-passion-2-artigo.md`](../../../docs/article/la-passion-2-artigo.md) with verified module/OpenAPI details, and run `gdocs` 3-way sync (after reading remote co-author comments).
+4. `make check` runs all local gates cleanly and `README.md` + `CHANGELOG.md` reflect `v0.0.1`.

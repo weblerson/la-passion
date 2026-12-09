@@ -36,5 +36,7 @@ Deliver an interactive, presentation-ready **Web/Wasm PWA** built from the unifi
 
 ---
 
-## 3. Non-Blocking Isolation & Fallback Guarantee
-- Because every UI feature consumes `RecommendationGateway`, `M3` can run, pass `flutter test`, and even serve a complete standalone demo via `MockRecommendationGateway` regardless of backend state—and seamlessly flips to live Quarkus API calls via environment/runtime toggle.
+## 3. Non-Blocking Isolation, `draw.io` & Living Paper Deliverables
+- Because every UI feature consumes `RecommendationGateway`, `M3` runs standalone via `MockRecommendationGateway` or live against Quarkus `/v1`.
+- **`draw.io` Sync (`docs(diagrams)`):** Update Tab 1 (`apps/client` modules) and Tab 2 (`2. End-User & Demo UX Flow`) in [`la-passion-architecture-and-flows.drawio`](../../../docs/diagrams/la-passion-architecture-and-flows.drawio) reflecting the final Time-Travel & Multi-Vertical UX flow.
+- **Article & Google Docs Sync (`docs(article)`):** Update Sections `2.2` and `2.4.2` (*UX Design e Agência*) of [`la-passion-2-artigo.md`](../../../docs/article/la-passion-2-artigo.md) with real PWA screenshots (`.png`, auto-uploaded inline via `gdocs mutate sync`) demonstrating destination shifts across simulated hours and verticals.

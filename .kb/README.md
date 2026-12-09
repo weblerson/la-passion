@@ -6,8 +6,10 @@ Welcome to the central knowledgebase (`.kb`) of **La Passion 2.0**. This directo
 
 ## Quick Navigation Map
 
-### 1. Governance & Structure
+### 1. Governance, Living Paper (Google Docs) & Visual Diagrams
 - [TAXONOMY.md](./TAXONOMY.md) — Structural plan for `.kb`, naming conventions, document lifecycle, and maintenance protocols.
+- **Online Co-Authored Academic Paper (Google Docs):** [La Passion 2.0 - Artigo (Projeto de Extensão)](https://docs.google.com/document/d/13uSjBf5HrL5qaY6BzxeqGbD9JQCA3vQIQu3p654nM7M/edit) (`DOC_ID: 13uSjBf5HrL5qaY6BzxeqGbD9JQCA3vQIQu3p654nM7M`) $\leftrightarrow$ Local 3-way mirror [`docs/article/la-passion-2-artigo.md`](../docs/article/la-passion-2-artigo.md) (baseline: [`docs/La Passion.docx`](../docs/La%20Passion.docx)).
+- **Living `draw.io` Architecture & Flow Diagrams:** [`docs/diagrams/la-passion-architecture-and-flows.drawio`](../docs/diagrams/la-passion-architecture-and-flows.drawio) (3 tabs: *Componentized Architecture*, *End-User & Demo UX Flow*, *Backend Service & Clustering Flow*).
 
 ### 2. Domain Knowledge (`domain/`)
 - [01-product-vision-and-domain.md](./domain/01-product-vision-and-domain.md) — Product vision, Recommendation-as-a-Service (RaaS) value proposition, core ubiquitous language, target verticals, and v1.0 $\to$ v2.0 evolution.
@@ -30,6 +32,7 @@ Welcome to the central knowledgebase (`.kb`) of **La Passion 2.0**. This directo
 - [contracts/README.md](./contracts/README.md) — *(Active v1.1.0)* Contract governance, protected boundaries, and compatibility rules.
 - [coding-standards.md](./contracts/coding-standards.md) — *(Active v1.0.0)* Engineering quality, testing pyramid, **Atomic Conventional Commits**, stack lints, and CI gates.
 - [componentization-and-change-protocol.md](./contracts/componentization-and-change-protocol.md) — *(Active v1.0.0)* Component isolation invariants, fallback shims (`lp-engine-baseline`, `MockRecommendationGateway`), Blast-Radius Classification (`Class A/B/C`), and the **6-Step Non-Blocking Plan Modification Protocol**.
+- [living-docs-article-and-diagrams-contract.md](./contracts/living-docs-article-and-diagrams-contract.md) — *(Active v1.0.0)* Mandatory per-iteration synchronization rules for the `PT-BR` academic paper, non-destructive 3-way **Google Docs** sync (`13uSjBf5HrL5qaY6BzxeqGbD9JQCA3vQIQu3p654nM7M`), and 3-tab **`draw.io`** diagrams.
 - [scoring-engine-port-contract.md](./contracts/scoring-engine-port-contract.md) — *(Active Draft v0.1.0)* Pure-Java `ScoringEngine` & `ClusteringProvider` SPI decoupling Quarkus from SMILE/ONNX algorithms.
 - [domain-and-event-contract-draft.md](./contracts/domain-and-event-contract-draft.md) — *(Active Draft v0.2.0)* Canonical multi-tenant entities (`Tenant`, `EndUser`, `CatalogItem`, `BehavioralEvent`, `RequestContext`, `FeedbackEvent`) and WGS84/timezone invariants.
 - [recommendation-api-contract-draft.md](./contracts/recommendation-api-contract-draft.md) — *(Active Draft v0.2.0)* Canonical `/v1` REST/JSON OpenAPI firewall contract for ingestion, contextual recommendation querying, feedback reporting, and RFC 9457 error envelopes.
@@ -51,4 +54,4 @@ Welcome to the central knowledgebase (`.kb`) of **La Passion 2.0**. This directo
 1. **Researched Means Documented:** Every relevant finding on clustering algorithms, recommendation metrics, privacy rules, cloud costs, or framework trade-offs must be synthesized in `domain/` or `research/` with dates and sources.
 2. **Contract Before Code:** No core subsystem (API endpoints, domain schemas, `ScoringEngine` SPI, persistence models, or client `RecommendationGateway`) may alter public interfaces without updating its contract in `contracts/` first.
 3. **Non-Blocking Pivots via Componentization:** Mid-plan modifications must follow [componentization-and-change-protocol.md](./contracts/componentization-and-change-protocol.md) and record `ADR-NNN` entries so sibling/subsequent milestones never stall.
-4. **Atomic Commits, Living History & Root `README.md`:** Every milestone slice or structural change is committed atomically (enforced by `.githooks/`) and updates `history/CHANGELOG.md` and the root [README.md](../README.md).
+4. **Atomic Commits & 4-Surface Living Sync:** Every milestone slice or structural change is committed atomically (enforced by `.githooks/`) and synchronizes `history/CHANGELOG.md`, root [README.md](../README.md), [`la-passion-architecture-and-flows.drawio`](../docs/diagrams/la-passion-architecture-and-flows.drawio), and [`la-passion-2-artigo.md`](../docs/article/la-passion-2-artigo.md) $\leftrightarrow$ [Google Docs](https://docs.google.com/document/d/13uSjBf5HrL5qaY6BzxeqGbD9JQCA3vQIQu3p654nM7M/edit).

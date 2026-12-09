@@ -32,6 +32,7 @@ Complete the closed-loop recommendation lifecycle (`Impression` $\to$ `Accept / 
 
 ---
 
-## 3. Non-Blocking Isolation & Fallback Guarantee
-- Native hardware plugins (`LocationContextPort`, offline outbox) sit behind abstract Dart interfaces so Web/Wasm PWA builds never import unsupported native-only `dart:io` APIs.
-- Feedback score adjustments wrap `ScoringEngine` via the Decorator pattern—disabling or modifying feedback rules never touches core SMILE clustering math.
+## 3. Non-Blocking Isolation, `draw.io` & Living Paper Deliverables
+- Native hardware plugins (`LocationContextPort`, offline outbox) sit behind abstract Dart interfaces so Web/Wasm PWA builds remain untouched; feedback adjustments wrap `ScoringEngine` via the Decorator pattern.
+- **`draw.io` Sync (`docs(diagrams)`):** Update Tab 2 (`Offline Outbox & Native GPS`) and Tab 3 (`Pipeline C — Closed-Loop Feedback & Caffeine Cache`) in [`la-passion-architecture-and-flows.drawio`](../../../docs/diagrams/la-passion-architecture-and-flows.drawio).
+- **Article & Google Docs Sync (`docs(article)`):** Expand Sections `2.2` and `4. Resultados` of [`la-passion-2-artigo.md`](../../../docs/article/la-passion-2-artigo.md) with closed-loop online acceptance metrics, warm cache `< 25 ms` latency measurements, and native mobile execution results, syncing via `gdocs mutate sync`.

@@ -14,6 +14,7 @@ Engineered as a **Componentized Hexagonal Monorepo**:
 
 - [x] **Discovery & Legacy v1.0 Audit:** Audited [`weblerson/lapassion-service`](https://github.com/weblerson/lapassion-service), [`weblerson/lapassion-app`](https://github.com/weblerson/lapassion-app), and [`docs/La Passion.docx`](docs/La%20Passion.docx) ([Audit Report](.kb/research/01-legacy-v1-audit.md))
 - [x] **Architecture, Contracts & Git Hooks Locked:** Ratified [ADR-001](.kb/architecture/adr/ADR-001-kb-governance.md), [ADR-002 (Tech Stack)](.kb/architecture/adr/ADR-002-tech-stack.md), [ADR-003 (Componentization & Change Isolation)](.kb/architecture/adr/ADR-003-componentized-hexagonal-and-change-isolation.md), [Componentization & Pivot Protocol](.kb/contracts/componentization-and-change-protocol.md), and enforced `.githooks/` (`commit-msg`, `pre-commit`, `pre-push`)
+- [x] **Living Academic Paper (Google Docs) & `draw.io` Diagrams Active:** Created 3-tab [`la-passion-architecture-and-flows.drawio`](docs/diagrams/la-passion-architecture-and-flows.drawio) and [`la-passion-2-artigo.md`](docs/article/la-passion-2-artigo.md) mirrored via 3-way sync to [Google Docs (`13uSjBf5HrL5qaY6BzxeqGbD9JQCA3vQIQu3p654nM7M`)](https://docs.google.com/document/d/13uSjBf5HrL5qaY6BzxeqGbD9JQCA3vQIQu3p654nM7M/edit) ([Living Docs Contract](.kb/contracts/living-docs-article-and-diagrams-contract.md))
 - [ ] **`M0` (`v0.0.1`) — Monorepo Foundation & Contracts:** Multi-module Maven backend (`./mvnw`), pure-Java `lp-domain` & `lp-engine-api`, `openapi-v1.yaml`, Flutter client shell, PostGIS Compose & path-filtered CI ([M0 spec](.kb/roadmap/milestones/M0-monorepo-foundation-and-contracts.md))
 - [ ] **`M1` (`v0.1.0`) — Multi-Tenant PostGIS Core & Ingestion:** Flyway migrations, `@TenantId` API key auth, LGPD user erasure, paginated catalog & atomic/idempotent `/v1/events` ([M1 spec](.kb/roadmap/milestones/M1-multitenant-core-and-ingestion.md))
 - [ ] **`M2` (`v0.2.0`) — Spatio-Temporal Clustering & Benchmark Harness:** Cyclical/geodesic features, `lp-engine-baseline`, `lp-engine-smile` (`DBSCAN`/`HDBSCAN`), `/v1/recommendations/query` & `lp-simulator` `HR@K`/`MRR` CLI ([M2 spec](.kb/roadmap/milestones/M2-clustering-engine-and-benchmark-harness.md))
@@ -47,7 +48,17 @@ Every component communicates strictly through versioned **Ports and Contracts** 
 - **Docker** or **Podman** (for PostgreSQL + PostGIS and Quarkus Dev Services)
 - **JDK `21+` LTS** (verified compatible with Java 21/25+; Maven Wrapper `./backend/mvnw` is committed in `M0.1` so global Maven is not required)
 - **Flutter SDK `3.24+`** (with Dart Wasm web support for `apps/client` from `M0.3`/`M3` onward)
-- **VS Code Recommended Extensions:** `redhat.vscode-quarkus`, `vscjava.vscode-java-pack`, `Dart-Code.flutter`
+- **VS Code Recommended Extensions:** `redhat.vscode-quarkus`, `vscjava.vscode-java-pack`, `Dart-Code.flutter`, `hediet.vscode-drawio`
+
+---
+
+## Living Academic Paper & Visual Architecture Diagrams
+
+Every project iteration automatically updates both visual diagrams and the co-authored academic paper ([Contract](.kb/contracts/living-docs-article-and-diagrams-contract.md)):
+
+- **Online Collaborative Paper (Google Docs):** [La Passion 2.0 - Artigo (Projeto de Extensão)](https://docs.google.com/document/d/13uSjBf5HrL5qaY6BzxeqGbD9JQCA3vQIQu3p654nM7M/edit) (`13uSjBf5HrL5qaY6BzxeqGbD9JQCA3vQIQu3p654nM7M`)
+- **Local Article Source (`PT-BR`):** [`docs/article/la-passion-2-artigo.md`](docs/article/la-passion-2-artigo.md) *(baseline archive: [`docs/La Passion.docx`](docs/La%20Passion.docx))*
+- **3-Tab `draw.io` Architecture, User & Service Flows:** [`docs/diagrams/la-passion-architecture-and-flows.drawio`](docs/diagrams/la-passion-architecture-and-flows.drawio)
 
 ---
 
@@ -57,13 +68,15 @@ Every component communicates strictly through versioned **Ports and Contracts** 
 # Show all available workspace shortcuts
 make help
 
-# Activate repository-local Git hooks (Conventional Commits + atomicity + hexagonal/Wasm guards)
+# Activate repository-local Git hooks (Conventional Commits + atomicity + hexagonal/Wasm/drawio/article guards)
 make setup-hooks
 
-# Validate knowledgebase & relative markdown links
+# Validate knowledgebase links, draw.io XML graphs, and Google-Docs-safe article formatting
 make check-kb
+make check-diagrams
+make check-article
 
-# Run decoupled quality gates (automatically activates backend/client checks as M0 scaffolds land)
+# Run all decoupled quality gates
 make check
 ```
 
@@ -77,7 +90,7 @@ All architectural decisions, research reports, LLM/component contracts, and mile
 - **Domain:** [Product Vision & Domain](.kb/domain/01-product-vision-and-domain.md) • [Contextual Clustering & Theory](.kb/domain/02-contextual-clustering-and-rec-theory.md)
 - **Research:** [Legacy v1.0 Audit](.kb/research/01-legacy-v1-audit.md) • [Decision Drivers](.kb/research/02-planning-decision-drivers.md) • [Backend Evaluation (Java/Quarkus)](.kb/research/03-backend-stack-evaluation-2026.md) • [Client Evaluation (Flutter vs. Compose in VS Code)](.kb/research/04-client-stack-flutter-vs-compose-vscode.md)
 - **Architecture & ADRs:** [System Overview](.kb/architecture/00-system-overview.md) • [ADR-001 KB](.kb/architecture/adr/ADR-001-kb-governance.md) • [ADR-002 Tech Stack](.kb/architecture/adr/ADR-002-tech-stack.md) • [ADR-003 Componentization & Change Isolation](.kb/architecture/adr/ADR-003-componentized-hexagonal-and-change-isolation.md)
-- **Contracts:** [Contracts Index](.kb/contracts/README.md) • [Coding & Atomic Commit Standards](.kb/contracts/coding-standards.md) • [Componentization & Non-Blocking Change Protocol](.kb/contracts/componentization-and-change-protocol.md) • [Scoring Engine SPI](.kb/contracts/scoring-engine-port-contract.md) • [Domain & Event Contract](.kb/contracts/domain-and-event-contract-draft.md) • [Recommendation API Contract](.kb/contracts/recommendation-api-contract-draft.md)
+- **Contracts:** [Contracts Index](.kb/contracts/README.md) • [Coding & Atomic Commit Standards](.kb/contracts/coding-standards.md) • [Componentization & Non-Blocking Change Protocol](.kb/contracts/componentization-and-change-protocol.md) • [Living Paper (Google Docs) & `draw.io` Contract](.kb/contracts/living-docs-article-and-diagrams-contract.md) • [Scoring Engine SPI](.kb/contracts/scoring-engine-port-contract.md) • [Domain & Event Contract](.kb/contracts/domain-and-event-contract-draft.md) • [Recommendation API Contract](.kb/contracts/recommendation-api-contract-draft.md)
 - **Roadmap & History:** [End-to-End Development Plan](.kb/roadmap/development-plan.md) (`M0`–`M5`) • [Changelog](.kb/history/CHANGELOG.md)
 - **LLM & Contributor Guardrails:** [AGENTS.md](AGENTS.md)
 

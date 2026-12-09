@@ -42,5 +42,7 @@ Deliver the missing core of La Passion v1.0—a **real, benchmarked, explainable
 
 ---
 
-## 3. Non-Blocking Isolation & Fallback Guarantee
-- `lp-engine-baseline` (`M2.2`) immediately satisfies `ScoringEngine`, allowing `lp-api` and `apps/client` to function end-to-end even if `lp-engine-smile` (`M2.3`) undergoes subsequent hyperparameter tuning or future `lp-engine-onnx` extensions.
+## 3. Non-Blocking Isolation, `draw.io` & Living Paper Deliverables
+- `lp-engine-baseline` (`M2.2`) permanently satisfies `ScoringEngine`, allowing `lp-api` and `apps/client` to function end-to-end even while `lp-engine-smile` (`M2.3`) is tuned or extended.
+- **`draw.io` Sync (`docs(diagrams)`):** Update Tab 1 (`lp-engine-*` & `lp-simulator`) and Tab 3 (`Pipeline B — SMILE Contextual Cluster Ranker & Cold-Start Ladder`) in [`la-passion-architecture-and-flows.drawio`](../../../docs/diagrams/la-passion-architecture-and-flows.drawio).
+- **Article & Google Docs Sync (`docs(article)`):** Populate Sections `2.1.2` (*Clustering e Modelagem Espaço-Temporal*) and `4. Resultados` of [`la-passion-2-artigo.md`](../../../docs/article/la-passion-2-artigo.md) with empirical chronological tables (`HR@1`, `HR@3`, `MRR`, `NDCG@5`, latency) comparing `lp-engine-smile` vs. `lp-engine-baseline` vs. v1.0's 63% mock reference, then 3-way sync to Google Docs.

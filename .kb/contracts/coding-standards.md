@@ -64,8 +64,8 @@ A commit is **atomic** if and only if:
   - `build` — Maven `pom.xml`, Flutter `pubspec.yaml`, Dockerfiles, `Makefile`
   - `ci` — GitHub Actions workflows and automation pipelines
   - `chore` — `.gitignore`, `.editorconfig`, `.githooks`, formatting, maintenance
-- **Mandatory `<scope>` (Mapped 1-to-1 to Monorepo Components):**
-  - Governance & Infra: `kb`, `repo`, `ci`, `infra`, `contracts`
+- **Mandatory `<scope>` (Mapped 1-to-1 to Monorepo Components & Living Deliverables):**
+  - Governance, Paper, Diagrams & Infra: `kb`, `repo`, `ci`, `infra`, `contracts`, `article`, `diagrams`
   - Backend Modules: `domain`, `engine`, `persistence`, `api`, `sim`
   - Client Modules: `client`, `pwa`
 

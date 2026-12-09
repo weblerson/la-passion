@@ -37,6 +37,7 @@ This document defines the information architecture of `.kb`, ensuring that domai
 │   ├── README.md                                      # Contract governance and protected boundaries
 │   ├── coding-standards.md                            # Quality, testing pyramid & Atomic Conventional Commits
 │   ├── componentization-and-change-protocol.md        # Component firewalls & 6-Step Non-Blocking Pivot Protocol
+│   ├── living-docs-article-and-diagrams-contract.md   # Co-authored PT-BR Google Docs paper & draw.io sync rules
 │   ├── scoring-engine-port-contract.md                # Pure-Java ScoringEngine & ClusteringProvider SPI
 │   ├── domain-and-event-contract-draft.md             # Canonical entities, telemetry payloads & invariants
 │   ├── recommendation-api-contract-draft.md           # REST/JSON /v1 OpenAPI firewall contract

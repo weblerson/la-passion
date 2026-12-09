@@ -40,6 +40,7 @@ Replace v1.0's fragile raw-SQL prototype with a production-grade, strictly isola
 
 ---
 
-## 3. Non-Blocking Isolation & Fallback Guarantee
-- All SQL/Hibernate details remain strictly inside `lp-persistence`.
-- If schema indexes or columns evolve later, `lp-engine-*` (`M2`) and `apps/client` (`M3`) require **zero code edits** because repository ports and `/v1` JSON DTOs shield them completely.
+## 3. Non-Blocking Isolation, `draw.io` & Living Paper Deliverables
+- All SQL/Hibernate details remain strictly inside `lp-persistence`; repository ports and `/v1` JSON DTOs shield `M2` and `M3` completely.
+- **`draw.io` Sync (`docs(diagrams)`):** Update Tab 1 (`lp-persistence` / PostGIS badges) and Tab 3 (`Pipeline A — Ingestion` & `Pipeline C — LGPD Erasure`) in [`la-passion-architecture-and-flows.drawio`](../../../docs/diagrams/la-passion-architecture-and-flows.drawio).
+- **Article & Google Docs Sync (`docs(article)`):** Update Sections `2.1`, `2.3`, and `2.4.1` (*Tratamento de Dados, Multi-Tenancy e Privacidade*) of [`la-passion-2-artigo.md`](../../../docs/article/la-passion-2-artigo.md) with real `@TenantId` isolation and idempotent `RETURNING *` ingestion verification, then 3-way sync to Google Doc `13uSjBf5HrL5qaY6BzxeqGbD9JQCA3vQIQu3p654nM7M`.
