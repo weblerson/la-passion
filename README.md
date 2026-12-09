@@ -64,6 +64,59 @@ Every project iteration automatically updates both visual diagrams and the co-au
 
 ---
 
+## Running Each Service Locally
+
+You can launch each component via **Make**, direct CLI commands, or VS Code **Run & Debug** / **Tasks** (`.vscode/launch.json` and `.vscode/tasks.json`).
+
+### 1. Environment Variables (Optional `.env`)
+```bash
+cp .env.example .env
+```
+
+### 2. PostgreSQL + PostGIS (`infra/docker-compose.yml`)
+```bash
+# Start PostGIS on localhost:5432 (supports Docker or Podman)
+make db-up
+
+# Stop the container
+make db-down
+```
+> Note: When running Quarkus in dev/test mode (`quarkus:dev` / `./mvnw test`), **Quarkus Dev Services** can also provision `postgis/postgis:16-3.4-alpine` automatically if Docker or rootless Podman (`systemctl --user start podman.socket`) is active.
+
+### 3. Quarkus REST API (`backend/lp-api`, Port `8080`)
+```bash
+# Option A — Quarkus Dev Mode with live coding & automatic PostGIS Dev Services:
+make run-api
+
+# Option B — Connect Quarkus Dev Mode directly to the Compose DB (`make db-up` first):
+cd backend
+QUARKUS_DATASOURCE_JDBC_URL=jdbc:postgresql://localhost:5432/lapassion \
+QUARKUS_DATASOURCE_USERNAME=lapassion \
+QUARKUS_DATASOURCE_PASSWORD=lapassion_dev_password \
+./mvnw -pl lp-api quarkus:dev -Dquarkus.datasource.devservices.enabled=false
+```
+Useful local URLs once running:
+- **Liveness / Readiness:** `http://localhost:8080/healthz` and `http://localhost:8080/readyz`
+- **Swagger UI:** `http://localhost:8080/q/swagger-ui`
+- **OpenAPI 3.1 Schema:** `http://localhost:8080/q/openapi`
+- **Quarkus Dev UI:** `http://localhost:8080/q/dev-ui`
+
+*(All `/v1/*` routes require `X-API-Key: <raw_key>` or `Authorization: Bearer <raw_key>`, backed by SHA-256 hashes in `tenant_api_keys`.)*
+
+### 4. Flutter Unified Client (`apps/client` — Web/Wasm PWA & Mobile)
+Currently operates standalone against `MockRecommendationGateway` (live backend wiring arrives in `M4`):
+```bash
+# Run Web/Wasm PWA in Chrome:
+make run-pwa
+
+# Or directly from apps/client/:
+cd apps/client
+flutter run -d chrome --wasm   # WebAssembly PWA
+flutter run                    # Connected Android/iOS device or emulator
+```
+
+---
+
 ## Development Commands
 
 ```bash
