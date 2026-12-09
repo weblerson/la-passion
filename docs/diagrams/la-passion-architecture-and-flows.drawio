@@ -1,0 +1,385 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" modified="2026-12-09T15:00:00.000Z" agent="Antigravity" version="24.7.0" type="device">
+  <diagram id="arch-overview" name="1. Componentized Architecture">
+    <mxGraphModel dx="1600" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1650" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Title Banner -->
+        <mxCell id="title_box" value="La Passion 2.0 — Componentized Hexagonal Monorepo Architecture (ADR-002 &amp; ADR-003)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1e293b;strokeColor=#0f172a;fontColor=#ffffff;fontSize=16;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="1560" height="45" as="geometry" />
+        </mxCell>
+
+        <!-- Legend -->
+        <mxCell id="leg_gov" value="Governance &amp; Contract Firewall (Active)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="40" y="80" width="250" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_pure" value="Pure Domain / Hexagonal Port (Zero Framework)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="310" y="80" width="290" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_adapter" value="Pluggable Runtime Adapter (Quarkus / SMILE / Flutter)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dbeafe;strokeColor=#2563eb;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="620" y="80" width="320" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_infra" value="Lean Container Infrastructure (Docker / PostGIS)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f3e8ff;strokeColor=#9333ea;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="960" y="80" width="300" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_stage" value="Iteration Status: Architecture Locked (Next: M0)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#475569;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1280" y="80" width="320" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== CLIENT ZONE (LEFT) ==================== -->
+        <mxCell id="zone_client" value="apps/client — Unified Flutter (Dart) Application (Web/Wasm PWA + Native Android &amp; iOS)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#eff6ff;strokeColor=#3b82f6;fontStyle=1;fontSize=13;startSize=35;" vertex="1" parent="1">
+          <mxGeometry x="40" y="135" width="460" height="720" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c_design" value="core_design (M3.1)&#xa;Adaptive Mobile/Projector Shell&#xa;Dark/Light Theme • PT-BR / EN-US i18n" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dbeafe;strokeColor=#2563eb;fontSize=12;" vertex="1" parent="zone_client">
+          <mxGeometry x="30" y="55" width="400" height="70" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c_mob" value="feature_mobility (M3.3 / M4.3)&#xa;Uber-Inspired Destination Shortcuts&#xa;OpenStreetMap (flutter_map) + Confidence Pills + Real GPS" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dbeafe;strokeColor=#2563eb;fontSize=12;fontStyle=1;" vertex="1" parent="zone_client">
+          <mxGeometry x="30" y="150" width="400" height="80" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c_sim" value="feature_simulator (M3.4)&#xa;Time-Travel Clock &amp; Day-of-Week Slider&#xa;Persona Switcher + Live Cluster Inspector" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dbeafe;strokeColor=#2563eb;fontSize=12;" vertex="1" parent="zone_client">
+          <mxGeometry x="30" y="250" width="400" height="80" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c_vert" value="feature_verticals (M3.4)&#xa;Multi-Vertical RaaS Showcase Switcher&#xa;(Mobility • Food Delivery • Wellness Routine)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dbeafe;strokeColor=#2563eb;fontSize=12;" vertex="1" parent="zone_client">
+          <mxGeometry x="30" y="350" width="400" height="75" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c_port" value="core_contracts: RecommendationGateway (Port) (M3.2)&#xa;Decouples all UI features from network &amp; backend state" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontSize=12;fontStyle=1;" vertex="1" parent="zone_client">
+          <mxGeometry x="30" y="460" width="400" height="70" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c_mock" value="MockRecommendationGateway&#xa;Deterministic Offline Personas&#xa;(Non-Blocking UI Dev &amp; Fallback)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontSize=11;" vertex="1" parent="zone_client">
+          <mxGeometry x="30" y="575" width="190" height="95" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c_http" value="HttpRecommendationGateway&#xa;REST /v1 Client + X-API-Key&#xa;+ Offline Outbox Queue (M4.3)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dbeafe;strokeColor=#2563eb;fontSize=11;fontStyle=1;" vertex="1" parent="zone_client">
+          <mxGeometry x="240" y="575" width="190" height="95" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ec1" style="edgeStyle=orthogonalEdgeStyle;" edge="1" source="c_mob" target="c_port" parent="zone_client">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ec2" style="edgeStyle=orthogonalEdgeStyle;" edge="1" source="c_sim" target="c_port" parent="zone_client">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ec3" style="edgeStyle=orthogonalEdgeStyle;" edge="1" source="c_vert" target="c_port" parent="zone_client">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ec4" value="implements" style="edgeStyle=orthogonalEdgeStyle;dashed=1;" edge="1" source="c_mock" target="c_port" parent="zone_client">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ec5" value="implements" style="edgeStyle=orthogonalEdgeStyle;dashed=1;" edge="1" source="c_http" target="c_port" parent="zone_client">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== CONTRACT FIREWALL (CENTER) ==================== -->
+        <mxCell id="zone_contract" value="Contract Firewall" style="swimlane;whiteSpace=wrap;html=1;fillColor=#fffbeb;strokeColor=#d97706;fontStyle=1;fontSize=13;startSize=35;" vertex="1" parent="1">
+          <mxGeometry x="535" y="290" width="210" height="410" as="geometry" />
+        </mxCell>
+
+        <mxCell id="oas_box" value="contracts/openapi/&#xa;openapi-v1.yaml (M0.2)&#xa;&#xa;• POST /v1/events&#xa;• POST /v1/events/batch&#xa;• POST /v1/recommendations/query&#xa;• POST /v1/feedback&#xa;• GET /v1/users/{id}/clusters&#xa;• DELETE /v1/users/{id} (LGPD)&#xa;• RFC 9457 Error Envelope" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;fontSize=11;align=left;spacingLeft=10;fontStyle=1;" vertex="1" parent="zone_contract">
+          <mxGeometry x="15" y="55" width="180" height="230" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ext_tenants" value="External Partner Apps&#xa;(Extension Project Tenants)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;fontSize=11;" vertex="1" parent="zone_contract">
+          <mxGeometry x="15" y="315" width="180" height="65" as="geometry" />
+        </mxCell>
+
+        <mxCell id="eoas_ext" value="HTTP/JSON" style="edgeStyle=orthogonalEdgeStyle;" edge="1" source="ext_tenants" target="oas_box" parent="zone_contract">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== BACKEND ZONE (RIGHT) ==================== -->
+        <mxCell id="zone_backend" value="backend — Multi-Module Java 21/25 LTS + Quarkus 3.x LTS (Virtual Threads)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#334155;fontStyle=1;fontSize=13;startSize=35;" vertex="1" parent="1">
+          <mxGeometry x="780" y="135" width="820" height="550" as="geometry" />
+        </mxCell>
+
+        <mxCell id="b_api" value="lp-api (Quarkus REST /v1 Adapter) (M0.4 / M1 / M4)&#xa;Hashed X-API-Key Filter → TenantContext • Bean Validation&#xa;Caffeine Profile Cache • SmallRye OpenAPI • /healthz &amp; /q/metrics" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dbeafe;strokeColor=#2563eb;fontSize=12;fontStyle=1;" vertex="1" parent="zone_backend">
+          <mxGeometry x="30" y="60" width="360" height="100" as="geometry" />
+        </mxCell>
+
+        <mxCell id="b_domain" value="lp-domain (100% Pure Java) (M0.2 / M2.1)&#xa;Tenant, EndUser, CatalogItem, BehavioralEvent, GeoPoint (WGS84)&#xa;Local TZ Cyclical Time (sin/cos), Haversine &amp; Recency Decay" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontSize=12;fontStyle=1;" vertex="1" parent="zone_backend">
+          <mxGeometry x="430" y="60" width="360" height="100" as="geometry" />
+        </mxCell>
+
+        <mxCell id="b_spi" value="lp-engine-api (100% Pure Java Hexagonal SPI) (M0.2)&#xa;ScoringEngine • ClusteringProvider • Repository Ports&#xa;+ Shared ScoringEngineContractTest" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontSize=12;fontStyle=1;" vertex="1" parent="zone_backend">
+          <mxGeometry x="220" y="205" width="390" height="90" as="geometry" />
+        </mxCell>
+
+        <mxCell id="b_persist" value="lp-persistence (M1.1–M1.4)&#xa;Hibernate Panache (@TenantId)&#xa;Hibernate Spatial (JTS) + Flyway SQL&#xa;Atomic INSERT ... RETURNING *" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dbeafe;strokeColor=#2563eb;fontSize=11;" vertex="1" parent="zone_backend">
+          <mxGeometry x="30" y="355" width="230" height="110" as="geometry" />
+        </mxCell>
+
+        <mxCell id="b_base" value="lp-engine-baseline (Tier 0) (M2.2)&#xa;Zero-Dependency Frequency + Decay&#xa;Cold-Start Ladder &amp; Permanent Shim" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontSize=11;fontStyle=1;" vertex="1" parent="zone_backend">
+          <mxGeometry x="295" y="355" width="235" height="110" as="geometry" />
+        </mxCell>
+
+        <mxCell id="b_smile" value="lp-engine-smile (Tier 1) (M2.3)&#xa;SMILE DBSCAN / HDBSCAN (Spatial)&#xa;+ Cyclical Temporal Routine Clusters&#xa;(Extensible to ONNX Tier 2+)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dbeafe;strokeColor=#2563eb;fontSize=11;fontStyle=1;" vertex="1" parent="zone_backend">
+          <mxGeometry x="560" y="355" width="230" height="110" as="geometry" />
+        </mxCell>
+
+        <mxCell id="b_sim" value="lp-simulator (M2.4) — Standalone Synthetic Routine Generator &amp; Chronological Evaluator (HR@1, HR@3, MRR, NDCG@5, p95 &lt; 100ms)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;fontSize=11;fontStyle=1;" vertex="1" parent="zone_backend">
+          <mxGeometry x="295" y="490" width="495" height="45" as="geometry" />
+        </mxCell>
+
+        <mxCell id="eb1" style="edgeStyle=orthogonalEdgeStyle;" edge="1" source="b_api" target="b_spi" parent="zone_backend">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="eb2" style="edgeStyle=orthogonalEdgeStyle;" edge="1" source="b_spi" target="b_domain" parent="zone_backend">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="eb3" value="implements" style="edgeStyle=orthogonalEdgeStyle;dashed=1;" edge="1" source="b_persist" target="b_spi" parent="zone_backend">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="eb4" value="implements" style="edgeStyle=orthogonalEdgeStyle;dashed=1;" edge="1" source="b_base" target="b_spi" parent="zone_backend">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="eb5" value="implements" style="edgeStyle=orthogonalEdgeStyle;dashed=1;" edge="1" source="b_smile" target="b_spi" parent="zone_backend">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="eb6" value="benchmarks" style="edgeStyle=orthogonalEdgeStyle;" edge="1" source="b_sim" target="b_base" parent="zone_backend">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="eb7" value="benchmarks" style="edgeStyle=orthogonalEdgeStyle;" edge="1" source="b_sim" target="b_smile" parent="zone_backend">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== INFRA ZONE (BOTTOM RIGHT) ==================== -->
+        <mxCell id="zone_infra" value="infra — Lean Container Runtime (&lt; 350 MB Total Stack RAM — Zero GCP AlloyDB Lock-In)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#faf5ff;strokeColor=#9333ea;fontStyle=1;fontSize=13;startSize=35;" vertex="1" parent="1">
+          <mxGeometry x="780" y="710" width="820" height="145" as="geometry" />
+        </mxCell>
+
+        <mxCell id="i_pg" value="PostgreSQL 16/17 + PostGIS 3.4&#xa;GEOGRAPHY(Point, 4326) GiST Index + JSONB Attributes&#xa;(Quarkus Dev Services in Dev/Test)" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=12;fillColor=#f3e8ff;strokeColor=#9333ea;fontSize=11;fontStyle=1;" vertex="1" parent="zone_infra">
+          <mxGeometry x="30" y="45" width="360" height="85" as="geometry" />
+        </mxCell>
+
+        <mxCell id="i_nginx" value="Nginx Gateway Container (M5.1)&#xa;Hosts Compiled Flutter Wasm PWA (COOP / COEP Headers)&#xa;+ Reverse Proxies /v1/* to Quarkus lp-api" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f3e8ff;strokeColor=#9333ea;fontSize=11;fontStyle=1;" vertex="1" parent="zone_infra">
+          <mxGeometry x="430" y="48" width="360" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- Cross-Zone Edges -->
+        <mxCell id="ex_client_oas" value="HTTP / JSON" style="edgeStyle=orthogonalEdgeStyle;strokeWidth=2;strokeColor=#d97706;fontStyle=1;" edge="1" source="c_http" target="oas_box" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ex_oas_api" value="Contract Bound" style="edgeStyle=orthogonalEdgeStyle;strokeWidth=2;strokeColor=#d97706;fontStyle=1;" edge="1" source="oas_box" target="b_api" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ex_persist_pg" value="JDBC / PostGIS" style="edgeStyle=orthogonalEdgeStyle;strokeWidth=2;strokeColor=#9333ea;fontStyle=1;" edge="1" source="b_persist" target="i_pg" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+
+  <diagram id="user-flow" name="2. End-User &amp; Demo UX Flow">
+    <mxGraphModel dx="1500" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="950" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="uf_title" value="La Passion 2.0 — End-User Experience &amp; Extension Demo Time-Travel Flow" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1e293b;strokeColor=#0f172a;fontColor=#ffffff;fontSize=16;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="1500" height="45" as="geometry" />
+        </mxCell>
+
+        <mxCell id="uf_start" value="User / Evaluator Opens App&#xa;(QR Code Web/Wasm PWA or Native Mobile)" style="shape=ellipse;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="60" y="130" width="260" height="75" as="geometry" />
+        </mxCell>
+
+        <mxCell id="uf_mode" value="Demo Time-Travel&#xa;Lab Active?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="380" y="120" width="170" height="95" as="geometry" />
+        </mxCell>
+
+        <mxCell id="uf_sim_ctx" value="Simulator Context Override (feature_simulator)&#xa;• Scrub Simulated Clock (00:00–23:59) &amp; Day of Week&#xa;• Pick Persona (Commuter / Night-Shift / Cold-Start)&#xa;• Switch Tenant Vertical (Mobility / Delivery / Health)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dbeafe;strokeColor=#2563eb;fontSize=11;align=left;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="610" y="85" width="340" height="90" as="geometry" />
+        </mxCell>
+
+        <mxCell id="uf_real_ctx" value="Live Device Context (feature_mobility)&#xa;• Device Clock &amp; Local IANA Timezone&#xa;• Native GPS Origin (geolocator) or Manual Pin" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dbeafe;strokeColor=#2563eb;fontSize=11;align=left;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="610" y="205" width="340" height="75" as="geometry" />
+        </mxCell>
+
+        <mxCell id="uf_query" value="RecommendationGateway.queryRecommendations()&#xa;(Http /v1 API or Offline MockGateway Fallback)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1020" y="130" width="320" height="75" as="geometry" />
+        </mxCell>
+
+        <mxCell id="uf_render" value="Render Contextual Suggestions &amp; Explainability UI&#xa;• Ranked Cards (e.g., 1. Fundacao Matias Machline • High Confidence)&#xa;• Reason Pills ('Weekday Morning Routine', 'Origin Match')&#xa;• OpenStreetMap Pins &amp; Cluster Inspector Overlay" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dbeafe;strokeColor=#2563eb;fontSize=12;align=left;spacingLeft=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="960" y="290" width="440" height="105" as="geometry" />
+        </mxCell>
+
+        <mxCell id="uf_action" value="User Interaction?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1095" y="450" width="170" height="95" as="geometry" />
+        </mxCell>
+
+        <mxCell id="uf_accept" value="1-Tap Accepts Suggested Item&#xa;Emits BehavioralEvent +&#xa;FeedbackEvent(outcome='accepted')" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="690" y="455" width="250" height="80" as="geometry" />
+        </mxCell>
+
+        <mxCell id="uf_override" value="Searches / Picks Custom Target&#xa;Emits BehavioralEvent(new item) +&#xa;FeedbackEvent(outcome='overridden')" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="690" y="575" width="250" height="80" as="geometry" />
+        </mxCell>
+
+        <mxCell id="uf_dismiss" value="Dismisses Card&#xa;Emits FeedbackEvent('dismissed')&#xa;(Session Cooldown Applied)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fee2e2;strokeColor=#dc2626;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="690" y="695" width="250" height="80" as="geometry" />
+        </mxCell>
+
+        <mxCell id="uf_outbox" value="Network Online?&#xa;• Online → Immediate POST /v1/{events,feedback}&#xa;• Offline Mobile → Queued in Local Outbox (Idempotent Retry)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f3e8ff;strokeColor=#9333ea;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="220" y="565" width="380" height="95" as="geometry" />
+        </mxCell>
+
+        <mxCell id="euf1" style="edgeStyle=orthogonalEdgeStyle;" edge="1" source="uf_start" target="uf_mode" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="euf2" value="Yes (Demo)" style="edgeStyle=orthogonalEdgeStyle;fontStyle=1;" edge="1" source="uf_mode" target="uf_sim_ctx" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="euf3" value="No (Live)" style="edgeStyle=orthogonalEdgeStyle;fontStyle=1;" edge="1" source="uf_mode" target="uf_real_ctx" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="euf4" style="edgeStyle=orthogonalEdgeStyle;" edge="1" source="uf_sim_ctx" target="uf_query" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="euf5" style="edgeStyle=orthogonalEdgeStyle;" edge="1" source="uf_real_ctx" target="uf_query" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="euf6" style="edgeStyle=orthogonalEdgeStyle;" edge="1" source="uf_query" target="uf_render" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="euf7" style="edgeStyle=orthogonalEdgeStyle;" edge="1" source="uf_render" target="uf_action" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="euf8" value="Accept" style="edgeStyle=orthogonalEdgeStyle;fontStyle=1;fontColor=#16a34a;" edge="1" source="uf_action" target="uf_accept" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="euf9" value="Manual Search" style="edgeStyle=orthogonalEdgeStyle;fontStyle=1;fontColor=#d97706;" edge="1" source="uf_action" target="uf_override" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="euf10" value="Dismiss" style="edgeStyle=orthogonalEdgeStyle;fontStyle=1;fontColor=#dc2626;" edge="1" source="uf_action" target="uf_dismiss" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="euf11" style="edgeStyle=orthogonalEdgeStyle;" edge="1" source="uf_accept" target="uf_outbox" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="euf12" style="edgeStyle=orthogonalEdgeStyle;" edge="1" source="uf_override" target="uf_outbox" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="euf13" style="edgeStyle=orthogonalEdgeStyle;" edge="1" source="uf_dismiss" target="uf_outbox" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="euf14" value="Updates Behavioral Profile" style="edgeStyle=orthogonalEdgeStyle;dashed=1;strokeColor=#2563eb;" edge="1" source="uf_outbox" target="uf_start" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+
+  <diagram id="service-flow" name="3. Backend Service &amp; Clustering Flow">
+    <mxGraphModel dx="1550" dy="950" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1650" pageHeight="1000" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="sf_title" value="La Passion 2.0 — Multi-Tenant Service Ingestion, SMILE Clustering &amp; Online Scoring Pipeline" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1e293b;strokeColor=#0f172a;fontColor=#ffffff;fontSize=16;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="1560" height="45" as="geometry" />
+        </mxCell>
+
+        <!-- Entry Auth Gate -->
+        <mxCell id="sf_auth" value="1. Quarkus HTTP Security Filter (lp-api)&#xa;Verify SHA-256 X-API-Key → Bind Request-Scoped TenantContext (@TenantId)&#xa;Invalid Key → 401/403 RFC 9457 Error Envelope" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="540" y="90" width="560" height="75" as="geometry" />
+        </mxCell>
+
+        <!-- Path A: Ingestion -->
+        <mxCell id="sf_ing_lane" value="Pipeline A — Behavioral Event Ingestion (POST /v1/events &amp; /batch)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#eff6ff;strokeColor=#2563eb;fontStyle=1;fontSize=12;startSize=30;" vertex="1" parent="1">
+          <mxGeometry x="40" y="200" width="490" height="580" as="geometry" />
+        </mxCell>
+        <mxCell id="sf_val" value="Validate DTO &amp; WGS84 Bounds&#xa;lat ∈ [-90,90], lon ∈ [-180,180]&#xa;Check (tenant_id, idempotency_key)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dbeafe;strokeColor=#2563eb;fontSize=11;" vertex="1" parent="sf_ing_lane">
+          <mxGeometry x="45" y="55" width="400" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="sf_dbw" value="Atomic PostGIS Persistence (lp-persistence)&#xa;Upsert CatalogItem (GEOGRAPHY Point 4326)&#xa;INSERT BehavioralEvent ... RETURNING *" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f3e8ff;strokeColor=#9333ea;fontSize=11;fontStyle=1;" vertex="1" parent="sf_ing_lane">
+          <mxGeometry x="45" y="165" width="400" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="sf_feat" value="Spatio-Temporal Feature Extraction (lp-domain)&#xa;• UTC → User Local Timezone&#xa;• Cyclical sin/cos (Hour-of-Day &amp; Day-of-Week)&#xa;• Haversine Matrix &amp; Exponential Decay exp(-λΔt)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontSize=11;" vertex="1" parent="sf_ing_lane">
+          <mxGeometry x="45" y="280" width="400" height="95" as="geometry" />
+        </mxCell>
+        <mxCell id="sf_clust" value="Incremental Profile Clustering (lp-engine-smile)&#xa;• Spatial DBSCAN / HDBSCAN (Coalesce GPS Jitter, Drop Noise)&#xa;• Temporal Routine Clusters → Update Profile Cache" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dbeafe;strokeColor=#2563eb;fontSize=11;fontStyle=1;" vertex="1" parent="sf_ing_lane">
+          <mxGeometry x="45" y="410" width="400" height="95" as="geometry" />
+        </mxCell>
+        <mxCell id="esa1" style="edgeStyle=orthogonalEdgeStyle;" edge="1" source="sf_val" target="sf_dbw" parent="sf_ing_lane">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="esa2" style="edgeStyle=orthogonalEdgeStyle;" edge="1" source="sf_dbw" target="sf_feat" parent="sf_ing_lane">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="esa3" style="edgeStyle=orthogonalEdgeStyle;" edge="1" source="sf_feat" target="sf_clust" parent="sf_ing_lane">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Path B: Real-Time Query -->
+        <mxCell id="sf_qry_lane" value="Pipeline B — Real-Time Contextual Scoring (POST /v1/recommendations/query — Target p95 &lt; 100 ms)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#f0fdf4;strokeColor=#16a34a;fontStyle=1;fontSize=12;startSize=30;" vertex="1" parent="1">
+          <mxGeometry x="565" y="200" width="520" height="580" as="geometry" />
+        </mxCell>
+        <mxCell id="sf_cache" value="Lookup UserClusterProfile in Caffeine Cache&#xa;(Fallback to PostGIS Snapshot on Miss)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontSize=11;" vertex="1" parent="sf_qry_lane">
+          <mxGeometry x="55" y="55" width="410" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="sf_hist_chk" value="Sufficient User&#xa;Event History?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;fontStyle=1;fontSize=11;" vertex="1" parent="sf_qry_lane">
+          <mxGeometry x="175" y="155" width="170" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="sf_smile_score" value="Tier 1: SMILE Contextual Cluster Ranker&#xa;Score Cluster Affinity × Origin Proximity × Recency&#xa;(strategy = 'personalized_cluster')" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dbeafe;strokeColor=#2563eb;fontSize=11;fontStyle=1;" vertex="1" parent="sf_qry_lane">
+          <mxGeometry x="25" y="280" width="225" height="95" as="geometry" />
+        </mxCell>
+        <mxCell id="sf_cold" value="Tier 0: Cold-Start Ladder (Baseline)&#xa;Cohort Time-Window → Tenant Popularity&#xa;(strategy = 'hybrid_cohort' | 'fallback_popular')" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontSize=11;" vertex="1" parent="sf_qry_lane">
+          <mxGeometry x="270" y="280" width="225" height="95" as="geometry" />
+        </mxCell>
+        <mxCell id="sf_resp" value="Apply Session Dismissal Cooldown &amp; Top-K Clamp&#xa;Emit RecommendationSet (recommendation_id, scores ∈ [0,1],&#xa;confidence, reason_codes, latency_ms)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontSize=11;fontStyle=1;" vertex="1" parent="sf_qry_lane">
+          <mxGeometry x="55" y="425" width="410" height="95" as="geometry" />
+        </mxCell>
+        <mxCell id="esb1" style="edgeStyle=orthogonalEdgeStyle;" edge="1" source="sf_cache" target="sf_hist_chk" parent="sf_qry_lane">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="esb2" value="Yes" style="edgeStyle=orthogonalEdgeStyle;fontStyle=1;" edge="1" source="sf_hist_chk" target="sf_smile_score" parent="sf_qry_lane">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="esb3" value="Sparse / New" style="edgeStyle=orthogonalEdgeStyle;fontStyle=1;" edge="1" source="sf_hist_chk" target="sf_cold" parent="sf_qry_lane">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="esb4" style="edgeStyle=orthogonalEdgeStyle;" edge="1" source="sf_smile_score" target="sf_resp" parent="sf_qry_lane">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="esb5" style="edgeStyle=orthogonalEdgeStyle;" edge="1" source="sf_cold" target="sf_resp" parent="sf_qry_lane">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Path C: Closed-Loop Feedback -->
+        <mxCell id="sf_fb_lane" value="Pipeline C — Closed-Loop Feedback &amp; Privacy (M1.3 / M4.1)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#faf5ff;strokeColor=#9333ea;fontStyle=1;fontSize=12;startSize=30;" vertex="1" parent="1">
+          <mxGeometry x="1120" y="200" width="480" height="580" as="geometry" />
+        </mxCell>
+        <mxCell id="sf_fb_in" value="POST /v1/feedback&#xa;Join outcome (impression | accepted | dismissed | overridden)&#xa;with recommendation_id &amp; rank_position" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f3e8ff;strokeColor=#9333ea;fontSize=11;fontStyle=1;" vertex="1" parent="sf_fb_lane">
+          <mxGeometry x="40" y="65" width="400" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="sf_metrics" value="Online Quality &amp; Latency Telemetry&#xa;• Acceptance Rate @1 / @K &amp; Fallback Ratio&#xa;• Micrometer /q/metrics &amp; GET /v1/metrics/summary" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dbeafe;strokeColor=#2563eb;fontSize=11;" vertex="1" parent="sf_fb_lane">
+          <mxGeometry x="40" y="195" width="400" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="sf_lgpd" value="DELETE /v1/users/{external_user_id} (LGPD / GDPR)&#xa;Cascading Erasure of Events, Feedback &amp; Cached Profiles" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fee2e2;strokeColor=#dc2626;fontSize=11;fontStyle=1;" vertex="1" parent="sf_fb_lane">
+          <mxGeometry x="40" y="340" width="400" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="esc1" style="edgeStyle=orthogonalEdgeStyle;" edge="1" source="sf_fb_in" target="sf_metrics" parent="sf_fb_lane">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Auth Fan-out -->
+        <mxCell id="esf_a" style="edgeStyle=orthogonalEdgeStyle;strokeWidth=2;" edge="1" source="sf_auth" target="sf_ing_lane" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="esf_b" style="edgeStyle=orthogonalEdgeStyle;strokeWidth=2;" edge="1" source="sf_auth" target="sf_qry_lane" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="esf_c" style="edgeStyle=orthogonalEdgeStyle;strokeWidth=2;" edge="1" source="sf_auth" target="sf_fb_lane" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
