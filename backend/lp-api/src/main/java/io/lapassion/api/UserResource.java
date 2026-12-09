@@ -1,7 +1,9 @@
 package io.lapassion.api;
 
+import io.lapassion.api.dto.RecommendationDtos;
 import io.lapassion.api.dto.UserDtos;
 import io.lapassion.api.http.ApiException;
+import io.lapassion.api.service.RecommendationService;
 import io.lapassion.domain.EndUser;
 import io.lapassion.engine.api.UserRepositoryPort;
 import io.lapassion.persistence.TenantContext;
@@ -33,11 +35,16 @@ public class UserResource {
 
     private final TenantContext tenantContext;
     private final UserRepositoryPort userRepository;
+    private final RecommendationService recommendationService;
 
     @Inject
-    public UserResource(TenantContext tenantContext, UserRepositoryPort userRepository) {
+    public UserResource(
+            TenantContext tenantContext,
+            UserRepositoryPort userRepository,
+            RecommendationService recommendationService) {
         this.tenantContext = tenantContext;
         this.userRepository = userRepository;
+        this.recommendationService = recommendationService;
     }
 
     @POST
@@ -96,5 +103,14 @@ public class UserResource {
             throw ApiException.notFound("User not found: " + externalUserId);
         }
         return Response.noContent().build();
+    }
+
+    @GET
+    @Path("/{external_user_id}/clusters")
+    @RunOnVirtualThread
+    public RecommendationDtos.UserClustersResponse getUserClusters(
+            @PathParam("external_user_id") String externalUserId) {
+        UUID tenantId = tenantContext.requireTenantId();
+        return recommendationService.inspectUserClusters(tenantId, externalUserId);
     }
 }
