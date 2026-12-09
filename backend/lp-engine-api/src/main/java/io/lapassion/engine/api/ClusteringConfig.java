@@ -8,6 +8,6 @@ public record ClusteringConfig(
         long randomSeed) {
 
     public static ClusteringConfig defaults() {
-        return new ClusteringConfig(150.0, 2, 30.0, 42L);
+        return new ClusteringConfig(150.0, 2, 14.0, 42L);
     }
 }

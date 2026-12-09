@@ -12,4 +12,8 @@ public interface EventRepositoryPort {
     IngestionOutcome appendIdempotent(BehavioralEvent event);
 
     List<BehavioralEvent> listRecentForUser(UUID tenantId, String externalUserId, int limit);
+
+    default List<BehavioralEvent> listRecentForTenant(UUID tenantId, int limit) {
+        return List.of();
+    }
 }
