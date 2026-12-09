@@ -55,7 +55,7 @@ Para superar esses desafios de forma matematicamente consistente no La Passion 2
 
 O sistema La Passion 2.0 é dividido em quatro camadas desacopladas por portas e contratos formais (modeladas visualmente nos diagramas arquiteturais draw.io do repositório):
 
-* Camada Cliente Unificada (Flutter Mobile & WebAssembly PWA): Captura o contexto de uso (horário, fuso, canal e origem GPS ou simulada no *Time-Travel Lab*), solicita recomendações ao backend e registra eventos de escolha e *feedback* de aceitação, operando também com *gateway* simulado (*Mock*) para testes isolados.
+* **Camada Cliente Unificada (Flutter Mobile & WebAssembly PWA):** Construída em código único Dart (`material_ui`) e compilada em modo duplo WebAssembly (`main.dart.wasm` + fallback JS) e mobile nativo, isenta de JavaScript ou `dart:html`. Implementa os módulos `core_design` (temas Dark/Light e catálogo bilíngue `PT-BR`/`EN-US`), `core_contracts` (`RecommendationGateway` com `HttpRecommendationGateway` e `MockRecommendationGateway` com estado), `feature_mobility` (mapa interativo OpenStreetMap via `flutter_map` com halos de *clusters* e seleção em 1 toque), `feature_simulator` (*Time-Travel Lab* e Inspetor de Clusters SMILE) e `feature_verticals` (alternância ao vivo entre Mobilidade, Delivery e Saúde).
 * Firewall de Contrato e Borda REST (lp-api / OpenAPI 3.1): Valida payloads de entrada, autentica a chave do aplicativo cliente (X-API-Key), injeta o contexto isolado do *tenant* e padroniza respostas de erro no formato RFC 9457.
 * Núcleo de Domínio e Motor de Inteligência (lp-domain, lp-engine-baseline, lp-engine-smile, lp-simulator): Módulos Java puros responsáveis pela extração de atributos espaço-temporais, execução in-process dos algoritmos de *clustering* via SMILE, escada de *cold-start* e avaliação offline cronológica.
 * Persistência Multi-Tenant e Geoespacial (lp-persistence / PostgreSQL + PostGIS): Armazena perfis de *tenants*, usuários pseudonimizados, catálogo multi-vertical, eventos comportamentais idempotentes, perfis de *clusters* em cache e métricas de *feedback*.
@@ -82,7 +82,7 @@ Um dos referenciais fundamentais desde a concepção do projeto La Passion é o 
 
 #### 2.4.2 UX Design e Agência em Sistemas de Recomendação
 
-Outro pilar conceitual mantido e aprofundado é o trabalho *AI as a Design Material: Dealing with New Agencies*, de Sangüesa e Guersenzvaig (2019), no qual sistemas algorítmicos são compreendidos como um "material de design" dotado de agência capaz de influenciar ativamente o fluxo de decisão do usuário. No La Passion 2.0, essa perspectiva orienta tanto o contrato da API quanto a interface Flutter: em vez de impor recomendações opacas, cada sugestão carrega indicadores calibrados de confiança (high, medium, low) e etiquetas semânticas concisas do motivo contextual (ex.: rotina matinal de dias úteis ou proximidade da origem), preservando a autonomia, a transparência e a fluidez na aceitação ou substituição manual do destino.
+Outro pilar conceitual mantido e aprofundado é o trabalho *AI as a Design Material: Dealing with New Agencies*, de Sangüesa e Guersenzvaig (2019), no qual sistemas algorítmicos são compreendidos como um "material de design" dotado de agência capaz de influenciar ativamente o fluxo de decisão do usuário. No La Passion 2.0, essa perspectiva materializa-se diretamente na interface Flutter e no *Time-Travel Lab* implementados na Milestone M3: em vez de impor recomendações opacas, cada sugestão exibe barras calibradas de escore, selos cromáticos de confiança (`ALTA` / `MÉDIA` / `BAIXA`), etiquetas explicáveis traduzidas em linguagem natural (ex.: *Rotina matinal (dia útil)*, *Virada de turno noturno*, *Próximo à origem*), halos geográficos no mapa OpenStreetMap e registro em 1 toque com feedback imediato — preservando a autonomia, a auditabilidade e a legibilidade tanto no uso móvel quanto em projeções acadêmicas.
 
 ### 2.5 Indústria 4.0 e Extensibilidade Multi-Vertical
 
@@ -137,15 +137,21 @@ Na **iteração atual (Milestone M2 concluída — `v0.2.0`, Motor de Clustering
 
 No detalhamento por arquétipo sob *replay prequencial online*, o `smile-st-cluster-v1` atingiu **100,00% de HR@1** tanto no turno noturno cruzando a meia-noite quanto no vertical *Food Delivery*, **75,18% de HR@1** no comutador de Manaus e **83,93% de HR@1** no cenário de mudança de hábito (*Habit Drift*, superando os `75,00%` do *baseline* e os `50,00%` do controle popular).
 
-*(Nota de documento vivo: esta seção continuará sendo expandida nas milestones `M3` a `M5` com a interface Flutter WebAssembly e medições finais em contêineres de produção).*
+Na **iteração atual (Milestone M3 concluída — `v0.3.0`, PWA Unificado em Flutter WebAssembly, Vitrine de Mobilidade e Laboratório Time-Travel)**, a interface unificada tornou-se plenamente interativa e verificada para WebAssembly e dispositivos móveis:
+
+8. **Design System Adaptativo, Localização e Contrato Desacoplado (`core_design`, `core_contracts`):** Implementação dos temas escuro e claro de alto contraste, alternância dinâmica entre **Português (`PT-BR`)** e **Inglês (`EN-US`)**, e ampliação do `RecommendationGateway` (`queryRecommendations`, `recordEvent`, `recordFeedback` e `fetchUserClusters`) com `HttpRecommendationGateway` (pronto para `/v1`) e `MockRecommendationGateway` determinístico com aprendizado em memória por sessão.
+9. **Vitrine de Mobilidade com Mapa OpenStreetMap, *Time-Travel Lab* e Alternância Multi-Vertical (`feature_mobility`, `feature_simulator`, `feature_verticals`):** Entrega de layout adaptativo (*split* lado a lado em telas largas `≥ 940 px` para projeções de extensão; abas inferiores responsivas em smartphones), mapa interativo `flutter_map` plotando origem e marcadores ranqueados com halos de *clusters* DBSCAN, controle deslizante de horário (`00:00–23:59`), dias da semana, seletor de personas (*Comutador Manaus*, *Plantão Noturno*, *Novo Usuário Cold-Start*), Inspetor de Clusters ao vivo e seletor entre **Mobilidade**, **Delivery** e **Saúde/Bem-estar**.
+10. **Qualidade Estática, Testes de Widget e Compilação WebAssembly (`flutter analyze`, `flutter test`, `flutter build web --wasm`):** Zero alertas sob `flutter analyze --fatal-infos` (compatível com Flutter `3.50.2` / `package:material_ui`), **3/3 testes unitários e de widget** aprovados cobrindo alternância temporal (`07:30` ↔ `19:30`), troca multi-vertical, feedback em 1 toque, tradução e layout responsivo estreito (`420 × 840 px`) sem *overflow*, e empacotamento PWA WebAssembly bem-sucedido (`main.dart.wasm` de `2,3 MB` e fallback `main.dart.js` de `2,8 MB` com manifesto e ícones completos em `apps/client/web/`).
+
+*(Nota de documento vivo: esta seção continuará sendo expandida nas milestones `M4` e `M5` com a integração ponta a ponta em aplicativo mobile nativo com GPS real, fila offline, cache Caffeine e medições finais de memória em contêineres de produção).*
 
 ---
 
 ## 5. Considerações Parciais e Próximos Passos
 
-O **La Passion 2.0** conclui com êxito a entrega do núcleo de persistência multi-tenant (`M1`) e do motor inteligente de agrupamento espaço-temporal em produção (`M2`), superando em mais de 60 pontos percentuais o controle estático em simulações cronológicas reproduzíveis e operando em torno de `1 ms` no percentil 95.
+O **La Passion 2.0** conclui com êxito a fundação backend multi-tenant (`M1`), o motor inteligente de agrupamento espaço-temporal (`M2`) e o **PWA interativo em Flutter WebAssembly** equipado com simulador *Time-Travel* e vitrine multi-vertical (`M3`), consolidando tanto o rigor algorítmico quanto a capacidade de demonstração pública em navegador e dispositivos móveis.
 
-As próximas iterações do cronograma conduzirão o **PWA interativo em Flutter WebAssembly** com laboratório de simulação temporal *Time-Travel* e seletor multi-vertical (`M3`), a versão **mobile nativa com feedback em malha fechada** e cache Caffeine (`M4`) e o **empacotamento enxuto de produção** (`M5`) para demonstração pública no projeto de extensão.
+As próximas iterações do cronograma conduzirão a integração ponta a ponta em **aplicativos nativos Android e iOS** com GPS real, fila offline idempotente, cache Caffeine e métricas de aceitação via `/v1/feedback` (`M4`), culminando no **empacotamento enxuto de produção** (`M5`) para apresentação final do projeto de extensão.
 
 ---
 
