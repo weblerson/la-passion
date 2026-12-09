@@ -1,4 +1,4 @@
-.PHONY: help setup-hooks check-kb check-diagrams check-article check-backend check-client check
+.PHONY: help setup-hooks setup-vscode check-kb check-diagrams check-article check-backend check-client check
 
 help: ## Show available workspace tasks
 	@grep -E '^[a-zA-Z0-9_-]+:.*?## .*$$' $(MAKEFILE_LIST) | \
@@ -8,6 +8,14 @@ setup-hooks: ## Activate repository-local Git hooks (.githooks)
 	git config core.hooksPath .githooks
 	chmod +x .githooks/commit-msg .githooks/pre-commit .githooks/pre-push
 	@echo "Git hooks enabled from .githooks/ (commit-msg, pre-commit, pre-push)"
+
+setup-vscode: ## Install all recommended VS Code extensions from .vscode/extensions.json
+	@if command -v code >/dev/null 2>&1; then \
+		python3 -c 'import json; [print(e) for e in json.load(open(".vscode/extensions.json"))["recommendations"]]' | \
+		xargs -n1 code --install-extension --force; \
+	else \
+		echo "VS Code CLI 'code' not found in PATH. Open the workspace in VS Code and click 'Install Recommended Extensions', or use Dev Containers."; \
+	fi
 
 check-kb: ## Validate .kb/ structure and all relative Markdown links
 	@python3 -c 'import os, re, sys; root = os.getcwd(); broken = []; \
