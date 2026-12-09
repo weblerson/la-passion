@@ -10,7 +10,7 @@ Engineered as a **Componentized Hexagonal Monorepo**:
 
 ## Status
 
-**Current Stage:** **Milestone `M3` Completed (`v0.3.0` — Unified Flutter Wasm PWA, Mobility Showcase & Time-Travel Lab)** • Next: **Milestone `M4` — Native Mobile, Live E2E Sync & Closed-Loop Feedback (`v0.4.0`)**
+**Current Stage:** **Milestone `M4` Completed (`v0.4.0` — Native Mobile Targets, Closed-Loop Feedback & Profile Cache)** • Next: **Milestone `M5` — Lean Production Stack & Extension Kit (`v1.0.0`)**
 
 - [x] **Discovery & Legacy v1.0 Audit:** Audited [`weblerson/lapassion-service`](https://github.com/weblerson/lapassion-service), [`weblerson/lapassion-app`](https://github.com/weblerson/lapassion-app), and [`docs/La Passion.docx`](docs/La%20Passion.docx) ([Audit Report](.kb/research/01-legacy-v1-audit.md))
 - [x] **Architecture, Contracts & Git Hooks Locked:** Ratified [ADR-001](.kb/architecture/adr/ADR-001-kb-governance.md), [ADR-002 (Tech Stack)](.kb/architecture/adr/ADR-002-tech-stack.md), [ADR-003 (Componentization & Change Isolation)](.kb/architecture/adr/ADR-003-componentized-hexagonal-and-change-isolation.md), [Componentization & Pivot Protocol](.kb/contracts/componentization-and-change-protocol.md), and enforced `.githooks/` (`commit-msg`, `pre-commit`, `pre-push`)
@@ -19,7 +19,7 @@ Engineered as a **Componentized Hexagonal Monorepo**:
 - [x] **`M1` (`v0.1.0`) — Multi-Tenant PostGIS Core & Ingestion:** Flyway PostGIS `V1` schema, `@TenantId` UUID isolation, SHA-256 `X-API-Key`/`Bearer` auth filter, `X-Request-Id` & `ErrorEnvelope`, LGPD user erasure, paginated catalog & atomic/idempotent `/v1/events(/batch)` verified via `@QuarkusTest` ([M1 spec](.kb/roadmap/milestones/M1-multitenant-core-and-ingestion.md) • [v0.1.0 notes](.kb/history/releases/v0.1.0.md))
 - [x] **`M2` (`v0.2.0`) — Spatio-Temporal Clustering & Benchmark Harness:** Pure-Java `SpatioTemporalFeatures`, upgraded `lp-engine-baseline`, SMILE DBSCAN (`lp-engine-smile`), `/v1/recommendations/query` + `/v1/users/{id}/clusters`, and chronological `lp-simulator` achieving `88.75% HR@1` & `1.024 ms` p95 ([M2 spec](.kb/roadmap/milestones/M2-clustering-engine-and-benchmark-harness.md) • [v0.2.0 notes](.kb/history/releases/v0.2.0.md) • [Benchmark](.kb/research/spikes/M2-benchmark-results.md))
 - [x] **`M3` (`v0.3.0`) — Flutter Wasm PWA, Mobility Showcase & Time-Travel Lab:** Bilingual (`PT-BR`/`EN-US`) adaptive shell, `flutter_map` OpenStreetMap pins & cluster halos, `00:00–23:59` Time-Travel Clock, Multi-Vertical Switcher, Cluster Inspector, and `flutter build web --wasm` PWA bundle ([M3 spec](.kb/roadmap/milestones/M3-flutter-pwa-and-time-travel-demo.md) • [v0.3.0 notes](.kb/history/releases/v0.3.0.md))
-- [ ] **`M4` (`v0.4.0`) — Native Mobile & Closed-Loop Feedback:** `/v1/feedback` acceptance metrics, Caffeine profile cache, real device GPS & offline event outbox for Android/iOS ([M4 spec](.kb/roadmap/milestones/M4-native-mobile-and-closed-loop-feedback.md))
+- [x] **`M4` (`v0.4.0`) — Native Mobile & Closed-Loop Feedback:** `/v1/feedback` + `/v1/metrics/summary` + `/q/metrics`, Caffeine `< 25 ms` profile cache & `FeedbackAdjuster`, real device GPS (`LocationContextPort`) & offline idempotent outbox for Android/iOS + Wasm PWA ([M4 spec](.kb/roadmap/milestones/M4-native-mobile-and-closed-loop-feedback.md) • [v0.4.0 notes](.kb/history/releases/v0.4.0.md))
 - [ ] **`M5` (`v1.0.0`) — Lean Production Stack & Extension Presentation Kit:** `< 350 MB` production Compose stack (`Quarkus` + `PostGIS` + `Nginx` Wasm PWA), `< 100 ms` p95 E2E gate, `v1.0.0` contract freeze & 5-minute external tenant onboarding guide ([M5 spec](.kb/roadmap/milestones/M5-deployment-docs-and-extension-release.md))
 
 ---
@@ -97,22 +97,28 @@ QUARKUS_DATASOURCE_PASSWORD=lapassion_dev_password \
 ```
 Useful local URLs once running:
 - **Liveness / Readiness:** `http://localhost:8080/healthz` and `http://localhost:8080/readyz`
+- **Metrics (Prometheus):** `http://localhost:8080/q/metrics` (plus tenant-scoped `GET /v1/metrics/summary`)
 - **Swagger UI:** `http://localhost:8080/q/swagger-ui`
 - **OpenAPI 3.1 Schema:** `http://localhost:8080/q/openapi`
 - **Quarkus Dev UI:** `http://localhost:8080/q/dev-ui`
 
 *(All `/v1/*` routes require `X-API-Key: <raw_key>` or `Authorization: Bearer <raw_key>`, backed by SHA-256 hashes in `tenant_api_keys`.)*
 
-### 4. Flutter Unified Client (`apps/client` — Web/Wasm PWA & Mobile)
-Currently operates standalone against `MockRecommendationGateway` (live backend wiring arrives in `M4`):
+### 4. Flutter Unified Client (`apps/client` — Web/Wasm PWA & Native Android/iOS)
+Runs standalone against stateful `MockRecommendationGateway` by default, or binds live to `lp-api` via `--dart-define`:
 ```bash
 # Run Web/Wasm PWA in Chrome:
 make run-pwa
 
 # Or directly from apps/client/:
 cd apps/client
-flutter run -d chrome --wasm   # WebAssembly PWA
+flutter run -d chrome --wasm   # WebAssembly PWA (standalone demo mode)
 flutter run                    # Connected Android/iOS device or emulator
+
+# Connect live to Quarkus API (with automatic offline outbox fallback):
+flutter run -d chrome --wasm \
+  --dart-define=LAPASSION_API_URL=http://localhost:8080 \
+  --dart-define=LAPASSION_API_KEY=<your_tenant_api_key>
 ```
 
 ---
