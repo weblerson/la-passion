@@ -26,7 +26,7 @@ This contract governs the two mandatory **living visual and academic deliverable
 Every update to [`docs/article/la-passion-2-artigo.md`](../../docs/article/la-passion-2-artigo.md) MUST preserve the academic identity, structure, and rhetorical register of `docs/La Passion.docx`:
 
 1. **Mandatory Section Structure:**
-   - **Title & Authors Block**
+   - **Title & Authors Block:** Must list the canonical project group authors verbatim: **William Yuri Ribeiro Silva, Matheus Gomes Dourado e Sérgio Rodrigues da Silva Junior**.
    - **`Resumo`** + **`Palavras-chave:`** (Portuguese, single cohesive academic paragraph + dot-separated keywords)
    - **`Abstract`** + **`Keywords:`** (English mirror of `Resumo`)
    - **`1. Introdução`** (Digital personalization context $\to$ spatio-temporal problem statement $\to$ independent RaaS objective $\to$ v1.0 retrospective & v2.0 architectural thesis)

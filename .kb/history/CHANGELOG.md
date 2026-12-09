@@ -8,6 +8,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+- **Article & Governance (`AGENTS.md`, `living-docs-article-and-diagrams-contract.md`):** Recorded the three canonical project group co-authors (**William Yuri Ribeiro Silva**, **Matheus Gomes Dourado**, and **Sérgio Rodrigues da Silva Junior**) and synchronized the local article and remote Google Doc header.
+
 ## [1.0.0] - 2026-12-09 (Milestone `M5` Completed — Production Extension Release & Contract Freeze)
 
 ### Added
