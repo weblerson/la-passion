@@ -101,7 +101,7 @@ class FeedbackAdjusterTest {
         assertThat(afterDismiss.recommendations().get(0).rank()).isEqualTo(1);
         assertThat(afterDismiss.recommendations().get(1).itemId()).isEqualTo(firstItemId);
         assertThat(afterDismiss.recommendations().get(1).rank()).isEqualTo(2);
-        assertThat(afterDismiss.recommendations().get(1).score()).isEqualTo(0.225);
+        assertThat(afterDismiss.recommendations().get(1).score()).isEqualTo(0.09);
         assertThat(afterDismiss.recommendations().get(1).confidence()).isEqualTo(ConfidenceLevel.MEDIUM);
         assertThat(afterDismiss.recommendations().get(1).reasonCodes())
                 .contains("feedback_dismiss_cooldown");

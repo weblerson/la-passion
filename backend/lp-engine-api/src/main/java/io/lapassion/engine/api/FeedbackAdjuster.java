@@ -25,7 +25,7 @@ import java.util.UUID;
 public final class FeedbackAdjuster implements ScoringEngine {
 
     public static final Duration DEFAULT_COOLDOWN_WINDOW = Duration.ofHours(6);
-    public static final double DEFAULT_DISMISS_MULTIPLIER = 0.25;
+    public static final double DEFAULT_DISMISS_MULTIPLIER = 0.10;
     public static final double DEFAULT_ACCEPTED_BOOST = 0.05;
     private static final Duration FUTURE_CLOCK_SKEW = Duration.ofMinutes(5);
 
