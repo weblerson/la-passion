@@ -56,7 +56,7 @@ flowchart LR
 - **Goal:** Build the pure-Java intelligence core: cyclical time ($\sin/\cos$) & Haversine feature builder, **Tier 0** `lp-engine-baseline` (cold-start ladder), **Tier 1** `lp-engine-smile` (`DBSCAN`/`HDBSCAN` + temporal clustering), `/v1/users/{id}/clusters` explainability, and `lp-simulator` chronological evaluation (`HR@K`, `MRR`, `NDCG@K`, `p95 < 100 ms`).
 - **Isolation Guarantee:** Zero DB/HTTP coupling; runs headless in seconds. Swapping or tuning clustering models inside `lp-engine-smile` has zero impact on `M1` schemas or `M3` Flutter code.
 
-### Milestone `M3`: Unified Flutter Wasm PWA, Mobility Showcase & Time-Travel Lab (`v0.3.0`)
+### Milestone `M3`: Unified Flutter Wasm PWA, Mobility Showcase & Time-Travel Lab (`v0.3.0`) *(Completed — 2026-12-09)*
 - **Spec:** [M3-flutter-pwa-and-time-travel-demo.md](./milestones/M3-flutter-pwa-and-time-travel-demo.md)
 - **Goal:** Build the modular Flutter application (`core_design`, `core_contracts`, `feature_mobility`, `feature_simulator`, `feature_verticals`) compiling to a fast **Web/Wasm PWA** (`flutter build web --wasm`), featuring an Uber-like destination recommender with OpenStreetMap preview, **Time-Travel Clock & Day-of-Week Simulator**, **Multi-Vertical Switcher** (Mobility, Delivery, Routine), and **Cluster Inspector**.
 - **Isolation Guarantee:** Built against `RecommendationGateway` (`MockRecommendationGateway` + `HttpRecommendationGateway`), allowing 100% standalone UI iteration and offline demo fallback even without a running backend.

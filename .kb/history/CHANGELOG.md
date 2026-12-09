@@ -8,6 +8,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-09 (Milestone `M3` Completed — Unified Flutter Wasm PWA, Mobility Showcase & Time-Travel Lab)
+
+### Added
+- **`M3.1` Adaptive Theme, `PT-BR`/`EN-US` Localization & Responsive Shell (`apps/client/lib/core_design`, `main.dart`):** Implemented dark mobility & high-contrast light themes (`LaPassionTheme`), complete bilingual `AppLocalizations`/`AppStrings` catalogs, and adaptive responsive layout (`>= 940 px` split preview + lab; `< 940 px` `NavigationBar` tabs).
+- **`M3.2` Extended Gateway Contracts (`apps/client/lib/core_contracts`):** Added `ClusterSummaryDto`, `UserClustersResponseDto`, and `IngestEventRequestDto`, completed `HttpRecommendationGateway` (`/v1/recommendations/query`, `/v1/events`, `/v1/feedback`, `/v1/users/{id}/clusters`), and upgraded `MockRecommendationGateway` with stateful multi-vertical, multi-persona, time/day-aware scoring.
+- **`M3.3` Mobility Map & 1-Tap Closed-Loop Showcase (`apps/client/lib/feature_mobility`):** Built `MobilityMapCard` (`flutter_map 8.4.0` + `latlong2` Wasm-safe OpenStreetMap tiles, origin marker, `#1..#5` pins, and SMILE cluster halos) and `MobilityShowcasePane` with search filtering, score bars, reason pills, and 1-tap `recordEvent` + `recordFeedback`.
+- **`M3.4` Time-Travel Simulator, Multi-Vertical Switcher & Wasm PWA (`apps/client/lib/feature_simulator`, `feature_verticals`, `web/`):** Implemented `00:00–23:59` clock scrubbing, Mon–Sun chips, persona & Manaus origin presets, **Mobility / Food Delivery / Wellness** switcher, Cluster Inspector, and full `web/` PWA icons/manifest compiling cleanly via `flutter build web --wasm` (`main.dart.wasm` + `main.dart.js`).
+- **4-Surface Living Sync (`v0.3.0`):** Updated `draw.io` Tabs 1 & 2, updated Sections `2.2`, `2.4.2`, `4`, and `5` of `docs/article/la-passion-2-artigo.md` + synced Google Doc (`13uSjBf5HrL5qaY6BzxeqGbD9JQCA3vQIQu3p654nM7M`) with A4 ABNT `3, 2, 3, 2` margins & `Times New Roman`, published [v0.3.0.md](./releases/v0.3.0.md), and synchronized `README.md`.
+
 ## [0.2.0] - 2026-12-09 (Milestone `M2` Completed — Spatio-Temporal Clustering Engine & Benchmark Harness)
 
 ### Added
