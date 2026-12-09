@@ -41,6 +41,19 @@ class HttpRecommendationGateway implements RecommendationGateway {
   }
 
   @override
+  Future<void> recordEvent(IngestEventRequestDto event) async {
+    final Uri uri = Uri.parse('$baseUrl/v1/events');
+    final http.Response response = await _client.post(
+      uri,
+      headers: _headers,
+      body: jsonEncode(event.toJson()),
+    );
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw StateError('Event ingestion failed (${response.statusCode})');
+    }
+  }
+
+  @override
   Future<void> recordFeedback({
     required String recommendationId,
     required String externalUserId,
@@ -63,5 +76,21 @@ class HttpRecommendationGateway implements RecommendationGateway {
     if (response.statusCode < 200 || response.statusCode >= 300) {
       throw StateError('Feedback recording failed (${response.statusCode})');
     }
+  }
+
+  @override
+  Future<UserClustersResponseDto> fetchUserClusters(
+    String externalUserId,
+  ) async {
+    final Uri uri = Uri.parse(
+      '$baseUrl/v1/users/${Uri.encodeComponent(externalUserId)}/clusters',
+    );
+    final http.Response response = await _client.get(uri, headers: _headers);
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw StateError('Cluster inspection failed (${response.statusCode})');
+    }
+    final Map<String, dynamic> decoded =
+        jsonDecode(response.body) as Map<String, dynamic>;
+    return UserClustersResponseDto.fromJson(decoded);
   }
 }

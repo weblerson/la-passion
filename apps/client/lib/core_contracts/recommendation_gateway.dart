@@ -6,6 +6,8 @@ abstract interface class RecommendationGateway {
     RecommendationQueryDto query,
   );
 
+  Future<void> recordEvent(IngestEventRequestDto event);
+
   Future<void> recordFeedback({
     required String recommendationId,
     required String externalUserId,
@@ -13,4 +15,6 @@ abstract interface class RecommendationGateway {
     String? itemId,
     int? rankPosition,
   });
+
+  Future<UserClustersResponseDto> fetchUserClusters(String externalUserId);
 }
