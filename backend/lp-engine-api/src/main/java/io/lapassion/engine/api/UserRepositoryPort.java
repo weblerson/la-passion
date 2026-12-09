@@ -7,7 +7,9 @@ import java.util.UUID;
 
 /** Persistence port for tenant-scoped end users (implemented in lp-persistence). */
 public interface UserRepositoryPort {
-    EndUser upsert(UUID tenantId, String externalUserId, String displayLabel, String defaultTimezone);
+    record UpsertUserOutcome(EndUser user, boolean created) {}
+
+    UpsertUserOutcome upsert(UUID tenantId, String externalUserId, String displayLabel, String defaultTimezone);
 
     Optional<EndUser> findByExternalId(UUID tenantId, String externalUserId);
 
