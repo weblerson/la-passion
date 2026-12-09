@@ -4,7 +4,8 @@
 #   2. Blocks accidental .env / private key / credential commits
 #   3. Enforces commit atomicity (no mixing backend + client runtime code; size guard)
 #   4. Enforces Hexagonal & Wasm component firewalls on staged Java/Dart files
-#   5. Validates .kb/ contract->CHANGELOG sync & relative markdown links
+#   5. Validates .drawio XML structure/edges & Google-Docs-safe article markdown
+#   6. Validates .kb/ contract->CHANGELOG sync & relative markdown links
 
 set -eu
 
@@ -28,6 +29,11 @@ for f in $staged_files; do
             echo "ERROR [pre-commit]: Refusing to commit sensitive file '$f'."
             exit 1
             ;;
+        "docs/La Passion.docx")
+            echo "ERROR [pre-commit]: 'docs/La Passion.docx' is a read-only legacy v1.0 archive."
+            echo "  Edit 'docs/article/la-passion-2-artigo.md' and sync to Google Docs instead."
+            exit 1
+            ;;
     esac
 done
 
@@ -42,6 +48,8 @@ has_client=0
 has_contract_or_adr=0
 has_changelog=0
 has_md=0
+has_drawio=0
+has_article=0
 file_count=0
 
 for f in $staged_files; do
@@ -55,7 +63,9 @@ for f in $staged_files; do
         .kb/history/CHANGELOG.md) has_changelog=1 ;;
     esac
     case "$f" in
+        docs/article/*.md) has_article=1; has_md=1 ;;
         *.md) has_md=1 ;;
+        *.drawio) has_drawio=1 ;;
     esac
 done
 
@@ -96,7 +106,52 @@ for f in $staged_files; do
     esac
 done
 
-# 5. Contract / ADR Traceability Reminder
+# 5. Validate draw.io XML structure & edge integrity
+if [ "$has_drawio" -eq 1 ] && command -v python3 >/dev/null 2>&1; then
+    python3 -c '
+import glob, sys, xml.etree.ElementTree as ET
+for fp in glob.glob("docs/diagrams/*.drawio"):
+    tree = ET.parse(fp)
+    diagrams = tree.getroot().findall("diagram")
+    if not diagrams:
+        print(f"ERROR [pre-commit]: {fp} contains zero <diagram> tabs.")
+        sys.exit(1)
+    for d in diagrams:
+        cells = d.findall(".//mxCell")
+        ids = [c.attrib["id"] for c in cells]
+        if len(ids) != len(set(ids)):
+            tab_name = d.attrib.get("name", "unnamed")
+            print(f"ERROR [pre-commit]: Duplicate mxCell IDs in {fp} tab {tab_name}")
+            sys.exit(1)
+        id_set = set(ids)
+        for c in cells:
+            if c.attrib.get("edge") == "1":
+                for ep in ("source", "target"):
+                    if ep in c.attrib and c.attrib[ep] not in id_set:
+                        tab_name = d.attrib.get("name", "unnamed")
+                        print(f"ERROR [pre-commit]: Dangling edge {ep}={c.attrib[ep]} in {fp} tab {tab_name}")
+                        sys.exit(1)
+'
+fi
+
+# 6. Validate Google-Docs-safe formatting on living article markdown
+if [ "$has_article" -eq 1 ] && command -v python3 >/dev/null 2>&1; then
+    python3 -c '
+import glob, re, sys
+for fp in glob.glob("docs/article/*.md"):
+    raw = open(fp, encoding="utf-8").read()
+    stripped = re.sub(r"```.*?```", "", raw, flags=re.DOTALL)
+    stripped = re.sub(r"`[^`]*`", "", stripped)
+    if "file:///" in stripped:
+        print(f"ERROR [pre-commit]: Forbidden file:/// link in {fp} (blocked by Google Docs).")
+        sys.exit(1)
+    if re.search(r"\$\$|\$[^$\n]+\$", stripped):
+        print(f"ERROR [pre-commit]: Raw LaTeX $ delimiter in {fp} (use Unicode math for Google Docs sync).")
+        sys.exit(1)
+'
+fi
+
+# 7. Contract / ADR Traceability Reminder
 if [ "$has_contract_or_adr" -eq 1 ] && [ "$has_changelog" -eq 0 ] && [ "${ALLOW_SKIP_CHANGELOG:-0}" != "1" ]; then
     echo "ERROR [pre-commit]: Staged changes modify contracts or ADRs without updating '.kb/history/CHANGELOG.md'."
     echo "  Rule: Keep contract and architectural decisions traceable in CHANGELOG.md"
@@ -104,7 +159,7 @@ if [ "$has_contract_or_adr" -eq 1 ] && [ "$has_changelog" -eq 0 ] && [ "${ALLOW_
     exit 1
 fi
 
-# 6. Markdown Relative Link Integrity Check
+# 8. Markdown Relative Link Integrity Check
 if [ "$has_md" -eq 1 ] && command -v python3 >/dev/null 2>&1; then
     python3 -c '
 import os, re, sys
@@ -118,7 +173,6 @@ for dirpath, dirnames, filenames in os.walk(root):
         fp = os.path.join(dirpath, fn)
         with open(fp, encoding="utf-8") as fh:
             content = fh.read()
-        # Strip fenced code blocks before scanning links
         content = re.sub(r"```.*?```", "", content, flags=re.DOTALL)
         for m in re.finditer(r"\[[^\]]+\]\(([^)]+)\)", content):
             link = m.group(1).strip()

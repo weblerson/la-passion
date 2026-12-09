@@ -1,4 +1,4 @@
-.PHONY: help setup-hooks check-kb check-backend check-client check
+.PHONY: help setup-hooks check-kb check-diagrams check-article check-backend check-client check
 
 help: ## Show available workspace tasks
 	@grep -E '^[a-zA-Z0-9_-]+:.*?## .*$$' $(MAKEFILE_LIST) | \
@@ -20,6 +20,27 @@ check-kb: ## Validate .kb/ structure and all relative Markdown links
 	and not os.path.exists(os.path.normpath(os.path.join(dp, m.group(1).split("#")[0].replace("%20", " "))))]; \
 	print("ERROR: Broken links:", broken) or sys.exit(1) if broken else print("KB & Markdown links OK.")'
 
+check-diagrams: ## Validate draw.io XML syntax, unique cell IDs, and edge endpoints
+	@python3 -c 'import glob, sys, xml.etree.ElementTree as ET; \
+	files = glob.glob("docs/diagrams/*.drawio"); \
+	assert files, "No .drawio files found in docs/diagrams/"; \
+	[([sys.exit(f"Duplicate IDs in {fp}") for d in ET.parse(fp).getroot().findall("diagram") \
+	if len([c.attrib["id"] for c in d.findall(".//mxCell")]) != len({c.attrib["id"] for c in d.findall(".//mxCell")})], \
+	[sys.exit(f"Dangling edge in {fp}") for d in ET.parse(fp).getroot().findall("diagram") \
+	for ids in [{c.attrib["id"] for c in d.findall(".//mxCell")}] \
+	for c in d.findall(".//mxCell") if c.attrib.get("edge") == "1" \
+	for ep in ("source", "target") if ep in c.attrib and c.attrib[ep] not in ids]) for fp in files]; \
+	print(f"draw.io diagrams OK ({len(files)} file(s) verified).")'
+
+check-article: ## Validate living PT-BR academic article for Google Docs sync safety
+	@python3 -c 'import glob, re, sys; \
+	files = glob.glob("docs/article/*.md"); \
+	assert files, "No living article markdown found in docs/article/"; \
+	[sys.exit(f"Forbidden file:/// or raw LaTeX $$ in {fp}") for fp in files \
+	for s in [re.sub(r"`[^`]*`", "", re.sub(r"```.*?```", "", open(fp, encoding="utf-8").read(), flags=re.DOTALL))] \
+	if "file:///" in s or re.search(r"\$$\$$|\$$[^$$\n]+\$$", s)]; \
+	print("Living academic article markdown OK (Google-Docs-safe).")'
+
 check-backend: ## Run backend quality gate (pure-Java isolation + Maven tests when scaffolded)
 	@if [ -x backend/mvnw ]; then \
 		(cd backend && ./mvnw test); \
@@ -38,4 +59,4 @@ check-client: ## Run Flutter client quality gate (analyze + test when scaffolded
 		echo "Client not yet scaffolded (scheduled for Milestone M0.3). Skipping."; \
 	fi
 
-check: check-kb check-backend check-client ## Run full decoupled local quality gate
+check: check-kb check-diagrams check-article check-backend check-client ## Run full decoupled local quality gate
