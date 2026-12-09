@@ -51,7 +51,12 @@ check-article: ## Validate living PT-BR academic article for Google Docs sync sa
 
 check-backend: ## Run backend quality gate (pure-Java isolation + Maven tests when scaffolded)
 	@if [ -x backend/mvnw ]; then \
-		(cd backend && ./mvnw test); \
+		if [ -z "$${DOCKER_HOST:-}" ] && [ ! -w /var/run/docker.sock ] && [ -S "/run/user/$$(id -u)/podman/podman.sock" ]; then \
+			echo "Detected rootless Podman socket; enabling Testcontainers/Dev Services via DOCKER_HOST."; \
+			(cd backend && DOCKER_HOST="unix:///run/user/$$(id -u)/podman/podman.sock" TESTCONTAINERS_RYUK_DISABLED=true ./mvnw test); \
+		else \
+			(cd backend && ./mvnw test); \
+		fi; \
 	else \
 		echo "Backend not yet scaffolded (scheduled for Milestone M0.1). Skipping."; \
 	fi
