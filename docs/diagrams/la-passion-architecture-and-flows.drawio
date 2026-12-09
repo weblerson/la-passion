@@ -24,7 +24,7 @@
         <mxCell id="leg_infra" value="Lean Container Infrastructure (Docker / PostGIS)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f3e8ff;strokeColor=#9333ea;fontStyle=1;fontSize=11;" vertex="1" parent="1">
           <mxGeometry x="960" y="80" width="300" height="30" as="geometry" />
         </mxCell>
-        <mxCell id="leg_stage" value="Iteration Status: M1 Completed (v0.1.0) • Next: M2" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+        <mxCell id="leg_stage" value="Iteration Status: M2 Completed (v0.2.0) • Next: M3 (Wasm PWA)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontStyle=1;fontSize=11;" vertex="1" parent="1">
           <mxGeometry x="1280" y="80" width="320" height="30" as="geometry" />
         </mxCell>
 
@@ -99,31 +99,31 @@
           <mxGeometry x="780" y="135" width="820" height="550" as="geometry" />
         </mxCell>
 
-        <mxCell id="b_api" value="lp-api (Quarkus 3.40.2 /v1) [M1 Done]&#xa;/healthz, /readyz (DB), /v1/users, /v1/items, /v1/events(/batch)&#xa;API-Key Filter • RFC 9457 ErrorEnvelope • X-Request-Id" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontSize=12;fontStyle=1;" vertex="1" parent="zone_backend">
+        <mxCell id="b_api" value="lp-api (Quarkus 3.40.2 /v1) [M2 Done]&#xa;/v1/users(+/clusters), /v1/items, /v1/events, /v1/recommendations/query&#xa;Resilient SMILE Wrapper • RFC 9457 • X-Request-Id" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontSize=12;fontStyle=1;" vertex="1" parent="zone_backend">
           <mxGeometry x="30" y="60" width="360" height="100" as="geometry" />
         </mxCell>
 
-        <mxCell id="b_domain" value="lp-domain (100% Pure Java) [M0 Done]&#xa;Tenant, EndUser, CatalogItem, BehavioralEvent, GeoPoint (WGS84)&#xa;Local TZ Resolution, Haversine &amp; Validation Invariants" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontSize=12;fontStyle=1;" vertex="1" parent="zone_backend">
+        <mxCell id="b_domain" value="lp-domain (100% Pure Java) [M2 Done]&#xa;SpatioTemporalFeatures (sin/cos, Haversine, exp decay)&#xa;Local TZ Resolution &amp; Validation Invariants" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontSize=12;fontStyle=1;" vertex="1" parent="zone_backend">
           <mxGeometry x="430" y="60" width="360" height="100" as="geometry" />
         </mxCell>
 
-        <mxCell id="b_spi" value="lp-engine-api (100% Pure Java Hexagonal SPI) [M0/M1 Done]&#xa;ScoringEngine • ClusteringProvider • Repository Ports&#xa;+ Shared ScoringEngineContractTest" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontSize=12;fontStyle=1;" vertex="1" parent="zone_backend">
+        <mxCell id="b_spi" value="lp-engine-api (100% Pure Java Hexagonal SPI) [M2 Done]&#xa;ScoringEngine • ResilientScoringEngine • ColdStartLadder&#xa;ClusteringProvider • Repository Ports • ContractTest" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontSize=12;fontStyle=1;" vertex="1" parent="zone_backend">
           <mxGeometry x="220" y="205" width="390" height="90" as="geometry" />
         </mxCell>
 
-        <mxCell id="b_persist" value="lp-persistence [M1 Done]&#xa;Hibernate @TenantId (UUID) + Flyway V1&#xa;PostGIS GEOGRAPHY(Point,4326) + JSONB&#xa;ON CONFLICT DO NOTHING RETURNING *" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontSize=11;fontStyle=1;" vertex="1" parent="zone_backend">
+        <mxCell id="b_persist" value="lp-persistence [M2 Done]&#xa;Hibernate @TenantId (UUID) + Flyway V1&#xa;PostGIS GEOGRAPHY(Point,4326) + JSONB&#xa;ON CONFLICT DO NOTHING RETURNING *" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontSize=11;fontStyle=1;" vertex="1" parent="zone_backend">
           <mxGeometry x="30" y="355" width="230" height="110" as="geometry" />
         </mxCell>
 
-        <mxCell id="b_base" value="lp-engine-baseline (Tier 0) [M0 Done]&#xa;Cyclical Time + Exponential Decay&#xa;Cold-Start Ladder &amp; Permanent Shim" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontSize=11;fontStyle=1;" vertex="1" parent="zone_backend">
+        <mxCell id="b_base" value="lp-engine-baseline (Tier 0) [M2 Done]&#xa;Cyclical Time + O-D Affinity + Decay&#xa;Cold-Start Ladder &amp; Fallback Shim" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontSize=11;fontStyle=1;" vertex="1" parent="zone_backend">
           <mxGeometry x="295" y="355" width="235" height="110" as="geometry" />
         </mxCell>
 
-        <mxCell id="b_smile" value="lp-engine-smile (Tier 1) (M2.3)&#xa;SMILE DBSCAN / HDBSCAN (Spatial)&#xa;+ Cyclical Temporal Routine Clusters&#xa;(Extensible to ONNX Tier 2+)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dbeafe;strokeColor=#2563eb;fontSize=11;fontStyle=1;" vertex="1" parent="zone_backend">
+        <mxCell id="b_smile" value="lp-engine-smile (Tier 1) [M2 Done]&#xa;SMILE DBSCAN (Haversine 150m + 5D Time)&#xa;O-D Route Affinity &amp; Cluster Ranker&#xa;(Extensible to ONNX Tier 2+)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontSize=11;fontStyle=1;" vertex="1" parent="zone_backend">
           <mxGeometry x="560" y="355" width="230" height="110" as="geometry" />
         </mxCell>
 
-        <mxCell id="b_sim" value="lp-simulator (M2.4) — Standalone Synthetic Routine Generator &amp; Chronological Evaluator (HR@1, HR@3, MRR, NDCG@5, p95 &lt; 100ms)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;fontSize=11;fontStyle=1;" vertex="1" parent="zone_backend">
+        <mxCell id="b_sim" value="lp-simulator [M2 Done] — RoutineSimulator &amp; ChronologicalEvaluator (Online HR@1 88.8%, MRR 0.922, p95 1.0 ms)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontSize=11;fontStyle=1;" vertex="1" parent="zone_backend">
           <mxGeometry x="295" y="490" width="495" height="45" as="geometry" />
         </mxCell>
 
@@ -301,10 +301,10 @@
         <mxCell id="sf_dbw" value="Atomic PostGIS Persistence (lp-persistence) [M1 Done]&#xa;Upsert User &amp; CatalogItem (GEOGRAPHY Point 4326)&#xa;ON CONFLICT DO NOTHING RETURNING *" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontSize=11;fontStyle=1;" vertex="1" parent="sf_ing_lane">
           <mxGeometry x="45" y="165" width="400" height="80" as="geometry" />
         </mxCell>
-        <mxCell id="sf_feat" value="Spatio-Temporal Feature Extraction (lp-domain)&#xa;• UTC → User Local Timezone&#xa;• Cyclical sin/cos (Hour-of-Day &amp; Day-of-Week)&#xa;• Haversine Matrix &amp; Exponential Decay exp(-λΔt)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontSize=11;" vertex="1" parent="sf_ing_lane">
+        <mxCell id="sf_feat" value="Spatio-Temporal Feature Extraction (lp-domain) [M2 Done]&#xa;• UTC → User Local Timezone&#xa;• Cyclical 5D sin/cos + Weekend Vector&#xa;• Haversine Matrix &amp; 14d Half-Life Decay exp(-λΔt)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontSize=11;fontStyle=1;" vertex="1" parent="sf_ing_lane">
           <mxGeometry x="45" y="280" width="400" height="95" as="geometry" />
         </mxCell>
-        <mxCell id="sf_clust" value="Incremental Profile Clustering (lp-engine-smile)&#xa;• Spatial DBSCAN / HDBSCAN (Coalesce GPS Jitter, Drop Noise)&#xa;• Temporal Routine Clusters → Update Profile Cache" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dbeafe;strokeColor=#2563eb;fontSize=11;fontStyle=1;" vertex="1" parent="sf_ing_lane">
+        <mxCell id="sf_clust" value="Unsupervised Profile Clustering (lp-engine-smile) [M2 Done]&#xa;• Spatial DBSCAN (150 m Coalesce, Drop Outlier Noise)&#xa;• 5D Temporal Routine Clusters → /v1/users/{id}/clusters" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontSize=11;fontStyle=1;" vertex="1" parent="sf_ing_lane">
           <mxGeometry x="45" y="410" width="400" height="95" as="geometry" />
         </mxCell>
         <mxCell id="esa1" style="edgeStyle=orthogonalEdgeStyle;" edge="1" source="sf_val" target="sf_dbw" parent="sf_ing_lane">
@@ -318,22 +318,22 @@
         </mxCell>
 
         <!-- Path B: Real-Time Query -->
-        <mxCell id="sf_qry_lane" value="Pipeline B — Real-Time Contextual Scoring (POST /v1/recommendations/query — Target p95 &lt; 100 ms)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#f0fdf4;strokeColor=#16a34a;fontStyle=1;fontSize=12;startSize=30;" vertex="1" parent="1">
+        <mxCell id="sf_qry_lane" value="Pipeline B — Real-Time Contextual Scoring (POST /v1/recommendations/query — p95 ~ 1.0 ms) [M2 Done]" style="swimlane;whiteSpace=wrap;html=1;fillColor=#f0fdf4;strokeColor=#16a34a;fontStyle=1;fontSize=12;startSize=30;" vertex="1" parent="1">
           <mxGeometry x="565" y="200" width="520" height="580" as="geometry" />
         </mxCell>
-        <mxCell id="sf_cache" value="Lookup UserClusterProfile in Caffeine Cache&#xa;(Fallback to PostGIS Snapshot on Miss)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontSize=11;" vertex="1" parent="sf_qry_lane">
+        <mxCell id="sf_cache" value="Load UserHistorySnapshot &amp; TenantCohortSnapshot (500 / 200 events)&#xa;(Caffeine Cache Acceleration Scheduled in M4.2)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontSize=11;" vertex="1" parent="sf_qry_lane">
           <mxGeometry x="55" y="55" width="410" height="70" as="geometry" />
         </mxCell>
         <mxCell id="sf_hist_chk" value="Sufficient User&#xa;Event History?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;fontStyle=1;fontSize=11;" vertex="1" parent="sf_qry_lane">
           <mxGeometry x="175" y="155" width="170" height="85" as="geometry" />
         </mxCell>
-        <mxCell id="sf_smile_score" value="Tier 1: SMILE Contextual Cluster Ranker&#xa;Score Cluster Affinity × Origin Proximity × Recency&#xa;(strategy = 'personalized_cluster')" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dbeafe;strokeColor=#2563eb;fontSize=11;fontStyle=1;" vertex="1" parent="sf_qry_lane">
+        <mxCell id="sf_smile_score" value="Tier 1: SMILE Contextual Cluster Ranker [M2 Done]&#xa;Cluster Affinity × O-D Route Origin × 14d Decay&#xa;(strategy = 'personalized_cluster')" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontSize=11;fontStyle=1;" vertex="1" parent="sf_qry_lane">
           <mxGeometry x="25" y="280" width="225" height="95" as="geometry" />
         </mxCell>
-        <mxCell id="sf_cold" value="Tier 0: Cold-Start Ladder (Baseline)&#xa;Cohort Time-Window → Tenant Popularity&#xa;(strategy = 'hybrid_cohort' | 'fallback_popular')" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontSize=11;" vertex="1" parent="sf_qry_lane">
+        <mxCell id="sf_cold" value="Tier 0: Cold-Start Ladder (Baseline) [M2 Done]&#xa;Cohort Time-Window → Tenant Popularity&#xa;(strategy = 'hybrid_cohort' | 'fallback_popular')" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontSize=11;fontStyle=1;" vertex="1" parent="sf_qry_lane">
           <mxGeometry x="270" y="280" width="225" height="95" as="geometry" />
         </mxCell>
-        <mxCell id="sf_resp" value="Apply Session Dismissal Cooldown &amp; Top-K Clamp&#xa;Emit RecommendationSet (recommendation_id, scores ∈ [0,1],&#xa;confidence, reason_codes, latency_ms)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontSize=11;fontStyle=1;" vertex="1" parent="sf_qry_lane">
+        <mxCell id="sf_resp" value="Resilient Fallback Decorator &amp; Top-K Clamp [M2 Done]&#xa;Emit RecommendationResult (recommendation_id, scores ∈ [0,1],&#xa;confidence, reason_codes, latency_ms)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontSize=11;fontStyle=1;" vertex="1" parent="sf_qry_lane">
           <mxGeometry x="55" y="425" width="410" height="95" as="geometry" />
         </mxCell>
         <mxCell id="esb1" style="edgeStyle=orthogonalEdgeStyle;" edge="1" source="sf_cache" target="sf_hist_chk" parent="sf_qry_lane">
