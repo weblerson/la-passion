@@ -1,4 +1,4 @@
-.PHONY: help setup-hooks setup-vscode check-kb check-diagrams check-article check-backend check-client check
+.PHONY: help setup-hooks setup-vscode db-up db-down run-api run-pwa check-kb check-diagrams check-article check-backend check-client check
 
 help: ## Show available workspace tasks
 	@grep -E '^[a-zA-Z0-9_-]+:.*?## .*$$' $(MAKEFILE_LIST) | \
@@ -74,3 +74,34 @@ check-client: ## Run Flutter client quality gate (analyze + test when scaffolded
 	fi
 
 check: check-kb check-diagrams check-article check-backend check-client ## Run full decoupled local quality gate
+
+db-up: ## Start local PostgreSQL + PostGIS container (infra/docker-compose.yml)
+	@if command -v docker >/dev/null 2>&1 && [ -w /var/run/docker.sock ]; then \
+		docker compose -f infra/docker-compose.yml up -d; \
+	elif command -v podman >/dev/null 2>&1; then \
+		podman compose -f infra/docker-compose.yml up -d; \
+	else \
+		echo "Neither writable Docker daemon nor Podman found."; exit 1; \
+	fi
+
+db-down: ## Stop local PostgreSQL + PostGIS container
+	@if command -v docker >/dev/null 2>&1 && [ -w /var/run/docker.sock ]; then \
+		docker compose -f infra/docker-compose.yml down; \
+	elif command -v podman >/dev/null 2>&1; then \
+		podman compose -f infra/docker-compose.yml down; \
+	fi
+
+run-api: ## Run Quarkus REST API in live dev mode (with Dev Services PostGIS)
+	@if [ -z "$${DOCKER_HOST:-}" ] && [ ! -w /var/run/docker.sock ] && [ -S "/run/user/$$(id -u)/podman/podman.sock" ]; then \
+		echo "Detected rootless Podman socket; starting quarkus:dev with Dev Services via DOCKER_HOST."; \
+		(cd backend && DOCKER_HOST="unix:///run/user/$$(id -u)/podman/podman.sock" TESTCONTAINERS_RYUK_DISABLED=true ./mvnw -pl lp-api quarkus:dev); \
+	else \
+		(cd backend && ./mvnw -pl lp-api quarkus:dev); \
+	fi
+
+run-pwa: ## Run Flutter Web/Wasm PWA in Chrome
+	@FLUTTER_BIN=$$(command -v flutter 2>/dev/null || ([ -x "$$HOME/flutter/bin/flutter" ] && echo "$$HOME/flutter/bin/flutter")); \
+	if [ -z "$$FLUTTER_BIN" ]; then \
+		echo "Flutter SDK not found in PATH or $$HOME/flutter/bin/flutter."; exit 1; \
+	fi; \
+	(cd apps/client && "$$FLUTTER_BIN" run -d chrome --wasm)
