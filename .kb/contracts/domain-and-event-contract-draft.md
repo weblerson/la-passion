@@ -1,7 +1,7 @@
 # Domain Entities & Behavioral Event Contract
 
-**Status:** Active Draft (Aligned with `ADR-002` & `ADR-003` for `M0`–`M2`)  
-**Version:** 0.2.0  
+**Status:** Active (`v1.0.0` — Frozen Baseline)  
+**Version:** 1.0.0  
 **Last Updated:** 2026-12-09  
 **Related ADRs:** [ADR-002](../architecture/adr/ADR-002-tech-stack.md), [ADR-003](../architecture/adr/ADR-003-componentized-hexagonal-and-change-isolation.md)
 

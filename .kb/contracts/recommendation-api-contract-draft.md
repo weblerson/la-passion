@@ -1,7 +1,7 @@
 # Recommendation Service REST API Contract
 
-**Status:** Active Draft (Canonical OpenAPI `/v1` Firewall Baseline)  
-**Version:** 0.4.0  
+**Status:** Active (`v1.0.0` — Frozen `/v1` API Firewall Baseline)  
+**Version:** 1.0.0  
 **Last Updated:** 2026-12-09  
 **Related ADRs:** [ADR-002](../architecture/adr/ADR-002-tech-stack.md), [ADR-003](../architecture/adr/ADR-003-componentized-hexagonal-and-change-isolation.md)  
 **Related Contracts:** [domain-and-event-contract-draft.md](./domain-and-event-contract-draft.md), [componentization-and-change-protocol.md](./componentization-and-change-protocol.md)

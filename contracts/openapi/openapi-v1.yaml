@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: La Passion 2.0 Contextual Recommendation API
-  version: 0.4.0
+  version: 1.0.0
   description: >-
     Versioned REST/JSON firewall contract (/v1) for multi-tenant behavioral event ingestion,
     real-time spatio-temporal contextual recommendations, cluster explainability,

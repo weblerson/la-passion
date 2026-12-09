@@ -8,6 +8,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-09 (Milestone `M5` Completed — Production Extension Release & Contract Freeze)
+
+### Added
+- **`M5.1` Lean Production Container Stack & 1-Command Seeder (`backend/`, `infra/`, `Makefile`):** Authored root `.dockerignore`, multi-stage `backend/Dockerfile` (`eclipse-temurin:21-jre-alpine`, SerialGC, `-Xmx160m`), `infra/nginx/Dockerfile` + `nginx.conf` (Flutter `3.50.2` Wasm PWA + `COOP`/`COEP` headers + `/v1` reverse proxy), `infra/docker-compose.prod.yml`, and idempotent demo seeder (`00-init-demo-tenants.sql` + `seed_demo.py`) wired via `make up-demo` / `make down-demo`.
+- **`M5.2` Automated E2E Smoke, Latency & RAM Gate (`infra/scripts/verify_e2e.py`, `make verify-e2e`):** Verified full lifecycle (cold-start/cohort fallback, batch ingestion, SMILE clustering, morning vs. evening shift, dismissed cooldown, `/v1/metrics/summary`, `/q/metrics`, LGPD deletion), warm HTTP latency **`p50 = 4.76 ms` / `p95 = 6.12 ms`** (`< 100 ms`), and combined container stack memory **`290.43 MiB`** (`postgis` `32.56 MiB`, `lp-api` `244.52 MiB`, `pwa` `13.35 MiB`; `< 350 MiB` budget).
+- **`M5.3` Extension Kit, Contract Promotion & `v1.0.0` Sync:** Promoted `contracts/openapi/openapi-v1.yaml` and `.kb/contracts/*` to `Active v1.0.0`, authored [01-extensibility-and-onboarding.md](../architecture/01-extensibility-and-onboarding.md), published [v1.0.0.md](./releases/v1.0.0.md), finalized all 3 `draw.io` tabs, finalized `docs/article/la-passion-2-artigo.md` + Google Doc (`13uSjBf5HrL5qaY6BzxeqGbD9JQCA3vQIQu3p654nM7M`), and updated root `README.md`.
+
 ## [0.4.0] - 2026-12-09 (Milestone `M4` Completed — Native Mobile Targets, Closed-Loop Feedback & Profile Cache)
 
 ### Added

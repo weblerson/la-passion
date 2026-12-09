@@ -1,7 +1,7 @@
 # Scoring & Clustering Engine SPI Port Contract (`lp-engine-api`)
 
-**Status:** Active Draft (Implementation Baseline for `M0`–`M2`)  
-**Version:** 0.1.0  
+**Status:** Active (`v1.0.0` — Frozen SPI Baseline)  
+**Version:** 1.0.0  
 **Last Updated:** 2026-12-09  
 **Related ADRs:** [ADR-002](../architecture/adr/ADR-002-tech-stack.md), [ADR-003](../architecture/adr/ADR-003-componentized-hexagonal-and-change-isolation.md)  
 **Related Contracts:** [domain-and-event-contract-draft.md](./domain-and-event-contract-draft.md), [componentization-and-change-protocol.md](./componentization-and-change-protocol.md)
