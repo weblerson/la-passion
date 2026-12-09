@@ -1,0 +1,92 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      kb: ${{ steps.filter.outputs.kb }}
+      backend: ${{ steps.filter.outputs.backend }}
+      client: ${{ steps.filter.outputs.client }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            kb:
+              - '.kb/**'
+              - 'docs/**'
+              - 'contracts/**'
+              - 'README.md'
+              - 'AGENTS.md'
+              - 'Makefile'
+            backend:
+              - 'backend/**'
+              - 'contracts/openapi/**'
+              - '.github/workflows/ci.yml'
+            client:
+              - 'apps/client/**'
+              - 'contracts/openapi/**'
+              - '.github/workflows/ci.yml'
+
+  verify-kb:
+    needs: changes
+    if: always() && (needs.changes.outputs.kb == 'true' || github.event_name == 'push')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify KB links, draw.io XML, and Google-Docs-safe article
+        run: |
+          make check-kb
+          make check-diagrams
+          make check-article
+
+  verify-backend:
+    needs: changes
+    if: always() && (needs.changes.outputs.backend == 'true' || github.event_name == 'push')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Enforce pure-Java firewall on lp-domain and lp-engine-api
+        run: |
+          ! grep -rnE '^\s*import\s+(io\.quarkus\.|jakarta\.persistence\.|org\.hibernate\.|jakarta\.ws\.rs\.)' \
+            backend/lp-domain/src backend/lp-engine-api/src
+      - name: Run multi-module Maven test suite
+        working-directory: backend
+        run: ./mvnw --batch-mode test
+
+  verify-client:
+    needs: changes
+    if: always() && (needs.changes.outputs.client == 'true' || github.event_name == 'push')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Enforce Wasm-safe Dart imports (no dart:html / dart:js)
+        run: |
+          ! grep -rnE "^\s*import\s+['\"](dart:html|dart:js|package:js/)" apps/client/lib apps/client/test
+      - name: Analyze, test, and build Flutter Wasm PWA
+        working-directory: apps/client
+        run: |
+          flutter pub get
+          flutter analyze --fatal-infos
+          flutter test
+          flutter build web --wasm
