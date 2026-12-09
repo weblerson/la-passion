@@ -48,7 +48,9 @@ Every component communicates strictly through versioned **Ports and Contracts** 
 - **Docker** or **Podman** (for PostgreSQL + PostGIS and Quarkus Dev Services)
 - **JDK `21+` LTS** (verified compatible with Java 21/25+; Maven Wrapper `./backend/mvnw` is committed in `M0.1` so global Maven is not required)
 - **Flutter SDK `3.24+`** (with Dart Wasm web support for `apps/client` from `M0.3`/`M3` onward)
-- **VS Code Recommended Extensions:** `redhat.vscode-quarkus`, `vscjava.vscode-java-pack`, `Dart-Code.flutter`, `hediet.vscode-drawio`
+- **VS Code Reproducible Onboarding:**
+  - Open the workspace and click **Install Recommended Extensions** (from [`.vscode/extensions.json`](.vscode/extensions.json)), or run `make setup-vscode`;
+  - **Zero-Setup Dev Container:** Use **Dev Containers: Reopen in Container** ([`.devcontainer/devcontainer.json`](.devcontainer/devcontainer.json)) to automatically provision Java 21, Flutter SDK, Docker CLI, Git hooks, and all VS Code extensions (`redhat.vscode-quarkus`, `vscjava.vscode-java-pack`, `Dart-Code.flutter`, `hediet.vscode-drawio`, `42Crunch.vscode-openapi`, `ms-azuretools.vscode-docker`).
 
 ---
 
@@ -70,6 +72,9 @@ make help
 
 # Activate repository-local Git hooks (Conventional Commits + atomicity + hexagonal/Wasm/drawio/article guards)
 make setup-hooks
+
+# Install all recommended VS Code extensions via CLI (when 'code' is in PATH)
+make setup-vscode
 
 # Validate knowledgebase links, draw.io XML graphs, and Google-Docs-safe article formatting
 make check-kb

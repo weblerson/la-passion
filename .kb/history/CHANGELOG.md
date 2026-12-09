@@ -8,7 +8,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
----
+### Added (2026-12-09 — Reproducible VS Code Dev Container, Tasks & Google Docs M0 Sync)
+- **Reproducible VS Code Environment (`.devcontainer/devcontainer.json`, `.vscode/tasks.json`, `Makefile`):** Added `.vscode/tasks.json` (`quarkus-dev`, `backend-test`, `postgis-up`, `check-all`), `make setup-vscode` installer, Docker/Remote Containers recommendations in `.vscode/extensions.json`, and a full `.devcontainer/devcontainer.json` provisioning Java 21, Flutter SDK, Docker CLI, Git hooks, and all VS Code extensions automatically.
+- **Google Docs `M0` Sync Completed (`13uSjBf5HrL5qaY6BzxeqGbD9JQCA3vQIQu3p654nM7M`):** Completed `--prefer-local` 3-way sync of Sections 4 and 5 (`M0` deliverables) and re-verified ABNT `3, 2, 3, 2` cm margins (`85.0 pt / 56.7 pt`) and uniform `Times New Roman` typography.
 
 ## [0.0.1] - 2026-12-09 (Milestone `M0` Completed — Monorepo Foundation, Pure Ports & Contract Firewall)
 
