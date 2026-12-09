@@ -5,11 +5,14 @@ import io.lapassion.api.http.ApiException;
 import io.lapassion.domain.BehavioralEvent;
 import io.lapassion.domain.CatalogItem;
 import io.lapassion.domain.EndUser;
+import io.lapassion.domain.FeedbackEvent;
 import io.lapassion.domain.RecommendationResult;
 import io.lapassion.engine.api.CatalogRepositoryPort;
 import io.lapassion.engine.api.ClusteringConfig;
 import io.lapassion.engine.api.ClusteringProvider;
 import io.lapassion.engine.api.EventRepositoryPort;
+import io.lapassion.engine.api.FeedbackAdjuster;
+import io.lapassion.engine.api.FeedbackRepositoryPort;
 import io.lapassion.engine.api.RecommendationQuery;
 import io.lapassion.engine.api.ScoringEngine;
 import io.lapassion.engine.api.TenantCohortSnapshot;
@@ -18,6 +21,7 @@ import io.lapassion.engine.api.UserHistorySnapshot;
 import io.lapassion.engine.api.UserRepositoryPort;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -29,6 +33,7 @@ import java.util.UUID;
 public class RecommendationService {
 
     private static final int USER_EVENT_LIMIT = 500;
+    private static final int USER_FEEDBACK_LIMIT = 100;
     private static final int COHORT_EVENT_LIMIT = 200;
     private static final int POPULAR_ITEM_LIMIT = 50;
     private static final int SPARSE_THRESHOLD = 4;
@@ -38,6 +43,8 @@ public class RecommendationService {
     private final UserRepositoryPort userRepository;
     private final CatalogRepositoryPort catalogRepository;
     private final EventRepositoryPort eventRepository;
+    private final FeedbackRepositoryPort feedbackRepository;
+    private final RecommendationMetricsCollector metricsCollector;
 
     @Inject
     public RecommendationService(
@@ -45,16 +52,21 @@ public class RecommendationService {
             ClusteringProvider clusteringProvider,
             UserRepositoryPort userRepository,
             CatalogRepositoryPort catalogRepository,
-            EventRepositoryPort eventRepository) {
+            EventRepositoryPort eventRepository,
+            FeedbackRepositoryPort feedbackRepository,
+            RecommendationMetricsCollector metricsCollector) {
         this.scoringEngine = scoringEngine;
         this.clusteringProvider = clusteringProvider;
         this.userRepository = userRepository;
         this.catalogRepository = catalogRepository;
         this.eventRepository = eventRepository;
+        this.feedbackRepository = feedbackRepository;
+        this.metricsCollector = metricsCollector;
     }
 
     public RecommendationDtos.RecommendationQueryResponse queryRecommendations(
             UUID tenantId, RecommendationDtos.RecommendationQueryRequest request) {
+        long startedNanos = System.nanoTime();
         Optional<EndUser> userOpt =
                 userRepository.findByExternalId(tenantId, request.externalUserId());
         String defaultTimezone = userOpt.map(EndUser::defaultTimezone).orElse(null);
@@ -79,18 +91,26 @@ public class RecommendationService {
                         request.effectiveTopK(),
                         request.context().toDomain());
 
+        Instant feedbackSince = query.context().occurredAt().minus(FeedbackAdjuster.DEFAULT_COOLDOWN_WINDOW);
+        List<FeedbackEvent> recentFeedback =
+                feedbackRepository.listRecentForUser(
+                        tenantId, request.externalUserId(), feedbackSince, USER_FEEDBACK_LIMIT);
+
         UserHistorySnapshot userSnapshot =
                 new UserHistorySnapshot(
                         tenantId,
                         query.externalUserId(),
                         defaultTimezone,
                         userEvents,
-                        catalogById);
+                        catalogById,
+                        recentFeedback);
         TenantCohortSnapshot cohortSnapshot =
                 new TenantCohortSnapshot(tenantId, popularItems, cohortEvents);
 
         RecommendationResult result =
                 scoringEngine.recommend(query, userSnapshot, cohortSnapshot);
+        metricsCollector.recordQuery(
+                tenantId, result.strategy(), false, System.nanoTime() - startedNanos);
         return RecommendationDtos.RecommendationQueryResponse.fromDomain(result);
     }
 

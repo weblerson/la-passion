@@ -37,5 +37,10 @@ class HealthResourceTest {
                 .when().get("/q/openapi")
                 .then()
                 .statusCode(200);
+
+        given()
+                .when().get("/q/metrics")
+                .then()
+                .statusCode(200);
     }
 }

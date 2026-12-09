@@ -202,6 +202,83 @@ class RecommendationEndpointsTest {
                 .then()
                 .statusCode(404)
                 .body("error.code", equalTo("NOT_FOUND"));
+
+        // 6. Closed-loop feedback ingestion + tenant-scoped online metrics summary
+        String recId =
+                given()
+                        .header("X-API-Key", KEY_A)
+                        .contentType(ContentType.JSON)
+                        .body(
+                                Map.of(
+                                        "external_user_id", "commuter-br",
+                                        "top_k", 5,
+                                        "context",
+                                                Map.of(
+                                                        "occurred_at", "2026-12-14T11:35:00Z",
+                                                        "timezone", "America/Manaus")))
+                        .when()
+                        .post("/v1/recommendations/query")
+                        .then()
+                        .statusCode(200)
+                        .extract()
+                        .path("recommendation_id");
+
+        String nowIso = Instant.now().toString();
+        given()
+                .header("X-API-Key", KEY_A)
+                .contentType(ContentType.JSON)
+                .body(
+                        Map.of(
+                                "recommendation_id", recId,
+                                "external_user_id", "commuter-br",
+                                "item_id", ufamId,
+                                "rank_position", 1,
+                                "outcome", "impression",
+                                "occurred_at", nowIso))
+                .when()
+                .post("/v1/feedback")
+                .then()
+                .statusCode(201)
+                .body("feedback_id", notNullValue());
+
+        given()
+                .header("X-API-Key", KEY_A)
+                .contentType(ContentType.JSON)
+                .body(
+                        Map.of(
+                                "recommendation_id", recId,
+                                "external_user_id", "commuter-br",
+                                "item_id", ufamId,
+                                "rank_position", 1,
+                                "outcome", "accepted",
+                                "occurred_at", nowIso))
+                .when()
+                .post("/v1/feedback")
+                .then()
+                .statusCode(201)
+                .body("feedback_id", notNullValue());
+
+        given()
+                .header("X-API-Key", KEY_A)
+                .when()
+                .get("/v1/metrics/summary?window_hours=24")
+                .then()
+                .statusCode(200)
+                .body("impressions", equalTo(1))
+                .body("accepted_count", equalTo(1))
+                .body("acceptance_rate_at_1", equalTo(1.0F))
+                .body("acceptance_rate_at_k", equalTo(1.0F))
+                .body("total_queries", greaterThanOrEqualTo(4));
+
+        // Tenant B sees isolated zero metrics
+        given()
+                .header("X-API-Key", KEY_B)
+                .when()
+                .get("/v1/metrics/summary?window_hours=24")
+                .then()
+                .statusCode(200)
+                .body("total_queries", equalTo(0))
+                .body("accepted_count", equalTo(0));
     }
 
     private static Map<String, Object> batchEvent(String key, String itemId, String isoUtc) {
