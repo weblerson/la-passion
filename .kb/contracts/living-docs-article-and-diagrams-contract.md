@@ -45,6 +45,14 @@ Every update to [`docs/article/la-passion-2-artigo.md`](../../docs/article/la-pa
    - **Zero raw LaTeX delimiters (`$...$` or `$$...$$`):** Google Docs does not parse raw `$` math delimiters cleanly on text sync. Express inline math using clean Unicode typography (`sen(2π · t / 1440)`, `exp(-λ · Δt)`, `≤`, `±`, `→`, `∈`).
    - **Zero `file:///` links:** Browser Same-Origin Policy blocks `file:///` links inside Google Docs. Only `https://` links are permitted inside `docs/article/*.md`.
    - **Zero GitHub callout blockquotes (`> [!NOTE]`):** Use standard paragraphs, bold lead-ins, lists, and Markdown tables.
+3. **Remote Google Docs Page Geometry & Typography (ABNT `3, 2, 3, 2` + `Times New Roman`):**
+   - The remote Google Doc MUST remain paginated (`--pageless=false`) with **ABNT standard margins (`3, 2, 3, 2` cm)**:
+     - **Top (`Superior`):** `3 cm` (`85.04 pt`)
+     - **Right (`Direita`):** `2 cm` (`56.69 pt`)
+     - **Left (`Esquerda`):** `3 cm` (`85.04 pt`)
+     - **Bottom (`Inferior`):** `2 cm` (`56.69 pt`)
+   - All text across headings, body paragraphs, lists, and tables MUST use **`Times New Roman`**.
+   - After any `gdocs mutate create` or `gdocs mutate sync`, verify margins via `gdocs readonly style` and re-apply the `gdocs-abnt-academic-style` skill if margins or fonts drift.
 
 ---
 
@@ -65,6 +73,7 @@ Because co-authors actively edit and comment on the online Google Doc (`13uSjBf5
    gdocs mutate sync 13uSjBf5HrL5qaY6BzxeqGbD9JQCA3vQIQu3p654nM7M docs/article/la-passion-2-artigo.md --auto-fit-tables
    ```
    - For figures/screenshots/plots added in `M2`–`M5`, reference local `.png`/`.jpg` files (never `.svg`, per Google Docs converter constraint) so `gdocs mutate sync` uploads and embeds them inline automatically.
+   - Immediately verify/re-apply ABNT `3, 2, 3, 2` page margins (`Top 3 cm, Right 2 cm, Left 3 cm, Bottom 2 cm`) and `Times New Roman` typography per the `gdocs-abnt-academic-style` skill.
 4. **Step 4 — Never Mutate Sharing Permissions Unprompted:**
    - Never run `gdrive mutate share --type anyone` unless explicitly instructed by the user.
 

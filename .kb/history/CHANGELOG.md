@@ -8,6 +8,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added (2026-12-09 — Google Docs ABNT Page Geometry `3, 2, 3, 2` & `Times New Roman` Skill/Contract)
+- **Workspace Skill (`.agents/skills/gdocs-abnt-academic-style/SKILL.md`):** Added reusable `gdocs` styling procedure enforcing paginated A4 geometry with ABNT `3, 2, 3, 2` cm margins (`Top/Left 85.04 pt`, `Right/Bottom 56.69 pt`) and uniform `Times New Roman` across named styles, body paragraphs, and tables.
+- **Contract & Rule Enforcement ([living-docs-article-and-diagrams-contract.md](../contracts/living-docs-article-and-diagrams-contract.md), [AGENTS.md](../../AGENTS.md)):** Mandated post-create/post-sync margin and `Times New Roman` verification on the remote Google Doc (`13uSjBf5HrL5qaY6BzxeqGbD9JQCA3vQIQu3p654nM7M`) and applied the formatting to the live document.
+
 ### Added (2026-12-09 — Living Academic Paper in Google Docs & 3-Tab `draw.io` Architecture Diagrams)
 - **Co-Authored Living Academic Paper & Online Google Docs Mirror (`docs/article/la-passion-2-artigo.md`):** Authored the initial **La Passion 2.0** academic extension article in formal `PT-BR` (with bilingual `Resumo`/`Abstract`, methodology, spatio-temporal clustering math, technology table, Putzier/Sangüesa/Oyewole theoretical foundations, v1.0 $\to$ v2.0 evolution matrix, and experimental protocol) modeled directly on `docs/La Passion.docx`, and created + initialized 3-way collaborative sync with the online Google Doc [La Passion 2.0 - Artigo (Projeto de Extensão)](https://docs.google.com/document/d/13uSjBf5HrL5qaY6BzxeqGbD9JQCA3vQIQu3p654nM7M/edit) (`13uSjBf5HrL5qaY6BzxeqGbD9JQCA3vQIQu3p654nM7M`).
 - **3-Tab Living `draw.io` Architecture & Flow Diagrams ([la-passion-architecture-and-flows.drawio](../../docs/diagrams/la-passion-architecture-and-flows.drawio)):** Created verified 3-page `mxfile` diagrams (*1. Componentized Architecture*, *2. End-User & Demo UX Flow*, *3. Backend Service & Clustering Flow*) with automated XML/edge validation (`make check-diagrams`).

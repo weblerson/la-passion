@@ -56,7 +56,7 @@ Every component communicates strictly through versioned **Ports and Contracts** 
 
 Every project iteration automatically updates both visual diagrams and the co-authored academic paper ([Contract](.kb/contracts/living-docs-article-and-diagrams-contract.md)):
 
-- **Online Collaborative Paper (Google Docs):** [La Passion 2.0 - Artigo (Projeto de Extensão)](https://docs.google.com/document/d/13uSjBf5HrL5qaY6BzxeqGbD9JQCA3vQIQu3p654nM7M/edit) (`13uSjBf5HrL5qaY6BzxeqGbD9JQCA3vQIQu3p654nM7M`)
+- **Online Collaborative Paper (Google Docs):** [La Passion 2.0 - Artigo (Projeto de Extensão)](https://docs.google.com/document/d/13uSjBf5HrL5qaY6BzxeqGbD9JQCA3vQIQu3p654nM7M/edit) (`13uSjBf5HrL5qaY6BzxeqGbD9JQCA3vQIQu3p654nM7M` — ABNT `3, 2, 3, 2` cm margins & `Times New Roman`)
 - **Local Article Source (`PT-BR`):** [`docs/article/la-passion-2-artigo.md`](docs/article/la-passion-2-artigo.md) *(baseline archive: [`docs/La Passion.docx`](docs/La%20Passion.docx))*
 - **3-Tab `draw.io` Architecture, User & Service Flows:** [`docs/diagrams/la-passion-architecture-and-flows.drawio`](docs/diagrams/la-passion-architecture-and-flows.drawio)
 
