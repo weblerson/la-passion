@@ -5,31 +5,36 @@ import io.lapassion.domain.CatalogItem;
 import io.lapassion.domain.ConfidenceLevel;
 import io.lapassion.domain.RecommendationResult;
 import io.lapassion.domain.RecommendationStrategy;
-import io.lapassion.domain.RequestContext;
 import io.lapassion.domain.ScoredRecommendation;
-import io.lapassion.domain.TenantIsolationViolationException;
+import io.lapassion.domain.SpatioTemporalFeatures;
+import io.lapassion.domain.SpatioTemporalFeatures.TemporalVector;
+import io.lapassion.engine.api.EngineSnapshotValidator;
 import io.lapassion.engine.api.RecommendationQuery;
 import io.lapassion.engine.api.ScoringEngine;
 import io.lapassion.engine.api.TenantCohortSnapshot;
 import io.lapassion.engine.api.UserHistorySnapshot;
-import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 
 /**
  * Deterministic Tier 0 baseline ScoringEngine combining cyclical local-time affinity,
- * exponential recency decay, and tenant cold-start fallback.
+ * day-of-week recurrence, geodesic origin proximity, exponential recency decay,
+ * and a 3-tier cold-start ladder (user history -> cohort time-window -> tenant popularity).
  */
 public final class BaselineScoringEngine implements ScoringEngine {
 
     private static final String MODEL_VERSION = "baseline-v1";
     private static final double RECENCY_HALF_LIFE_DAYS = 30.0;
-    private static final double MINUTES_IN_DAY = 1440.0;
+    private static final double PROXIMITY_SCALE_METERS = 3_000.0;
+    private static final double ORIGIN_PROXIMITY_REASON_METERS = 2_000.0;
+    private static final int SPARSE_HISTORY_THRESHOLD = 4;
 
     @Override
     public String engineId() {
@@ -46,60 +51,145 @@ public final class BaselineScoringEngine implements ScoringEngine {
         Objects.requireNonNull(userSnapshot, "userSnapshot must not be null.");
         Objects.requireNonNull(tenantSnapshot, "tenantSnapshot must not be null.");
 
-        verifyTenantIsolation(query, userSnapshot, tenantSnapshot);
+        EngineSnapshotValidator.verifyTenantIsolation(query, userSnapshot, tenantSnapshot);
 
-        if (userSnapshot.events().isEmpty()) {
-            return buildFallbackResult(query, tenantSnapshot, startedNanos);
-        }
+        Map<UUID, CatalogItem> combinedCatalog = buildCatalogLookup(userSnapshot, tenantSnapshot);
+        TemporalVector queryTime =
+                SpatioTemporalFeatures.encode(query.context(), userSnapshot.defaultTimezone());
 
-        Map<UUID, Double> itemScores = new LinkedHashMap<>();
-        int queryMinute = query.context().minuteOfDay(userSnapshot.defaultTimezone());
-
+        Map<UUID, ScoreAccumulator> personalScores = new LinkedHashMap<>();
         for (BehavioralEvent event : userSnapshot.events()) {
-            CatalogItem item = userSnapshot.catalogById().get(event.itemId());
+            CatalogItem item = combinedCatalog.get(event.itemId());
             if (item == null) {
                 continue;
             }
-            double timeAffinity = cyclicalMinuteSimilarity(
-                    queryMinute,
-                    event.context().minuteOfDay(userSnapshot.defaultTimezone()));
-            double decay = recencyDecay(event.context(), query.context());
-            double contribution = event.weight() * (0.25 + 0.75 * timeAffinity) * decay;
-            itemScores.merge(item.itemId(), contribution, Double::sum);
+            TemporalVector eventTime =
+                    SpatioTemporalFeatures.encode(event.context(), userSnapshot.defaultTimezone());
+            double timeAffinity =
+                    SpatioTemporalFeatures.cyclicalTimeSimilarity(
+                            queryTime.minuteOfDay(), eventTime.minuteOfDay());
+            double dowAffinity =
+                    0.65
+                                    * SpatioTemporalFeatures.cyclicalDaySimilarity(
+                                            queryTime.dayOfWeek(), eventTime.dayOfWeek())
+                            + 0.35
+                                    * SpatioTemporalFeatures.weekendAffinity(
+                                            queryTime.weekend(), eventTime.weekend());
+            double originMatch =
+                    (query.context().origin() != null && event.context().origin() != null)
+                            ? SpatioTemporalFeatures.geodesicProximityScore(
+                                    query.context().origin(), event.context().origin(), PROXIMITY_SCALE_METERS)
+                            : SpatioTemporalFeatures.geodesicProximityScore(
+                                    query.context().origin(), item.location(), PROXIMITY_SCALE_METERS);
+            double selfLocationDampening =
+                    (item.location() != null
+                                    && query.context().origin() != null
+                                    && query.context().origin().distanceMetersTo(item.location()) < 120.0)
+                            ? 0.25
+                            : 1.0;
+            double decay =
+                    SpatioTemporalFeatures.exponentialDecay(
+                            event.context().occurredAt(),
+                            query.context().occurredAt(),
+                            RECENCY_HALF_LIFE_DAYS);
+
+            double contribution =
+                    event.weight()
+                            * (0.10 + 0.56 * timeAffinity + 0.16 * dowAffinity + 0.18 * originMatch)
+                            * selfLocationDampening
+                            * decay;
+
+            ScoreAccumulator acc =
+                    personalScores.computeIfAbsent(item.itemId(), ignored -> new ScoreAccumulator());
+            acc.add(contribution, timeAffinity >= 0.80, decay >= 0.70);
         }
 
-        if (itemScores.isEmpty()) {
+        if (personalScores.isEmpty()) {
+            if (!tenantSnapshot.cohortEvents().isEmpty()) {
+                return scoreCohortTimeWindow(
+                        query, queryTime, tenantSnapshot, combinedCatalog, startedNanos);
+            }
             return buildFallbackResult(query, tenantSnapshot, startedNanos);
         }
 
-        double maxScore = itemScores.values().stream().mapToDouble(Double::doubleValue).max().orElse(1.0);
+        // Blend cohort contextual priors when user history is still sparse
+        if (userSnapshot.events().size() < SPARSE_HISTORY_THRESHOLD
+                && !tenantSnapshot.cohortEvents().isEmpty()) {
+            Map<UUID, Double> cohortPriors =
+                    computeCohortScores(query, queryTime, tenantSnapshot, combinedCatalog, null);
+            double maxCohort =
+                    cohortPriors.values().stream().mapToDouble(Double::doubleValue).max().orElse(0.0);
+            if (maxCohort > 0.0) {
+                for (Map.Entry<UUID, Double> entry : cohortPriors.entrySet()) {
+                    double prior = 0.25 * (entry.getValue() / maxCohort);
+                    ScoreAccumulator acc =
+                            personalScores.computeIfAbsent(
+                                    entry.getKey(), ignored -> new ScoreAccumulator());
+                    acc.score += prior;
+                    acc.cohortSupported = true;
+                }
+            }
+        }
+
+        double maxScore =
+                personalScores.values().stream()
+                        .mapToDouble(acc -> acc.score)
+                        .max()
+                        .orElse(1.0);
         double normalizer = maxScore > 0.0 ? maxScore : 1.0;
 
-        List<Map.Entry<UUID, Double>> sorted = itemScores.entrySet().stream()
-                .sorted(Map.Entry.<UUID, Double>comparingByValue(Comparator.reverseOrder())
-                        .thenComparing(Map.Entry::getKey))
-                .limit(query.topK())
-                .toList();
+        List<Map.Entry<UUID, ScoreAccumulator>> sorted =
+                personalScores.entrySet().stream()
+                        .sorted(
+                                Comparator.<Map.Entry<UUID, ScoreAccumulator>>comparingDouble(
+                                                e -> -e.getValue().score)
+                                        .thenComparing(Map.Entry::getKey))
+                        .limit(query.topK())
+                        .toList();
 
         List<ScoredRecommendation> results = new ArrayList<>(sorted.size());
         int rank = 1;
-        for (Map.Entry<UUID, Double> entry : sorted) {
-            CatalogItem item = userSnapshot.catalogById().get(entry.getKey());
-            double normalized = Math.min(1.0, Math.max(0.0, entry.getValue() / normalizer));
-            ConfidenceLevel confidence = normalized >= 0.75
-                    ? ConfidenceLevel.HIGH
-                    : (normalized >= 0.40 ? ConfidenceLevel.MEDIUM : ConfidenceLevel.LOW);
-            results.add(new ScoredRecommendation(
-                    rank++,
-                    item.itemId(),
-                    item.externalItemId(),
-                    item.name(),
-                    item.subtitle(),
-                    item.category(),
-                    item.location(),
-                    normalized,
-                    confidence,
-                    List.of("cyclical_time_frequency")));
+        for (Map.Entry<UUID, ScoreAccumulator> entry : sorted) {
+            CatalogItem item = combinedCatalog.get(entry.getKey());
+            ScoreAccumulator acc = entry.getValue();
+            double normalized = Math.min(1.0, Math.max(0.0, acc.score / normalizer));
+            ConfidenceLevel confidence =
+                    (normalized >= 0.72 && acc.count >= 2)
+                            ? ConfidenceLevel.HIGH
+                            : (normalized >= 0.38 ? ConfidenceLevel.MEDIUM : ConfidenceLevel.LOW);
+
+            Set<String> reasons = new LinkedHashSet<>();
+            if (acc.strongTimeMatch) {
+                reasons.add(queryTime.weekend() ? "weekend_routine" : "weekday_routine");
+            }
+            if (acc.recent) {
+                reasons.add("recent_choice");
+            }
+            double distMeters =
+                    SpatioTemporalFeatures.distanceMetersOrUnset(
+                            query.context().origin(), item.location());
+            if (distMeters >= 0.0 && distMeters <= ORIGIN_PROXIMITY_REASON_METERS) {
+                reasons.add("origin_proximity");
+            }
+            if (acc.cohortSupported) {
+                reasons.add("cohort_time_window");
+            }
+            if (reasons.isEmpty()) {
+                reasons.add("cyclical_time_frequency");
+            }
+
+            results.add(
+                    new ScoredRecommendation(
+                            rank++,
+                            item.itemId(),
+                            item.externalItemId(),
+                            item.name(),
+                            item.subtitle(),
+                            item.category(),
+                            item.location(),
+                            normalized,
+                            confidence,
+                            List.copyOf(reasons)));
         }
 
         long elapsedMs = Math.max(0L, (System.nanoTime() - startedNanos) / 1_000_000L);
@@ -111,48 +201,115 @@ public final class BaselineScoringEngine implements ScoringEngine {
                 results);
     }
 
-    private static void verifyTenantIsolation(
+    private static RecommendationResult scoreCohortTimeWindow(
             RecommendationQuery query,
-            UserHistorySnapshot userSnapshot,
-            TenantCohortSnapshot tenantSnapshot) {
-        UUID expectedTenant = query.tenantId();
-        if (!expectedTenant.equals(userSnapshot.tenantId())
-                || !expectedTenant.equals(tenantSnapshot.tenantId())) {
-            throw new TenantIsolationViolationException("Snapshot tenantId does not match query tenantId.");
+            TemporalVector queryTime,
+            TenantCohortSnapshot tenantSnapshot,
+            Map<UUID, CatalogItem> catalog,
+            long startedNanos) {
+        Map<UUID, Double> cohortScores =
+                computeCohortScores(
+                        query, queryTime, tenantSnapshot, catalog, query.context().timezone());
+        if (cohortScores.isEmpty()) {
+            return buildFallbackResult(query, tenantSnapshot, startedNanos);
         }
-        for (BehavioralEvent event : userSnapshot.events()) {
-            if (!expectedTenant.equals(event.tenantId())) {
-                throw new TenantIsolationViolationException("BehavioralEvent crosses tenant boundary.");
+
+        double maxScore =
+                cohortScores.values().stream().mapToDouble(Double::doubleValue).max().orElse(1.0);
+        double normalizer = maxScore > 0.0 ? maxScore : 1.0;
+
+        List<Map.Entry<UUID, Double>> sorted =
+                cohortScores.entrySet().stream()
+                        .sorted(
+                                Map.Entry.<UUID, Double>comparingByValue(Comparator.reverseOrder())
+                                        .thenComparing(Map.Entry::getKey))
+                        .limit(query.topK())
+                        .toList();
+
+        List<ScoredRecommendation> results = new ArrayList<>(sorted.size());
+        int rank = 1;
+        for (Map.Entry<UUID, Double> entry : sorted) {
+            CatalogItem item = catalog.get(entry.getKey());
+            double normalized =
+                    Math.min(0.80, Math.max(0.10, 0.75 * (entry.getValue() / normalizer)));
+            results.add(
+                    new ScoredRecommendation(
+                            rank++,
+                            item.itemId(),
+                            item.externalItemId(),
+                            item.name(),
+                            item.subtitle(),
+                            item.category(),
+                            item.location(),
+                            normalized,
+                            normalized >= 0.50 ? ConfidenceLevel.MEDIUM : ConfidenceLevel.LOW,
+                            List.of("cohort_time_window")));
+        }
+
+        long elapsedMs = Math.max(0L, (System.nanoTime() - startedNanos) / 1_000_000L);
+        return new RecommendationResult(
+                UUID.randomUUID(),
+                RecommendationStrategy.HYBRID_COHORT,
+                MODEL_VERSION,
+                elapsedMs,
+                results);
+    }
+
+    private static Map<UUID, Double> computeCohortScores(
+            RecommendationQuery query,
+            TemporalVector queryTime,
+            TenantCohortSnapshot tenantSnapshot,
+            Map<UUID, CatalogItem> catalog,
+            String fallbackTimezone) {
+        Map<UUID, Double> scores = new LinkedHashMap<>();
+        for (BehavioralEvent event : tenantSnapshot.cohortEvents()) {
+            CatalogItem item = catalog.get(event.itemId());
+            if (item == null) {
+                continue;
             }
+            TemporalVector eventTime = SpatioTemporalFeatures.encode(event.context(), fallbackTimezone);
+            double timeAffinity =
+                    SpatioTemporalFeatures.cyclicalTimeSimilarity(
+                            queryTime.minuteOfDay(), eventTime.minuteOfDay());
+            double decay =
+                    SpatioTemporalFeatures.exponentialDecay(
+                            event.context().occurredAt(),
+                            query.context().occurredAt(),
+                            RECENCY_HALF_LIFE_DAYS);
+            scores.merge(item.itemId(), event.weight() * (0.25 + 0.75 * timeAffinity) * decay, Double::sum);
         }
+        return scores;
+    }
+
+    private static Map<UUID, CatalogItem> buildCatalogLookup(
+            UserHistorySnapshot userSnapshot, TenantCohortSnapshot tenantSnapshot) {
+        Map<UUID, CatalogItem> combined = new LinkedHashMap<>(userSnapshot.catalogById());
         for (CatalogItem item : tenantSnapshot.popularItems()) {
-            if (!expectedTenant.equals(item.tenantId())) {
-                throw new TenantIsolationViolationException("CatalogItem crosses tenant boundary.");
-            }
+            combined.putIfAbsent(item.itemId(), item);
         }
+        return combined;
     }
 
     private static RecommendationResult buildFallbackResult(
-            RecommendationQuery query,
-            TenantCohortSnapshot tenantSnapshot,
-            long startedNanos) {
+            RecommendationQuery query, TenantCohortSnapshot tenantSnapshot, long startedNanos) {
         List<CatalogItem> popular = tenantSnapshot.popularItems();
         List<ScoredRecommendation> results = new ArrayList<>();
         int limit = Math.min(query.topK(), popular.size());
         for (int i = 0; i < limit; i++) {
             CatalogItem item = popular.get(i);
             double score = Math.max(0.05, 0.50 - (i * 0.08));
-            results.add(new ScoredRecommendation(
-                    i + 1,
-                    item.itemId(),
-                    item.externalItemId(),
-                    item.name(),
-                    item.subtitle(),
-                    item.category(),
-                    item.location(),
-                    score,
-                    ConfidenceLevel.LOW,
-                    List.of("fallback_popular")));
+            results.add(
+                    new ScoredRecommendation(
+                            i + 1,
+                            item.itemId(),
+                            item.externalItemId(),
+                            item.name(),
+                            item.subtitle(),
+                            item.category(),
+                            item.location(),
+                            score,
+                            ConfidenceLevel.LOW,
+                            List.of("fallback_popular")));
         }
         long elapsedMs = Math.max(0L, (System.nanoTime() - startedNanos) / 1_000_000L);
         return new RecommendationResult(
@@ -163,17 +320,18 @@ public final class BaselineScoringEngine implements ScoringEngine {
                 results);
     }
 
-    private static double cyclicalMinuteSimilarity(int minuteA, int minuteB) {
-        double thetaA = 2.0 * Math.PI * (minuteA / MINUTES_IN_DAY);
-        double thetaB = 2.0 * Math.PI * (minuteB / MINUTES_IN_DAY);
-        double cosine = Math.cos(thetaA - thetaB);
-        return (cosine + 1.0) / 2.0;
-    }
+    private static final class ScoreAccumulator {
+        double score;
+        int count;
+        boolean strongTimeMatch;
+        boolean recent;
+        boolean cohortSupported;
 
-    private static double recencyDecay(RequestContext eventContext, RequestContext queryContext) {
-        long seconds = Math.max(0L, Duration.between(eventContext.occurredAt(), queryContext.occurredAt()).toSeconds());
-        double days = seconds / 86_400.0;
-        double lambda = Math.log(2.0) / RECENCY_HALF_LIFE_DAYS;
-        return Math.exp(-lambda * days);
+        void add(double delta, boolean strongTimeMatch, boolean recent) {
+            this.score += delta;
+            this.count++;
+            this.strongTimeMatch |= strongTimeMatch;
+            this.recent |= recent;
+        }
     }
 }
