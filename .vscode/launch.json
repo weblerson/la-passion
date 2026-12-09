@@ -1,0 +1,27 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Quarkus API (Dev Mode + Live Coding)",
+      "type": "java",
+      "request": "launch",
+      "mainClass": "io.quarkus.runner.GeneratedMain",
+      "projectName": "lp-api",
+      "preLaunchTask": "quarkus-dev"
+    },
+    {
+      "name": "Flutter Client (Chrome Wasm PWA)",
+      "cwd": "apps/client",
+      "request": "launch",
+      "type": "dart",
+      "deviceId": "chrome",
+      "args": ["--wasm"]
+    },
+    {
+      "name": "Flutter Client (Active Mobile Device)",
+      "cwd": "apps/client",
+      "request": "launch",
+      "type": "dart"
+    }
+  ]
+}

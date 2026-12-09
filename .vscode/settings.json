@@ -1,0 +1,8 @@
+{
+  "editor.formatOnSave": true,
+  "files.eol": "\n",
+  "files.insertFinalNewline": true,
+  "java.compile.nullAnalysis.mode": "automatic",
+  "dart.lineLength": 80,
+  "dart.flutterHotReloadOnSave": "all"
+}

@@ -1,0 +1,11 @@
+{
+  "recommendations": [
+    "redhat.vscode-quarkus",
+    "vscjava.vscode-java-pack",
+    "Dart-Code.flutter",
+    "Dart-Code.dart-code",
+    "hediet.vscode-drawio",
+    "42Crunch.vscode-openapi",
+    "redhat.vscode-yaml"
+  ]
+}
