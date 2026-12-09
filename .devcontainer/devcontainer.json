@@ -1,0 +1,36 @@
+{
+  "name": "La Passion 2.0 (Quarkus + Flutter + PostGIS)",
+  "image": "mcr.microsoft.com/devcontainers/java:1-21-bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-outside-of-docker:1": {},
+    "ghcr.io/devcontainers-community/features/flutter:1": {}
+  },
+  "forwardPorts": [8080, 5432],
+  "portsAttributes": {
+    "8080": { "label": "Quarkus API & Swagger UI" },
+    "5432": { "label": "PostgreSQL + PostGIS" }
+  },
+  "postCreateCommand": "make setup-hooks && cd backend && ./mvnw -q dependency:go-offline",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "redhat.vscode-quarkus",
+        "vscjava.vscode-java-pack",
+        "Dart-Code.flutter",
+        "Dart-Code.dart-code",
+        "hediet.vscode-drawio",
+        "42Crunch.vscode-openapi",
+        "redhat.vscode-yaml",
+        "ms-azuretools.vscode-docker"
+      ],
+      "settings": {
+        "editor.formatOnSave": true,
+        "files.eol": "\n",
+        "files.insertFinalNewline": true,
+        "java.compile.nullAnalysis.mode": "automatic",
+        "dart.lineLength": 80,
+        "dart.flutterHotReloadOnSave": "all"
+      }
+    }
+  }
+}
