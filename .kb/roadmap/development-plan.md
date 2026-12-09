@@ -66,7 +66,7 @@ flowchart LR
 - **Goal:** Connect the live Quarkus + SMILE backend to the Flutter client end-to-end, add `POST /v1/feedback` online acceptance metrics & Caffeine profile caching, and activate native Android/iOS capabilities (device GPS via `geolocator`, offline event queue & background retry sync, mobile build artifacts).
 - **Isolation Guarantee:** Native platform plugins (`geolocator`, local storage) sit behind capability adapters in `apps/client` so Web/Wasm PWA builds remain untouched and Wasm-clean.
 
-### Milestone `M5`: Lean Production Containers, Load Verification & `v1.0.0` Extension Kit (`v1.0.0`)
+### Milestone `M5`: Lean Production Containers, Load Verification & `v1.0.0` Extension Kit (`v1.0.0`) *(Completed — 2026-12-09)*
 - **Spec:** [M5-deployment-docs-and-extension-release.md](./milestones/M5-deployment-docs-and-extension-release.md)
 - **Goal:** Ship a 1-command production Docker Compose deployment (`PostgreSQL/PostGIS` + `Quarkus JVM` + `Nginx` serving the Wasm PWA with `COOP`/`COEP` headers + automated demo persona seeder), verify `< 350 MB` RAM & `< 100 ms` p95 SLA, freeze `/v1` contracts at `1.0.0`, and publish the **Extension Project Presentation & External Tenant Integration Kit**.
 
