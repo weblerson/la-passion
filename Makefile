@@ -58,8 +58,9 @@ check-backend: ## Run backend quality gate (pure-Java isolation + Maven tests wh
 
 check-client: ## Run Flutter client quality gate (analyze + test when scaffolded & SDK present)
 	@if [ -f apps/client/pubspec.yaml ]; then \
-		if command -v flutter >/dev/null 2>&1; then \
-			(cd apps/client && flutter analyze --fatal-infos && flutter test); \
+		FLUTTER_BIN=$$(command -v flutter 2>/dev/null || ([ -x "$$HOME/flutter/bin/flutter" ] && echo "$$HOME/flutter/bin/flutter")); \
+		if [ -n "$$FLUTTER_BIN" ]; then \
+			(cd apps/client && "$$FLUTTER_BIN" analyze --fatal-infos && "$$FLUTTER_BIN" test); \
 		else \
 			echo "Flutter SDK not detected locally; client check deferred to CI / local SDK install."; \
 		fi; \
