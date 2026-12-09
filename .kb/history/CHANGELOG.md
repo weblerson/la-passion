@@ -8,6 +8,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+- **Backend (`backend/pom.xml`):** Pinned `com.github.haifengl:smile-core` from `7.4.0` (compiled with Java 25 bytecode, classfile major `69`) to **`4.4.2`** (Java 21 LTS bytecode, classfile major `65`) so the `lp-engine-smile` build and GitHub Actions `verify-backend` job compile and pass tests cleanly under Temurin JDK 21.
+
 ## [0.3.0] - 2026-12-09 (Milestone `M3` Completed — Unified Flutter Wasm PWA, Mobility Showcase & Time-Travel Lab)
 
 ### Added
