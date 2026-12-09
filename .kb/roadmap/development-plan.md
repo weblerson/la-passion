@@ -61,7 +61,7 @@ flowchart LR
 - **Goal:** Build the modular Flutter application (`core_design`, `core_contracts`, `feature_mobility`, `feature_simulator`, `feature_verticals`) compiling to a fast **Web/Wasm PWA** (`flutter build web --wasm`), featuring an Uber-like destination recommender with OpenStreetMap preview, **Time-Travel Clock & Day-of-Week Simulator**, **Multi-Vertical Switcher** (Mobility, Delivery, Routine), and **Cluster Inspector**.
 - **Isolation Guarantee:** Built against `RecommendationGateway` (`MockRecommendationGateway` + `HttpRecommendationGateway`), allowing 100% standalone UI iteration and offline demo fallback even without a running backend.
 
-### Milestone `M4`: Native Mobile Targets, Live End-to-End Sync & Closed-Loop Feedback (`v0.4.0`)
+### Milestone `M4`: Native Mobile Targets, Live End-to-End Sync & Closed-Loop Feedback (`v0.4.0`) *(Completed — 2026-12-09)*
 - **Spec:** [M4-native-mobile-and-closed-loop-feedback.md](./milestones/M4-native-mobile-and-closed-loop-feedback.md)
 - **Goal:** Connect the live Quarkus + SMILE backend to the Flutter client end-to-end, add `POST /v1/feedback` online acceptance metrics & Caffeine profile caching, and activate native Android/iOS capabilities (device GPS via `geolocator`, offline event queue & background retry sync, mobile build artifacts).
 - **Isolation Guarantee:** Native platform plugins (`geolocator`, local storage) sit behind capability adapters in `apps/client` so Web/Wasm PWA builds remain untouched and Wasm-clean.

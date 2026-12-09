@@ -8,8 +8,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-09 (Milestone `M4` Completed — Native Mobile Targets, Closed-Loop Feedback & Profile Cache)
+
 ### Added
-- **Contracts (`v0.4.0`):** Extended [openapi-v1.yaml](../../contracts/openapi/openapi-v1.yaml) and [recommendation-api-contract-draft.md](../contracts/recommendation-api-contract-draft.md) (Class B additive) with tenant-scoped `GET /v1/metrics/summary` (`MetricsSummaryResponse`) for online acceptance (`@1`/`@K`), fallback ratio, cache hit ratio, and `p50`/`p95` serving latency.
+- **Contracts (`openapi-v1.yaml` `0.4.0`):** Extended [openapi-v1.yaml](../../contracts/openapi/openapi-v1.yaml) and [recommendation-api-contract-draft.md](../contracts/recommendation-api-contract-draft.md) with tenant-scoped `GET /v1/metrics/summary` (`MetricsSummaryResponse`).
+- **`M4.1` Closed-Loop Feedback & Online Telemetry (`lp-persistence`, `lp-api`):** Added Flyway `V2__feedback_user_time_index.sql`, `POST /v1/feedback` (`201 Created`), `GET /v1/metrics/summary` (acceptance `@1`/`@K`, fallback ratio, cache hit ratio, `p50`/`p95` latency), and Micrometer Prometheus metrics on `/q/metrics`.
+- **`M4.2` Caffeine Serving Cache & `FeedbackAdjuster` (`lp-engine-api`, `lp-api`):** Implemented pure-Java `FeedbackAdjuster` decorator (`0.10x` 6h cooldown on dismissed suggestions, `+0.05` confirmation boost on accepted/overridden items) and bounded `ServingProfileCache` (`quarkus-cache` Caffeine) with instant invalidation on events, catalog updates, feedback, and LGPD erasure (`< 25 ms` warm queries verified in `@QuarkusTest`).
+- **`M4.3` Native Android/iOS Runners, GPS Adapter & Offline Outbox (`apps/client`):** Scaffolded `android/` and `ios/` native targets (`AndroidManifest.xml`, `network_security_config.xml`, `Info.plist`), implemented `LocationContextPort` + `GeolocatorLocationAdapter`, `OutboxRecommendationGateway` + `SharedPreferencesOutboxStore`, closed-loop card dismiss actions, and `--dart-define=LAPASSION_API_URL`/`LAPASSION_API_KEY` live wiring (`6/6` tests + Wasm bundle passing).
+- **4-Surface Living Sync (`v0.4.0`):** Updated `draw.io` Tabs 1–3, expanded Sections `2.2`, `4`, and `5` of `docs/article/la-passion-2-artigo.md` + synced Google Doc (`13uSjBf5HrL5qaY6BzxeqGbD9JQCA3vQIQu3p654nM7M`) with ABNT `3, 2, 3, 2` margins & `Times New Roman`, published [v0.4.0.md](./releases/v0.4.0.md), and synchronized `README.md`.
 
 ### Fixed
 - **Backend (`backend/pom.xml`):** Pinned `com.github.haifengl:smile-core` from `7.4.0` (compiled with Java 25 bytecode, classfile major `69`) to **`4.4.2`** (Java 21 LTS bytecode, classfile major `65`) so the `lp-engine-smile` build and GitHub Actions `verify-backend` job compile and pass tests cleanly under Temurin JDK 21.
