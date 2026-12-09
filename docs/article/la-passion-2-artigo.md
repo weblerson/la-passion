@@ -1,0 +1,134 @@
+# La Passion 2.0: Serviço Inteligente e Multi-Tenant de Recomendação Comportamental e Contextual
+
+**Autores:** William Yuri Ribeiro Silva e Colaboradores (Projeto de Extensão — Evolução do projeto *La Passion: Big Data*)
+
+---
+
+## Resumo
+
+O projeto **La Passion 2.0** propõe a reengenharia e evolução de um serviço independente de recomendação inteligente (*Recommendation-as-a-Service* — RaaS) voltado à personalização de aplicativos com base no perfil comportamental histórico dos usuários e no contexto temporal e espacial de uso. O objetivo central é ampliar o engajamento de usuários finais em aplicações de múltiplos segmentos — como mobilidade urbana, entregas, varejo e saúde — por meio de sugestões dinâmicas que se adaptam ao horário do dia, dia da semana, recorrência e localização. Concebido como um projeto de extensão extensível e financeiramente sustentável, o sistema substitui o protótipo inicial (baseado em Flask e AlloyDB) por uma arquitetura hexagonal componentizada em monorepo utilizando **Java (LTS)** com **Quarkus** e *Virtual Threads*, banco relacional e geoespacial **PostgreSQL com PostGIS**, migrações **Flyway**, isolamento nativo multi-tenant (`@TenantId`) e algoritmos de *clustering* não supervisionado via biblioteca **SMILE** encapsulados por uma interface plugável (`ScoringEngine`). No ecossistema cliente, adota-se uma base única em **Flutter (Dart)** capaz de compilar simultaneamente para um **Progressive Web App (PWA via WebAssembly)** — equipado com laboratório interativo de simulação temporal (*Time-Travel*) e inspeção de *clusters* — e para **aplicativos móveis nativos multiplataforma (Android e iOS)**. A arquitetura proposta elimina gargalos de custo em nuvem identificados na primeira versão, formaliza contratos rigorosos de integração via OpenAPI 3.1 e estabelece um protocolo de avaliação cronológica contínua baseado em *Hit Rate@K* e *Mean Reciprocal Rank* (MRR).
+
+**Palavras-chave:** Recomendação Contextual. Perfil do Usuário. Multi-Tenancy. Clustering Espaço-Temporal. Quarkus. Flutter.
+
+---
+
+## Abstract
+
+The **La Passion 2.0** project proposes the re-engineering and evolution of an independent intelligent recommendation service (*Recommendation-as-a-Service* — RaaS) focused on personalizing client applications based on users' historical behavioral profiles and spatio-temporal usage context. Its primary goal is to increase end-user engagement across diverse application verticals — such as urban mobility, delivery, retail, and healthcare — by delivering real-time contextual suggestions tailored to time of day, day of week, recurrence, and location. Designed as an extensible and cost-sustainable university extension project, the platform replaces the legacy prototype (built with Flask and AlloyDB) with a componentized hexagonal monorepo architecture powered by **Java (LTS)** and **Quarkus** (*Virtual Threads*), **PostgreSQL with PostGIS**, **Flyway** schema migrations, native multi-tenant isolation (`@TenantId`), and unsupervised clustering via **SMILE** behind a pluggable `ScoringEngine` port. On the client side, a unified **Flutter (Dart)** codebase compiles both into an interactive **WebAssembly Progressive Web App (PWA)** — featuring a live *Time-Travel* context simulator and cluster inspector — and into **native cross-platform mobile apps (Android and iOS)**. This architecture resolves the cloud cost bottlenecks observed in version 1.0, enforces strict OpenAPI 3.1 integration contracts, and establishes a reproducible chronological evaluation pipeline tracking *Hit Rate@K* and *Mean Reciprocal Rank* (MRR).
+
+**Keywords:** Contextual Recommendation. User Profile. Multi-Tenancy. Spatio-Temporal Clustering. Quarkus. Flutter.
+
+---
+
+## 1. Introdução
+
+Com o avanço da personalização em serviços digitais, sistemas de recomendação tornaram-se essenciais para reduzir o atrito cognitivo e aprimorar a experiência do usuário final. No contexto de aplicativos de mobilidade urbana, entregas ou rotinas de saúde, a probabilidade de aceitação de uma sugestão cresce substancialmente quando o sistema considera não apenas preferências estáticas, mas o contexto exato da requisição — como horário local, dia da semana, sazonalidade semanal e ponto de origem.
+
+O projeto **La Passion** foi originalmente concebido com o objetivo de fornecer essa camada de inteligência como um serviço independente, permitindo que desenvolvedores e organizações integrem recomendações contextuais em seus aplicativos sem precisar construir infraestruturas próprias de ciência de dados. Na sua primeira iteração experimental (*La Passion 1.0*), validou-se a viabilidade conceitual da proposta utilizando uma API em Python (Flask e Gunicorn), persistência em AlloyDB na Google Cloud Platform (GCP) e um protótipo de interface Android inspirado no Uber. Contudo, o desenvolvimento inicial revelou limitações arquiteturais e operacionais importantes: o alto custo de manutenção do banco gerenciado em nuvem após o término do período gratuito, a ausência de isolamento multi-tenant para múltiplos aplicativos clientes, limitações na modelagem numérica de coordenadas geográficas e o acoplamento que dificultou a consolidação do motor de *clustering* junto ao repositório principal.
+
+Diante dessas lições, o **La Passion 2.0** reestrutura integralmente a plataforma como um projeto de extensão universitária robusto, aberto à evolução contínua e orientado por contratos (*Contract-First Engineering*). A nova arquitetura adota **Java LTS com Quarkus** no backend para garantir tipagem forte, suporte nativo a múltiplos *tenants* (empresas e aplicativos integradores) e baixo consumo de memória em contêineres Docker, aliado ao **PostgreSQL com PostGIS** para processamento geoespacial sem aprisionamento tecnológico (*vendor lock-in*). Na camada de apresentação e validação prática, um cliente unificado em **Flutter (Dart)** viabiliza tanto aplicativos móveis nativos (Android e iOS) quanto um **PWA em WebAssembly**, permitindo demonstrações instantâneas com simulação interativa de horários e perfis comportamentais.
+
+---
+
+## 2. Desenvolvimento
+
+### 2.1 Metodologia
+
+A metodologia adotada no desenvolvimento do **La Passion 2.0** fundamenta-se na **Arquitetura Hexagonal Componentizada (*Ports and Adapters*)** organizada em um monorepo governado por uma base de conhecimento estruturada (`.kb/`), Registros de Decisão Arquitetural (ADRs) e contratos formais versionados. Essa abordagem garante que o domínio matemático, o motor de agrupamento, a camada de persistência e os aplicativos clientes evoluam em etapas incrementais e commits atômicos sem bloqueios mútuos.
+
+No backend, o serviço RESTful (`/v1`) é estruturado em múltiplos módulos desacoplados sobre **Java LTS** e **Quarkus 3.x LTS**, utilizando *Virtual Threads* (Project Loom) para alta concorrência com baixo consumo de recursos. O gerenciamento de dados relacionais e espaciais utiliza **PostgreSQL** estendido pelo **PostGIS**, armazenando coordenadas geográficas reais no padrão WGS84 (`GEOGRAPHY(Point, 4326)`) e controlando a evolução do esquema via **Flyway**. Para atender múltiplos aplicativos clientes na mesma infraestrutura com segurança e privacidade, aplica-se isolamento multi-tenant por discriminador (`@TenantId` via Hibernate ORM Panache) autenticado por chaves de API com *hash* criptográfico.
+
+Para o ecossistema cliente e demonstração em banca e atividades de extensão, desenvolve-se uma aplicação unificada em **Flutter (Dart)** — isenta de dependências em React ou JavaScript manual — compilada para dois alvos complementares: (1) um **PWA WebAssembly (`skwasm`)** acessível instantaneamente por navegador ou QR Code, contendo tanto a interface de mobilidade estilo Uber quanto um painel de simulação temporal (*Time-Travel Lab*) e alternância entre verticais (mobilidade, delivery e saúde); e (2) **aplicativos móveis nativos para Android e iOS**, integrados a sensores reais de GPS e fila local tolerante a falhas de rede. Toda a comunicação entre cliente e servidor ocorre exclusivamente através do contrato **OpenAPI 3.1** em JSON.
+
+### 2.1.2 Clustering e Modelagem Espaço-Temporal
+
+Assim como na concepção original do projeto, a técnica de **clustering** constitui o núcleo analítico do La Passion 2.0 para descobrir padrões de hábito em registros não rotulados. Conforme destacado por Oyewole e Thopil (2023), o agrupamento não supervisionado permite extrair estruturas latentes de similaridade sem exigir categorização manual prévia, mas impõe desafios críticos quanto à escolha do número de grupos, tratamento de ruído, seleção de atributos e validação contínua conforme o volume de eventos cresce.
+
+Para superar esses desafios de forma matematicamente consistente no La Passion 2.0, a engenharia de atributos e o motor de recomendação (encapsulados pela interface pura `ScoringEngine`) aplicam quatro mecanismos complementares:
+
+1. **Codificação Cíclica do Tempo Local:** Em vez de tratar horas linearmente (onde `23:55` e `00:05` pareceriam distantes), os carimbos de tempo UTC são convertidos para o fuso horário local do usuário (ex.: `America/Manaus`) e projetados no círculo unitário por meio de transformações trigonométricas `sen(2π · t / 1440)` e `cos(2π · t / 1440)` para minutos do dia, além de `sen/cos` para o dia da semana.
+2. **Agrupamento Geodésico com Tratamento de Ruído (SMILE):** Para verticais espaciais como mobilidade, utiliza-se distância geodésica de **Haversine** combinada a algoritmos baseados em densidade (**DBSCAN** e **HDBSCAN** via biblioteca JVM **SMILE**), permitindo agrupar variações naturais de GPS em torno de um mesmo destino físico (como campus, residência ou shopping) e descartar visitas esporádicas como ruído, sem exigir fixação arbitrária de *k* grupos.
+3. **Decaimento Temporal Exponencial:** Eventos históricos recebem pesos proporcionais a `exp(-λ · Δt)`, permitindo que o perfil acompanhe mudanças graduais na rotina do usuário (como mudança de emprego ou semestre letivo).
+4. **Escada de Cold-Start e Extensibilidade:** Usuários novos sem histórico individual degradam suavemente do motor personalizado (`personalized_cluster`) para tendências contextuais de coorte (`hybrid_cohort`) e popularidade contextual do *tenant* (`fallback_popular`), garantindo respostas válidas desde o primeiro acesso. Além disso, o desacoplamento via `ScoringEngine` permite acoplar futuramente modelos avançados via **ONNX Runtime** sem alterar a API pública.
+
+### 2.2 Visão Geral do Sistema e Fluxo de Serviços
+
+O sistema **La Passion 2.0** é dividido em quatro camadas desacopladas por portas e contratos formais (modeladas visualmente nos diagramas arquiteturais `draw.io` do repositório):
+
+- **Camada Cliente Unificada (Flutter Mobile & WebAssembly PWA):** Captura o contexto de uso (horário, fuso, canal e origem GPS ou simulada no *Time-Travel Lab*), solicita recomendações ao backend e registra eventos de escolha e *feedback* de aceitação, operando também com *gateway* simulado (*Mock*) para testes isolados.
+- **Firewall de Contrato e Borda REST (`lp-api` / OpenAPI 3.1):** Valida payloads de entrada, autentica a chave do aplicativo cliente (`X-API-Key`), injeta o contexto isolado do *tenant* e padroniza respostas de erro no formato RFC 9457.
+- **Núcleo de Domínio e Motor de Inteligência (`lp-domain`, `lp-engine-baseline`, `lp-engine-smile`, `lp-simulator`):** Módulos Java puros responsáveis pela extração de atributos espaço-temporais, execução in-process dos algoritmos de *clustering* via SMILE, escada de *cold-start* e avaliação offline cronológica.
+- **Persistência Multi-Tenant e Geoespacial (`lp-persistence` / PostgreSQL + PostGIS):** Armazena perfis de *tenants*, usuários pseudonimizados, catálogo multi-vertical, eventos comportamentais idempotentes, perfis de *clusters* em cache e métricas de *feedback*.
+
+O fluxo operacional divide-se em três ciclos integrados: (1) **Ingestão (`POST /v1/events`)**, que grava interações de forma atômica e idempotente (`RETURNING *`) e atualiza o perfil comportamental; (2) **Consulta Contextual (`POST /v1/recommendations/query`)**, que pontua candidatos em baixa latência retornando escore de confiança e códigos de explicabilidade (`reason_codes`); e (3) **Feedback em Malha Fechada (`POST /v1/feedback`)**, que contabiliza impressões, aceitações ou rejeições para aferição contínua de qualidade.
+
+### 2.3 Tecnologias Utilizadas
+
+| Tecnologia | Função na Arquitetura La Passion 2.0 |
+| :--- | :--- |
+| **Java (21/25 LTS) & Quarkus 3.x LTS** | Backend cloud-native com *Virtual Threads*, injeção de dependência em tempo de build e API RESTful `/v1` |
+| **SMILE (`smile-core`)** | Motor JVM in-process para algoritmos de *clustering* não supervisionado (`DBSCAN`, `HDBSCAN`, `K-Means`) |
+| **PostgreSQL 16/17 & PostGIS** | Persistência relacional e indexação geoespacial (`GEOGRAPHY` WGS84) de baixo custo operacional |
+| **Hibernate Panache (`@TenantId`) & Flyway** | Isolamento multi-tenant automático por aplicativo cliente e versionamento determinístico de banco de dados |
+| **SmallRye OpenAPI 3.1** | Documentação viva e contrato formal de comunicação entre backend, PWA, mobile e sistemas externos |
+| **Flutter (Dart — Mobile & WebAssembly)** | Base única compilada para app nativo multiplataforma (Android/iOS) e PWA interativo de demonstração |
+| **Docker, Docker Compose & Nginx** | Containerização enxuta dos serviços e hospedagem do PWA Wasm com cabeçalhos de isolamento (`COOP`/`COEP`) |
+
+### 2.4 Cases de Sucesso e Fundamentação Teórica
+
+#### 2.4.1 Tratamento de Dados, Multi-Tenancy e Privacidade
+Um dos referenciais fundamentais desde a concepção do projeto La Passion é o estudo *Implementation of cloud computing in the German healthcare system*, de Putzier et al. (2024), que analisa a coleta e o processamento seguro de dados compartilhados em ecossistemas digitais sensíveis para suporte inteligente à decisão. No **La Passion 2.0**, essa inspiração traduz-se diretamente em requisitos concretos de engenharia de privacidade (*Privacy by Design*) e conformidade com a LGPD: isolamento estrito entre organizações clientes via `@TenantId`, identificação de usuários finais exclusivamente por chaves pseudônimas (`external_user_id`) sem exigência de dados pessoais sensíveis, armazenamento seguro de credenciais por *hash* e suporte nativo à exclusão integral em cascata do histórico do usuário (`DELETE /v1/users/{id}`).
+
+#### 2.4.2 UX Design e Agência em Sistemas de Recomendação
+Outro pilar conceitual mantido e aprofundado é o trabalho *AI as a Design Material: Dealing with New Agencies*, de Sangüesa e Guersenzvaig (2019), no qual sistemas algorítmicos são compreendidos como um "material de design" dotado de agência capaz de influenciar ativamente o fluxo de decisão do usuário. No La Passion 2.0, essa perspectiva orienta tanto o contrato da API quanto a interface Flutter: em vez de impor recomendações opacas, cada sugestão carrega indicadores calibrados de confiança (`high`, `medium`, `low`) e etiquetas semânticas concisas do motivo contextual (ex.: rotina matinal de dias úteis ou proximidade da origem), preservando a autonomia, a transparência e a fluidez na aceitação ou substituição manual do destino.
+
+### 2.5 Indústria 4.0 e Extensibilidade Multi-Vertical
+
+A Indústria 4.0 caracteriza-se pela convergência entre sistemas interconectados, ciência de dados em tempo real, computação em nuvem eficiente e automação inteligente orientada ao contexto. O **La Passion 2.0** alinha-se diretamente a esses princípios ao democratizar a tomada de decisão personalizada como um componente modular reutilizável.
+
+Graças à modelagem genérica de itens de catálogo (`CatalogItem` com suporte opcional a coordenadas espaciais e metadados estruturados em JSONB) e ao isolamento de componentes, a mesma instância do serviço atende desde o aplicativo vitrine de mobilidade urbana até cenários de recomendação de refeições por faixa horária, sugestão de produtos recorrentes no varejo ou lembretes adaptativos de hábitos de saúde — bastando provisionar um novo *tenant* sem qualquer alteração estrutural no código-fonte central.
+
+---
+
+## 3. Evolução Arquitetural: La Passion 1.0 para 2.0
+
+A Tabela a seguir sintetiza os avanços estruturais estabelecidos na transição da prova de conceito original para a arquitetura da versão 2.0:
+
+| Dimensão Técnica | Protótipo La Passion 1.0 (2025) | Plataforma La Passion 2.0 (Atual) |
+| :--- | :--- | :--- |
+| **Escopo e Isolamento** | Esquema único global focado apenas em registros `(lat, lon, class)` | Núcleo RaaS multi-vertical com isolamento multi-tenant nativo (`@TenantId`) |
+| **Precisão Geoespacial e Temporal** | Coordenadas inteiras (`int`) e carimbo temporal sem fuso do usuário | Coordenadas reais WGS84 (`float64` / PostGIS) e tempo cíclico (`sen/cos`) no fuso local |
+| **Motor de Recomendação** | Experimentos externos não integrados ao repositório (~63% mock) | Motor JVM modular (`lp-engine-baseline` + `lp-engine-smile`) validado por testes de contrato |
+| **Sustentabilidade em Nuvem** | GCP AlloyDB (custo inviável após término do crédito gratuito) | PostgreSQL + PostGIS padrão em contêineres enxutos (`< 350 MB` RAM total estimada) |
+| **Aplicação Cliente e Demonstração** | Interface estática em Java/Android sem conexão HTTP finalizada | Código único Flutter compilado para **PWA WebAssembly** (*Time-Travel Lab*) e **Android/iOS nativo** |
+
+---
+
+## 4. Resultados Parciais e Protocolo Experimental
+
+Na primeira versão do projeto, testes exploratórios com dados simulados demonstraram aproximadamente **63% de precisão** na correspondência entre perfis horários e sugestões, confirmando a hipótese do produto, porém esbarrando na ausência de um *pipeline* reprodutível de validação e nos custos de hospedagem na nuvem.
+
+Na **iteração atual do La Passion 2.0 (Fase 0 — Concepção, Auditoria e Contratos Arquiteturais)**, foram consolidados os seguintes resultados estruturais:
+1. **Auditoria Técnica Completa e Governança de Engenharia:** Mapeamento integral das lacunas da v1.0 e estabelecimento da base de conhecimento (`.kb/`), decisões arquiteturais (`ADR-001` a `ADR-003`) e *Git hooks* automatizados que garantem commits atômicos e pureza hexagonal entre módulos.
+2. **Especificação Formal de Contratos e Isolamento de Mudanças:** Definição dos contratos de entidades multi-tenant, da API REST `/v1` (idempotência, paginação e conformidade LGPD), da porta `ScoringEngine` e do protocolo de modificação sem bloqueio entre etapas (`M0` a `M5`).
+3. **Protocolo de Avaliação Quantitativa Reprodutível (`lp-simulator`):** Substituição de testes ad-hoc por um simulador determinístico de rotinas sintéticas (perfis de deslocamento diário, trabalhadores noturnos cruzando meia-noite, múltiplos segmentos e mudança gradual de hábito) com divisão estritamente cronológica entre treino e teste, aferindo **Hit Rate@K (`HR@1`, `HR@3`)**, **Mean Reciprocal Rank (`MRR`)**, **NDCG@5**, taxa online de aceitação via `/v1/feedback` e meta de latência **p95 inferior a 100 ms**.
+
+*(Nota de documento vivo: esta seção será expandida incrementalmente a cada milestone implementada — `M0` a `M5` — incorporando as tabelas empíricas de latência, consumo de memória e ganho de acurácia do motor SMILE frente ao baseline).*
+
+---
+
+## 5. Considerações Parciais e Próximos Passos
+
+O **La Passion 2.0** estabelece uma fundação de engenharia sólida, extensível e economicamente viável para transformar a proposta original de recomendação comportamental e temporal em um serviço completo e demonstrável em contexto acadêmico e de extensão. A combinação de **Quarkus**, **PostgreSQL/PostGIS**, **SMILE** e **Flutter (Mobile + PWA WebAssembly)** resolve de forma direta as barreiras técnicas e financeiras observadas no protótipo precursor, ao mesmo tempo em que eleva o rigor científico da avaliação experimental.
+
+As próximas iterações do cronograma conduzirão, de forma incremental e rastreável neste artigo, a implementação da fundação do monorepo e contratos OpenAPI (`M0`), a camada multi-tenant PostGIS e ingestão idempotente (`M1`), o motor de *clustering* espaço-temporal e benchmarks (`M2`), o PWA interativo com simulador *Time-Travel* (`M3`), a versão mobile nativa com *feedback* em malha fechada (`M4`) e o empacotamento final para demonstração pública (`M5`).
+
+---
+
+## Referências
+
+OYEWOLE, Gbeminiyi John; THOPIL, George Alex. Data clustering: application and trends. **Artificial Intelligence Review**, v. 56, p. 6439–6475, 2023. Disponível em: https://link.springer.com/article/10.1007/s10462-022-10325-y. Acesso em: 9 dez. 2026.
+
+PUTZIER, M. et al. Implementation of cloud computing in the German healthcare system. **npj Digital Medicine**, v. 7, n. 12, 2024. Disponível em: https://doi.org/10.1038/s41746-024-01000-3. Acesso em: 9 dez. 2026.
+
+SANGÜESA, R.; GUERSENZVAIG, A. AI as a Design Material: Dealing with New Agencies. **Temes de Disseny**, Elisava Barcelona School of Design and Engineering, n. 35, p. 6–25, 2019. Disponível em: https://doi.org/10.46467/TdD35.2019.6-25. Acesso em: 9 dez. 2026.
