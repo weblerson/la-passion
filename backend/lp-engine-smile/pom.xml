@@ -24,6 +24,12 @@
             <artifactId>lp-engine-api</artifactId>
         </dependency>
         <dependency>
+            <groupId>io.lapassion</groupId>
+            <artifactId>lp-engine-api</artifactId>
+            <type>test-jar</type>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
             <groupId>com.github.haifengl</groupId>
             <artifactId>smile-core</artifactId>
         </dependency>
