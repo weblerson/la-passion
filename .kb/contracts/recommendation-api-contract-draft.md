@@ -1,9 +1,9 @@
 # Recommendation Service REST API Contract
 
-**Status:** Active (`v1.0.0` — Frozen `/v1` API Firewall Baseline)  
-**Version:** 1.0.0  
+**Status:** Active (`v1.1.0` — Additive Multi-Tenant Control Plane & ML Model Lifecycle Extension)  
+**Version:** 1.1.0  
 **Last Updated:** 2026-12-09  
-**Related ADRs:** [ADR-002](../architecture/adr/ADR-002-tech-stack.md), [ADR-003](../architecture/adr/ADR-003-componentized-hexagonal-and-change-isolation.md)  
+**Related ADRs:** [ADR-002](../architecture/adr/ADR-002-tech-stack.md), [ADR-003](../architecture/adr/ADR-003-componentized-hexagonal-and-change-isolation.md), [ADR-004](../architecture/adr/ADR-004-two-speed-ml-and-onnx-model-registry.md), [ADR-005](../architecture/adr/ADR-005-google-cloud-serverless-and-dual-mode.md)  
 **Related Contracts:** [domain-and-event-contract-draft.md](./domain-and-event-contract-draft.md), [componentization-and-change-protocol.md](./componentization-and-change-protocol.md)
 
 This contract defines the HTTP/JSON interface for **La Passion 2.0** (`/v1`, materialized as `contracts/openapi/openapi-v1.yaml` in `M0.2`), acting as the **decoupling firewall** between the Quarkus backend (`backend/lp-api`) and the unified Flutter PWA/Mobile client (`apps/client`) as well as third-party tenant applications.
@@ -15,7 +15,9 @@ This contract defines the HTTP/JSON interface for **La Passion 2.0** (`/v1`, mat
 - **Base Path:** `/v1` (operational probes exposed at `/healthz`, `/readyz`, and Quarkus standard `/q/health/*`, `/q/openapi`, `/q/swagger-ui` in dev/demo profiles)
 - **Content Type:** `application/json; charset=utf-8`
 - **Timestamps:** ISO-8601 UTC with `Z` or explicit offset (e.g., `2026-12-09T11:30:00Z`).
-- **Authentication:** Tenant-scoped API key passed via `X-API-Key: lp_<env>_<prefix>_<secret>` (with `Authorization: Bearer <key>` accepted as an alias), resolved once at the HTTP filter boundary into the request-scoped `TenantContext` (`@TenantId`).
+- **Authentication:**
+  - **Tenant Data & Tenant Config Plane (`/v1/*`):** Tenant-scoped API key passed via `X-API-Key: lp_<env>_<prefix>_<secret>` (with `Authorization: Bearer <key>` accepted as an alias), resolved once at the HTTP filter boundary into the request-scoped `TenantContext` (`@TenantId`).
+  - **Platform Admin Plane (`/v1/admin/*`):** Master administrative token passed via `X-Admin-Key` (backed by Secret Manager in Google Cloud Production; pre-configured demo key in local `make up-demo`), used exclusively to provision/list tenants and issue or rotate tenant API keys.
 - **Correlation:** Clients may send `X-Request-Id`; server always echoes `X-Request-Id` in responses and structured logs.
 - **Pagination:** All list endpoints support `limit`/`offset` (and optional `cursor`) pagination (default `limit = 50`, max `limit = 200`); full-table unpaginated dumps are forbidden.
 
@@ -35,7 +37,13 @@ This contract defines the HTTP/JSON interface for **La Passion 2.0** (`/v1`, mat
 | `/v1/recommendations/query` | `POST` | Compute ranked top-$K$ contextual recommendations in real time. | `200 OK` |
 | `/v1/feedback` | `POST` | Record `impression`, `accepted`, `dismissed`, or `overridden` outcome. | `201 Created` |
 | `/v1/metrics/summary` | `GET` | Read tenant-scoped online acceptance (`@1`/`@K`), fallback, cache hit, and latency summary (`?window_hours=24`). | `200 OK` |
-| `/v1/users/{external_user_id}/clusters` | `GET` | Inspect discovered behavioral/temporal clusters for debugging & transparency. | `200 OK` |
+| `/v1/users/{external_user_id}/clusters` | `GET` | Inspect discovered behavioral/temporal clusters & online learned profile summary. | `200 OK` |
+| `/v1/tenant/config` | `GET` / `PUT` | Read or update the calling tenant's `TenantConfig` (spatial policy, weights, decay, exploration, engine tier). | `200 OK` |
+| `/v1/tenant/models` | `GET` | List trained `.onnx` model versions, active champion status, holdout metrics, and feature importances for the calling tenant. | `200 OK` |
+| `/v1/tenant/models/train` | `POST` | Trigger an asynchronous `.onnx` model training job (`lp-ml-trainer` local worker or GCP Cloud Run Job) for the calling tenant. | `202 Accepted` |
+| `/v1/admin/tenants` | `POST` / `GET` | Provision a new tenant (with initial `TenantConfig` + raw `X-API-Key` returned once) or list registered tenants (`X-Admin-Key`). | `201` / `200` |
+| `/v1/admin/tenants/{tenant_id}/keys` | `POST` | Issue/rotate a hashed API key for an existing tenant (`X-Admin-Key`). | `201 Created` |
+| `/v1/demo/reset` | `POST` | Reset ephemeral events/learned weights on a `is_sandbox = true` demo tenant (`403 Forbidden` on non-sandbox production tenants). | `200 OK` |
 
 ---
 

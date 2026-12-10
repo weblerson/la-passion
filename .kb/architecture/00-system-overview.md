@@ -1,8 +1,8 @@
 # System Architecture Overview — La Passion 2.0
 
 **Category:** Architecture  
-**Status:** Accepted (Componentized Hexagonal Monorepo — Quarkus + PostGIS + SMILE + Flutter)  
-**Last Updated:** 2026-12-09 *(Rev. 2 — Stack & Componentization Locked via `ADR-002` & `ADR-003`)*  
+**Status:** Accepted (Componentized Hexagonal Monorepo — Quarkus + PostGIS + SMILE/ONNX + Python ML Trainer + Flutter + Google Cloud)  
+**Last Updated:** 2026-12-09 *(Rev. 3 — `v2.0.0` Two-Speed ML & Google Cloud Topology Added via `ADR-004` & `ADR-005`)*  
 
 **La Passion 2.0** uses a **Componentized Hexagonal Monorepo Architecture** combining a multi-module **Java 21/25 + Quarkus 3.x LTS** backend, **PostgreSQL + PostGIS** persistence, in-process **SMILE** spatio-temporal clustering behind a pluggable SPI, and a unified **Flutter (Dart)** client compiling simultaneously to a **Web/Wasm Demonstration PWA** and **Native Cross-Platform Mobile Apps (Android & iOS)**.
 
@@ -95,21 +95,27 @@ la_passion/
 │   ├── lp-engine-api/                         # Pure Java Hexagonal Ports (ScoringEngine, Repositories)
 │   ├── lp-engine-baseline/                    # Tier 0 zero-dependency contextual baseline & fallback engine
 │   ├── lp-engine-smile/                       # Tier 1 SMILE DBSCAN/HDBSCAN/K-Means clustering adapter
+│   ├── lp-engine-onnx/                        # Tier 2 ONNX Runtime JVM + OnlinePreferenceLearner (M7)
 │   ├── lp-persistence/                        # Hibernate Panache @TenantId + PostGIS + Flyway migrations
-│   ├── lp-api/                                # Quarkus HTTP /v1 deliverable, security, Dev Services, metrics
+│   ├── lp-api/                                # Quarkus HTTP /v1 deliverable, tenant control plane, metrics
 │   └── lp-simulator/                          # Deterministic synthetic routine generator & HR@K/MRR benchmark CLI
+├── ml/
+│   └── lp-ml-trainer/                         # Python LightGBM/GBDT trainer -> .onnx + model_card.json (M7)
 ├── apps/
 │   └── client/                                # Unified Flutter (Dart) app -> Web/Wasm PWA + Android/iOS
 │       ├── pubspec.yaml
 │       └── lib/
-│           ├── core_contracts/                # DTOs, RecommendationGateway port, Http & Mock adapters
+│           ├── core_contracts/                # DTOs, RecommendationGateway port, dynamic tenant/mode session
 │           ├── core_design/                   # Theme, adaptive mobile/PWA layout, PT-BR/EN-US i18n
 │           ├── feature_mobility/              # Flagship Uber-like destination recommendation module
 │           ├── feature_simulator/             # Extension-project Time-Travel Clock & Cluster Inspector
-│           └── feature_verticals/             # Multi-vertical presets (Delivery, Retail, Routine)
+│           ├── feature_verticals/             # Multi-vertical presets (Delivery, Retail, Routine)
+│           └── feature_tenant_studio/         # Multi-Tenant Config Editor, ONNX Inspector & Demo/Prod Mode (M9)
 └── infra/
-    ├── docker-compose.yml                     # Local PostgreSQL + PostGIS (& full-stack demo profile)
-    └── nginx/                                 # Static Wasm PWA host (COOP/COEP headers) + /v1 proxy
+    ├── docker-compose.yml                     # Local PostgreSQL + PostGIS dev services
+    ├── docker-compose.prod.yml                # 1-command local full-stack Demo Mode (make up-demo)
+    ├── nginx/                                 # Static Wasm PWA host (COOP/COEP headers) + /v1 proxy
+    └── gcp/                                   # Google Cloud Terraform & FinOps gcloud scripts (M10)
 ```
 
 ---
@@ -123,7 +129,9 @@ To guarantee that modifying any single component never destabilizes or stalls un
 | `lp-domain` | None (Java standard library only) | **Forbidden** | Governed by [domain-and-event-contract-draft.md](../contracts/domain-and-event-contract-draft.md) |
 | `lp-engine-api` | `lp-domain` | **Forbidden** | Governed by [scoring-engine-port-contract.md](../contracts/scoring-engine-port-contract.md) |
 | `lp-engine-baseline` | `lp-domain`, `lp-engine-api` | **Forbidden** | **Isolated:** Permanent fallback & contract test reference |
-| `lp-engine-smile` | `lp-domain`, `lp-engine-api`, `smile-core` | **Forbidden** | **Isolated:** Can be swapped/tuned (or replaced by ONNX) with zero API/DB changes |
+| `lp-engine-smile` | `lp-domain`, `lp-engine-api`, `smile-core` | **Forbidden** | **Isolated:** Tier 1 unsupervised clustering fallback |
+| `lp-engine-onnx` *(M7)* | `lp-domain`, `lp-engine-api`, `onnxruntime` | **Forbidden** | **Isolated:** Tier 2 ONNX inference + pure-Java `OnlinePreferenceLearner` |
+| `ml/lp-ml-trainer` *(M7)* | PostgreSQL read/registry + `.onnx` artifact output | Python 3.12 (`LightGBM`/`onnxmltools`) | **Isolated:** Ephemeral batch/Cloud Run Job trainer; communicates strictly via `.onnx` + `tenant_models` |
 | `lp-persistence` | `lp-domain`, `lp-engine-api` | Hibernate / PostGIS / Flyway | **Isolated:** Schema/index tuning invisible to engines and client |
 | `lp-api` | `lp-domain`, `lp-engine-api` *(wires adapters via CDI)* | Quarkus REST / Security / OpenAPI | Bound to `contracts/openapi/openapi-v1.yaml` |
 | `lp-simulator` | `lp-domain`, `lp-engine-api`, `lp-engine-*` | **Forbidden** | **Isolated:** Offline benchmark harness runs headless in seconds |

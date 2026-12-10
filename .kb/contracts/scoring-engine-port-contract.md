@@ -1,9 +1,9 @@
 # Scoring & Clustering Engine SPI Port Contract (`lp-engine-api`)
 
-**Status:** Active (`v1.0.0` — Frozen SPI Baseline)  
-**Version:** 1.0.0  
+**Status:** Active (`v1.1.0` — Extended with `TenantConfig`, `OnlinePreferenceLearner` & ONNX Model Registry Ports)  
+**Version:** 1.1.0  
 **Last Updated:** 2026-12-09  
-**Related ADRs:** [ADR-002](../architecture/adr/ADR-002-tech-stack.md), [ADR-003](../architecture/adr/ADR-003-componentized-hexagonal-and-change-isolation.md)  
+**Related ADRs:** [ADR-002](../architecture/adr/ADR-002-tech-stack.md), [ADR-003](../architecture/adr/ADR-003-componentized-hexagonal-and-change-isolation.md), [ADR-004](../architecture/adr/ADR-004-two-speed-ml-and-onnx-model-registry.md)  
 **Related Contracts:** [domain-and-event-contract-draft.md](./domain-and-event-contract-draft.md), [componentization-and-change-protocol.md](./componentization-and-change-protocol.md)
 
 This contract defines the **pure-Java Service Provider Interface (SPI)** in `backend/lp-engine-api` that decouples Quarkus HTTP/persistence adapters from the underlying behavioral clustering and ranking algorithms (`lp-engine-baseline`, `lp-engine-smile`, and future `lp-engine-onnx` / external ML adapters).
@@ -84,9 +84,18 @@ Every `ScoringEngine` adapter (`lp-engine-baseline`, `lp-engine-smile`, or futur
 
 ## 3. Runtime Selection & Safe Fallback Wiring
 
-In `lp-api`, Quarkus selects the active engine via `application.properties`:
+In `lp-api`, Quarkus selects the active default engine via `application.properties` while allowing per-tenant `TenantConfig.engineTier()` selection (`onnx_learning` $\to$ `smile` $\to$ `baseline`):
 ```properties
-lapassion.engine.provider=smile
+lapassion.engine.provider=onnx_learning
 lapassion.engine.fallback-on-error=true
 ```
-If `lapassion.engine.fallback-on-error=true` and an experimental engine adapter throws an unexpected runtime error or exceeds the serving timeout budget, a resilient decorator logs the diagnostic metric and transparently delegates to `lp-engine-baseline`, guaranteeing uninterrupted service availability.
+If `lapassion.engine.fallback-on-error=true` and an engine adapter throws an unexpected runtime error, lacks a trained `.onnx` artifact for a newly created tenant, or exceeds the serving timeout budget, `ResilientScoringEngine` transparently delegates down the ladder (`lp-engine-onnx` $\to$ `lp-engine-smile` $\to$ `lp-engine-baseline`), guaranteeing uninterrupted service availability.
+
+---
+
+## 4. `v1.1.0` Two-Speed Learning & Model Registry Ports (`M6`–`M7`)
+
+To keep `lp-domain` and `lp-engine-api` 100% framework-free while supporting `ADR-004`:
+- **`OnlinePreferenceLearner` (Pure Java):** Computes deterministic incremental updates `LearnedUserProfile updateOnEvent(...)` and `LearnedUserProfile updateOnFeedback(...)` using the tenant's `TenantConfig` (`explorationAlpha`, `halfLifeDays`, feature weights).
+- **`ModelRegistryPort` (`lp-engine-api`):** Abstracts loading active `.onnx` binary bytes + `TenantModelRecord` metadata per `tenantId` (backed by local filesystem in Demo Mode and Google Cloud Storage `gs://` in Cloud Production).
+- **`TrainingTriggerPort` (`lp-engine-api`):** Abstracts enqueueing an asynchronous `lp-ml-trainer` run for a `tenantId` (backed by local subprocess/container worker in Demo Mode and Google Cloud Run Jobs API in Cloud Production).
