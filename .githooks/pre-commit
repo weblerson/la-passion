@@ -106,16 +106,27 @@ for f in $staged_files; do
     esac
 done
 
-# 5. Validate *.drawio.svg dual SVG + embedded mxfile structure & edge integrity
+# 5. Validate *.drawio.svg dual SVG + embedded mxfile structure, edges & 1:1 PT-BR mirrors
 if [ "$has_drawio" -eq 1 ] && command -v python3 >/dev/null 2>&1; then
     python3 -c '
-import glob, sys, xml.etree.ElementTree as ET
+import glob, os, sys, xml.etree.ElementTree as ET
 svg_ns = "{http://www.w3.org/2000/svg}"
-legacy = glob.glob("docs/diagrams/*.drawio")
+legacy = glob.glob("docs/diagrams/**/*.drawio", recursive=True)
 if legacy:
     print(f"ERROR [pre-commit]: Legacy .drawio files forbidden; use *.drawio.svg: {legacy}")
     sys.exit(1)
-for fp in glob.glob("docs/diagrams/*.drawio.svg"):
+en_files = sorted(glob.glob("docs/diagrams/*.drawio.svg"))
+pt_files = sorted(glob.glob("docs/diagrams/pt-br/*.pt-br.drawio.svg"))
+expected_pt = [f"docs/diagrams/pt-br/{os.path.basename(f)[:-11]}.pt-br.drawio.svg" for f in en_files]
+missing_pt = [p for p in expected_pt if not os.path.exists(p)]
+if missing_pt:
+    print(f"ERROR [pre-commit]: Missing PT-BR mirror diagrams: {missing_pt}")
+    sys.exit(1)
+extra_pt = [p for p in pt_files if p not in expected_pt]
+if extra_pt:
+    print(f"ERROR [pre-commit]: Orphan PT-BR mirror diagrams without EN source: {extra_pt}")
+    sys.exit(1)
+for fp in en_files + pt_files:
     svg = ET.parse(fp).getroot()
     if "content" not in svg.attrib:
         print(f"ERROR [pre-commit]: {fp} missing embedded mxfile content attribute.")

@@ -28,13 +28,20 @@ check-kb: ## Validate .kb/ structure and all relative Markdown links
 	and not os.path.exists(os.path.normpath(os.path.join(dp, m.group(1).split("#")[0].replace("%20", " "))))]; \
 	print("ERROR: Broken links:", broken) or sys.exit(1) if broken else print("KB & Markdown links OK.")'
 
-check-diagrams: ## Validate *.drawio.svg dual SVG+mxfile syntax, unique cell IDs, and edge endpoints
-	@python3 -c 'import glob, sys, xml.etree.ElementTree as ET; \
+check-diagrams: ## Validate *.drawio.svg dual SVG+mxfile syntax, unique cell IDs, edge endpoints, and 1:1 PT-BR mirrors
+	@python3 -c 'import glob, os, sys, xml.etree.ElementTree as ET; \
 	svg_ns = "{http://www.w3.org/2000/svg}"; \
-	legacy = glob.glob("docs/diagrams/*.drawio"); \
+	legacy = glob.glob("docs/diagrams/**/*.drawio", recursive=True); \
 	assert not legacy, f"Legacy .drawio files forbidden; migrate to *.drawio.svg: {legacy}"; \
-	files = sorted(glob.glob("docs/diagrams/*.drawio.svg")); \
-	assert files, "No *.drawio.svg files found in docs/diagrams/"; \
+	en_files = sorted(glob.glob("docs/diagrams/*.drawio.svg")); \
+	pt_files = sorted(glob.glob("docs/diagrams/pt-br/*.pt-br.drawio.svg")); \
+	assert en_files, "No *.drawio.svg files found in docs/diagrams/"; \
+	expected_pt = [f"docs/diagrams/pt-br/{os.path.basename(f)[:-11]}.pt-br.drawio.svg" for f in en_files]; \
+	missing_pt = [p for p in expected_pt if not os.path.exists(p)]; \
+	assert not missing_pt, f"Missing PT-BR mirror diagrams: {missing_pt}"; \
+	extra_pt = [p for p in pt_files if p not in expected_pt]; \
+	assert not extra_pt, f"Orphan PT-BR mirror diagrams without EN source: {extra_pt}"; \
+	files = en_files + pt_files; \
 	[sys.exit(f"Missing SVG geometry/text or content attribute in {fp}") for fp in files \
 	for svg in [ET.parse(fp).getroot()] \
 	if "content" not in svg.attrib \
@@ -48,7 +55,7 @@ check-diagrams: ## Validate *.drawio.svg dual SVG+mxfile syntax, unique cell IDs
 	for ids in [{c.attrib["id"] for c in d.findall(".//mxCell")}] \
 	for c in d.findall(".//mxCell") if c.attrib.get("edge") == "1" \
 	for ep in ("source", "target") if ep in c.attrib and c.attrib[ep] not in ids]) for fp in files]; \
-	print(f"drawio.svg diagrams OK ({len(files)} file(s) verified).")'
+	print(f"drawio.svg diagrams OK ({len(en_files)} EN + {len(pt_files)} PT-BR mirror(s) verified).")'
 
 check-article: ## Validate living PT-BR academic article for Google Docs sync safety
 	@python3 -c 'import glob, re, sys; \
