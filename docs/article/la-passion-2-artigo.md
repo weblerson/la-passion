@@ -53,14 +53,22 @@ Para superar esses desafios de forma matematicamente consistente no La Passion 2
 
 ### 2.2 Visão Geral do Sistema e Fluxo de Serviços
 
-O sistema La Passion 2.0 é dividido em quatro camadas desacopladas por portas e contratos formais (modeladas visualmente nos diagramas arquiteturais draw.io do repositório):
+O sistema La Passion 2.0 é dividido em quatro camadas desacopladas por portas e contratos formais, conforme ilustrado na **Figura 1**:
 
 * Camada Cliente Unificada (Flutter Mobile & WebAssembly PWA): Construída em código único Dart (material\_ui) e compilada tanto para WebAssembly (main.dart.wasm + fallback JS) quanto para dispositivos móveis nativos (Android e iOS), isenta de JavaScript ou dart:html. Implementa os módulos core\_design (temas Dark/Light e catálogo bilíngue PT-BR/EN-US), core\_contracts (RecommendationGateway com HttpRecommendationGateway, MockRecommendationGateway e decorador offline OutboxRecommendationGateway, além da porta LocationContextPort com GeolocatorLocationAdapter), feature\_mobility (mapa interativo OpenStreetMap via flutter\_map, aceitação em 1 toque e descarte com *cooldown*), feature\_simulator (*Time-Travel Lab*, controle de fila offline, painel de métricas online e Inspetor de Clusters SMILE) e feature\_verticals (alternância ao vivo entre Mobilidade, Delivery e Saúde).
 * Firewall de Contrato e Borda REST (lp-api / OpenAPI 3.1): Valida payloads de entrada, autentica a chave do aplicativo cliente (X-API-Key), injeta o contexto isolado do *tenant*, gerencia caches limitados em memória (Caffeine) e padroniza respostas de erro no formato RFC 9457.
 * Núcleo de Domínio e Motor de Inteligência (lp-domain, lp-engine-baseline, lp-engine-smile, lp-simulator): Módulos Java puros responsáveis pela extração de atributos espaço-temporais, execução in-process dos algoritmos de *clustering* via SMILE, decorador FeedbackAdjuster em ciclo fechado, escada de *cold-start* e avaliação offline cronológica.
 * Persistência Multi-Tenant e Geoespacial (lp-persistence / PostgreSQL + PostGIS): Armazena perfis de *tenants*, usuários pseudonimizados, catálogo multi-vertical, eventos comportamentais idempotentes, perfis de *clusters* e métricas de *feedback* indexadas temporalmente.
 
-O fluxo operacional divide-se em três ciclos integrados: (1) Ingestão (POST /v1/events e fila offline), que grava interações de forma atômica e idempotente (RETURNING \*) e invalida caches de perfil; (2) Consulta Contextual (POST /v1/recommendations/query), que combina cache Caffeine (< 25 ms em aquecimento), escore espaço-temporal e ajustes do FeedbackAdjuster retornando confiança e códigos de explicabilidade (reason\_codes); e (3) Feedback e Telemetria Online (POST /v1/feedback, GET /v1/metrics/summary e /q/metrics), que contabiliza impressões, aceitações (@1/@K), rejeições e latências p50/p95 por *tenant*.
+**Figura 1 — Arquitetura hexagonal componentizada em monorepo do La Passion 2.0 (ADR-002 e ADR-003)**
+
+*Fonte: Elaborado pelos autores (2026), diagrama fonte `01-componentized-architecture.drawio.svg`.*
+
+O fluxo operacional do serviço no backend divide-se em três ciclos integrados (conforme detalhado na **Figura 2**): (1) Ingestão (POST /v1/events e fila offline), que grava interações de forma atômica e idempotente (RETURNING \*) e invalida caches de perfil; (2) Consulta Contextual (POST /v1/recommendations/query), que combina cache Caffeine (< 25 ms em aquecimento), escore espaço-temporal e ajustes do FeedbackAdjuster retornando confiança e códigos de explicabilidade (reason\_codes); e (3) Feedback e Telemetria Online (POST /v1/feedback, GET /v1/metrics/summary e /q/metrics), que contabiliza impressões, aceitações (@1/@K), rejeições e latências p50/p95 por *tenant*.
+
+**Figura 2 — Fluxo multi-tenant de ingestão, clustering SMILE, cache Caffeine e scoring online**
+
+*Fonte: Elaborado pelos autores (2026), diagrama fonte `03-backend-service-and-clustering-flow.drawio.svg`.*
 
 ### 2.3 Tecnologias Utilizadas
 
@@ -74,7 +82,11 @@ Um dos referenciais fundamentais desde a concepção do projeto La Passion é o 
 
 #### 2.4.2 UX Design e Agência em Sistemas de Recomendação
 
-Outro pilar conceitual mantido e aprofundado é o trabalho *AI as a Design Material: Dealing with New Agencies*, de Sangüesa e Guersenzvaig (2019), no qual sistemas algorítmicos são compreendidos como um "material de design" dotado de agência capaz de influenciar ativamente o fluxo de decisão do usuário. No La Passion 2.0, essa perspectiva materializa-se diretamente na interface Flutter e no *Time-Travel Lab* implementados na Milestone M3: em vez de impor recomendações opacas, cada sugestão exibe barras calibradas de escore, selos cromáticos de confiança (ALTA / MÉDIA / BAIXA), etiquetas explicáveis traduzidas em linguagem natural (ex.: *Rotina matinal (dia útil)*, *Virada de turno noturno*, *Próximo à origem*), halos geográficos no mapa OpenStreetMap e registro em 1 toque com feedback imediato — preservando a autonomia, a auditabilidade e a legibilidade tanto no uso móvel quanto em projeções acadêmicas.
+Outro pilar conceitual mantido e aprofundado é o trabalho *AI as a Design Material: Dealing with New Agencies*, de Sangüesa e Guersenzvaig (2019), no qual sistemas algorítmicos são compreendidos como um "material de design" dotado de agência capaz de influenciar ativamente o fluxo de decisão do usuário. No La Passion 2.0, essa perspectiva materializa-se diretamente na interface Flutter e no *Time-Travel Lab* implementados na Milestone M3 (representados na **Figura 3**): em vez de impor recomendações opacas, cada sugestão exibe barras calibradas de escore, selos cromáticos de confiança (ALTA / MÉDIA / BAIXA), etiquetas explicáveis traduzidas em linguagem natural (ex.: *Rotina matinal (dia útil)*, *Virada de turno noturno*, *Próximo à origem*), halos geográficos no mapa OpenStreetMap e registro em 1 toque com feedback imediato — preservando a autonomia, a auditabilidade e a legibilidade tanto no uso móvel quanto em projeções acadêmicas.
+
+**Figura 3 — Fluxo de experiência do usuário final, Laboratório Time-Travel e feedback em ciclo fechado**
+
+*Fonte: Elaborado pelos autores (2026), diagrama fonte `02-end-user-and-demo-flow.drawio.svg`.*
 
 ### 2.5 Indústria 4.0 e Extensibilidade Multi-Vertical
 
@@ -98,7 +110,7 @@ Na primeira versão do projeto, testes exploratórios com dados simulados demons
 
 Na Milestone M0 concluída (v0.0.1 — Fundação do Monorepo, Portas Hexagonal Puras e Firewall OpenAPI), foram consolidados os alicerces estruturais do projeto:
 
-1. Auditoria Técnica Completa e Governança de Engenharia: Mapeamento integral das lacunas da v1.0 e estabelecimento da base de conhecimento (.kb/), decisões arquiteturais (ADR-001 a ADR-003) e *Git hooks* automatizados que garantem commits atômicos, integridade de diagramas .drawio e pureza hexagonal entre módulos.
+1. Auditoria Técnica Completa e Governança de Engenharia: Mapeamento integral das lacunas da v1.0 e estabelecimento da base de conhecimento (.kb/), decisões arquiteturais (ADR-001 a ADR-003) e *Git hooks* automatizados que garantem commits atômicos, integridade de diagramas .drawio.svg e pureza hexagonal entre módulos.
 1. Backend Multi-Módulo e Motor Baseline Verificado por Contrato: Estruturação do *reactor* Maven (./mvnw) com 7 módulos isolados em Java (lp-domain, lp-engine-api, lp-engine-baseline, lp-engine-smile, lp-persistence, lp-api, lp-simulator), validação geodésica WGS84 (GeoPoint) e resolução de fuso horário local em Java puro, e aprovação da suíte compartilhada ScoringEngineContractTest.
 1. Serviço Quarkus, Firewall OpenAPI 3.1 e Cliente Flutter Desacoplado: Inicialização do serviço REST lp-api em Quarkus 3.40.2, publicação de openapi-v1.yaml, composição PostGIS e estruturação do cliente Flutter (apps/client).
 1. Protocolo de Avaliação Quantitativa Reprodutível (lp-simulator): Especificação do protocolo cronológico com métricas HR@K, MRR, NDCG@5 e meta de latência p95 < 100 ms.
