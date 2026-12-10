@@ -32,15 +32,21 @@ Every diagram in `docs/diagrams/` MUST be saved as **`<name>.drawio.svg`** (one 
 
 ## Authoring & Maintenance Rules
 
-1. **One Diagram per `.drawio.svg` File:** Keep each diagram (`01-componentized-architecture.drawio.svg`, `02-end-user-and-demo-flow.drawio.svg`, `03-backend-service-and-clustering-flow.drawio.svg`, etc.) in its own `.drawio.svg` file so its top-level SVG graphics represent that exact diagram completely.
-2. **Keep `content` `<mxfile>` and SVG Vectors Synchronized:**
+1. **One Diagram per `.drawio.svg` File + `1:1` `PT-BR` Mirror:**
+   - Save canonical English diagrams in `docs/diagrams/<name>.drawio.svg`.
+   - Maintain a synchronized Brazilian Portuguese (`PT-BR`) mirror at `docs/diagrams/pt-br/<name>.pt-br.drawio.svg` with identical layout/structure and localized text.
+2. **Presentation-Ready Clarity ("Less Is More" for Defense Board / *Banca*):**
+   - Keep **100% of components, layers, and flow steps** ("sem tirar nada"), never dropping modules or edges.
+   - Replace dense code jargon (SQL syntax, annotations like `@TenantId`, HTTP error codes, regex/range bounds, long method signatures) with **short, descriptive plain-language roles** (1 crisp title + 1–2 concise lines per node) so non-specialists can read every box cleanly on slides, projectors, and A4 pages.
+3. **Keep `content` `<mxfile>` and SVG Vectors Synchronized:**
    - When editing in VS Code (`hediet.vscode-drawio`), VS Code regenerates both the `<mxfile>` XML in `content="..."` and the rendered SVG automatically on save.
    - When modifying diagrams programmatically, always regenerate both the escaped `<mxfile>` `content` attribute and the corresponding SVG shapes/edges (`<rect>`, `<ellipse>`, `<polygon>`, `<path>`, `<text>`), never leaving stale SVG visuals or stale `content` XML.
-3. **Validation Gate (`make check-diagrams` & `.githooks/pre-commit`):**
+4. **Validation Gate (`make check-diagrams` & `.githooks/pre-commit`):**
    - Verifies well-formed `<svg>` root with non-empty visual primitives (`<rect>`, `<path>`, `<polygon>`, `<ellipse>`, `<text>`).
-   - Unpacks `<mxfile>` from `svg.attrib["content"]`, checking `<diagram>` presence, unique `mxCell` IDs, and valid `source`/`target` edge endpoints.
-4. **Exporting to PNG for Google Docs (Optional):**
+   - Unpacks `<mxfile>` from `svg.attrib["content"]`, checking `<diagram>` presence, unique `mxCell` IDs, valid `source`/`target` edge endpoints, and `1:1` EN/`PT-BR` mirror parity.
+5. **Exporting `PT-BR` Mirrors to PNG for Google Docs:**
    ```bash
-   rsvg-convert -f png -d 150 -p 150 docs/diagrams/<name>.drawio.svg -o <out>.png
+   rsvg-convert -z 2 docs/diagrams/pt-br/<name>.pt-br.drawio.svg -o <out>.png
    ```
-   *(Required before referencing figures in `docs/article/*.md`, since Google Docs embeds `.png`/`.jpg` rather than `.svg`.)*
+   - Always render PNGs from the **`PT-BR`** mirrors (`docs/diagrams/pt-br/*.pt-br.drawio.svg`), never from English engineering diagrams, when embedding figures in Google Docs.
+   - Upload/replace via `gdocs mutate insert-image-from-file` or `gdocs mutate replace-image-safe`. Omit `--alt-title`/`--alt-description` if the CLI reports `suggestion mode is not available`, and pace consecutive image uploads (~20 s apart if needed) to avoid Drive per-minute `RATE_LIMIT_EXCEEDED`.
