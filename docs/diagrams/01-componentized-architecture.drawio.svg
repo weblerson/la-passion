@@ -1,181 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="1650px" height="1100px" viewBox="-0.5 -0.5 1650 1100" content="&lt;mxfile host=&quot;app.diagrams.net&quot; modified=&quot;2026-12-09T22:00:00.000Z&quot; agent=&quot;Antigravity&quot; version=&quot;24.7.0&quot; type=&quot;device&quot;&gt;&lt;diagram id=&quot;arch-overview&quot; name=&quot;1. Componentized Architecture&quot;&gt;
-    &lt;mxGraphModel dx=&quot;1600&quot; dy=&quot;1000&quot; grid=&quot;1&quot; gridSize=&quot;10&quot; guides=&quot;1&quot; tooltips=&quot;1&quot; connect=&quot;1&quot; arrows=&quot;1&quot; fold=&quot;1&quot; page=&quot;1&quot; pageScale=&quot;1&quot; pageWidth=&quot;1650&quot; pageHeight=&quot;1100&quot; math=&quot;0&quot; shadow=&quot;0&quot;&gt;
-      &lt;root&gt;
-        &lt;mxCell id=&quot;0&quot; /&gt;
-        &lt;mxCell id=&quot;1&quot; parent=&quot;0&quot; /&gt;
-
-        
-        &lt;mxCell id=&quot;title_box&quot; value=&quot;La Passion 2.0 — Componentized Hexagonal Monorepo Architecture (ADR-002 &amp;amp; ADR-003)&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#1e293b;strokeColor=#0f172a;fontColor=#ffffff;fontSize=16;fontStyle=1;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
-          &lt;mxGeometry x=&quot;40&quot; y=&quot;20&quot; width=&quot;1560&quot; height=&quot;45&quot; as=&quot;geometry&quot; /&gt;
-        &lt;/mxCell&gt;
-
-        
-        &lt;mxCell id=&quot;leg_gov&quot; value=&quot;Governance &amp;amp; Contract Firewall (Active)&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;fontStyle=1;fontSize=11;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
-          &lt;mxGeometry x=&quot;40&quot; y=&quot;80&quot; width=&quot;250&quot; height=&quot;30&quot; as=&quot;geometry&quot; /&gt;
-        &lt;/mxCell&gt;
-        &lt;mxCell id=&quot;leg_pure&quot; value=&quot;Pure Domain / Hexagonal Port (Zero Framework)&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontStyle=1;fontSize=11;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
-          &lt;mxGeometry x=&quot;310&quot; y=&quot;80&quot; width=&quot;290&quot; height=&quot;30&quot; as=&quot;geometry&quot; /&gt;
-        &lt;/mxCell&gt;
-        &lt;mxCell id=&quot;leg_adapter&quot; value=&quot;Pluggable Runtime Adapter (Quarkus / SMILE / Flutter)&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#dbeafe;strokeColor=#2563eb;fontStyle=1;fontSize=11;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
-          &lt;mxGeometry x=&quot;620&quot; y=&quot;80&quot; width=&quot;320&quot; height=&quot;30&quot; as=&quot;geometry&quot; /&gt;
-        &lt;/mxCell&gt;
-        &lt;mxCell id=&quot;leg_infra&quot; value=&quot;Lean Container Infrastructure (Docker / PostGIS)&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f3e8ff;strokeColor=#9333ea;fontStyle=1;fontSize=11;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
-          &lt;mxGeometry x=&quot;960&quot; y=&quot;80&quot; width=&quot;300&quot; height=&quot;30&quot; as=&quot;geometry&quot; /&gt;
-        &lt;/mxCell&gt;
-        &lt;mxCell id=&quot;leg_stage&quot; value=&quot;Release Status: v1.0.0 Production Ready (M0–M5 Completed • 290 MiB RAM)&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontStyle=1;fontSize=11;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
-          &lt;mxGeometry x=&quot;1280&quot; y=&quot;80&quot; width=&quot;320&quot; height=&quot;30&quot; as=&quot;geometry&quot; /&gt;
-        &lt;/mxCell&gt;
-
-        
-        &lt;mxCell id=&quot;zone_client&quot; value=&quot;apps/client — Unified Flutter (Dart) Application (Web/Wasm PWA + Native Android &amp;amp; iOS)&quot; style=&quot;swimlane;whiteSpace=wrap;html=1;fillColor=#eff6ff;strokeColor=#3b82f6;fontStyle=1;fontSize=13;startSize=35;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
-          &lt;mxGeometry x=&quot;40&quot; y=&quot;135&quot; width=&quot;460&quot; height=&quot;720&quot; as=&quot;geometry&quot; /&gt;
-        &lt;/mxCell&gt;
-
-        &lt;mxCell id=&quot;c_design&quot; value=&quot;core_design [M3 Done]&amp;#10;Adaptive Mobile/Projector Shell (Dark/Light)&amp;#10;PT-BR / EN-US i18n Catalogs&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontSize=12;fontStyle=1;&quot; vertex=&quot;1&quot; parent=&quot;zone_client&quot;&gt;
-          &lt;mxGeometry x=&quot;30&quot; y=&quot;55&quot; width=&quot;400&quot; height=&quot;70&quot; as=&quot;geometry&quot; /&gt;
-        &lt;/mxCell&gt;
-
-        &lt;mxCell id=&quot;c_mob&quot; value=&quot;feature_mobility [M4 Done] (Device GPS + Dismiss)&amp;#10;Uber-Inspired Destination Cards &amp;amp; Accept/Dismiss Feedback&amp;#10;OpenStreetMap (flutter_map) + SMILE Cluster Halos&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontSize=12;fontStyle=1;&quot; vertex=&quot;1&quot; parent=&quot;zone_client&quot;&gt;
-          &lt;mxGeometry x=&quot;30&quot; y=&quot;150&quot; width=&quot;400&quot; height=&quot;80&quot; as=&quot;geometry&quot; /&gt;
-        &lt;/mxCell&gt;
-
-        &lt;mxCell id=&quot;c_sim&quot; value=&quot;feature_simulator [M4 Done]&amp;#10;Time-Travel Clock (00:00–23:59) + Offline Outbox &amp;amp; GPS&amp;#10;Persona Switcher + Live Cluster &amp;amp; Metrics Inspector&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontSize=12;fontStyle=1;&quot; vertex=&quot;1&quot; parent=&quot;zone_client&quot;&gt;
-          &lt;mxGeometry x=&quot;30&quot; y=&quot;250&quot; width=&quot;400&quot; height=&quot;80&quot; as=&quot;geometry&quot; /&gt;
-        &lt;/mxCell&gt;
-
-        &lt;mxCell id=&quot;c_vert&quot; value=&quot;feature_verticals [M3 Done]&amp;#10;Multi-Vertical RaaS Showcase Switcher&amp;#10;(Mobility • Food Delivery • Wellness Routine)&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontSize=12;fontStyle=1;&quot; vertex=&quot;1&quot; parent=&quot;zone_client&quot;&gt;
-          &lt;mxGeometry x=&quot;30&quot; y=&quot;350&quot; width=&quot;400&quot; height=&quot;75&quot; as=&quot;geometry&quot; /&gt;
-        &lt;/mxCell&gt;
-
-        &lt;mxCell id=&quot;c_port&quot; value=&quot;core_contracts: RecommendationGateway &amp;amp; LocationPort [M4 Done]&amp;#10;Decouples UI features (/query, /events, /feedback, /metrics, GPS)&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontSize=12;fontStyle=1;&quot; vertex=&quot;1&quot; parent=&quot;zone_client&quot;&gt;
-          &lt;mxGeometry x=&quot;30&quot; y=&quot;460&quot; width=&quot;400&quot; height=&quot;70&quot; as=&quot;geometry&quot; /&gt;
-        &lt;/mxCell&gt;
-
-        &lt;mxCell id=&quot;c_mock&quot; value=&quot;MockRecommendationGateway&amp;#10;[M3 Done] Stateful Multi-Vertical&amp;#10;&amp;amp; Time-Travel Simulator&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontSize=11;fontStyle=1;&quot; vertex=&quot;1&quot; parent=&quot;zone_client&quot;&gt;
-          &lt;mxGeometry x=&quot;30&quot; y=&quot;575&quot; width=&quot;190&quot; height=&quot;95&quot; as=&quot;geometry&quot; /&gt;
-        &lt;/mxCell&gt;
-
-        &lt;mxCell id=&quot;c_http&quot; value=&quot;HttpRecommendationGateway&amp;#10;+ OutboxRecommendationGateway [M4 Done]&amp;#10;SharedPrefs Idempotent Queue&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontSize=11;fontStyle=1;&quot; vertex=&quot;1&quot; parent=&quot;zone_client&quot;&gt;
-          &lt;mxGeometry x=&quot;240&quot; y=&quot;575&quot; width=&quot;190&quot; height=&quot;95&quot; as=&quot;geometry&quot; /&gt;
-        &lt;/mxCell&gt;
-
-        &lt;mxCell id=&quot;ec1&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;&quot; edge=&quot;1&quot; source=&quot;c_mob&quot; target=&quot;c_port&quot; parent=&quot;zone_client&quot;&gt;
-          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
-        &lt;/mxCell&gt;
-        &lt;mxCell id=&quot;ec2&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;&quot; edge=&quot;1&quot; source=&quot;c_sim&quot; target=&quot;c_port&quot; parent=&quot;zone_client&quot;&gt;
-          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
-        &lt;/mxCell&gt;
-        &lt;mxCell id=&quot;ec3&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;&quot; edge=&quot;1&quot; source=&quot;c_vert&quot; target=&quot;c_port&quot; parent=&quot;zone_client&quot;&gt;
-          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
-        &lt;/mxCell&gt;
-        &lt;mxCell id=&quot;ec4&quot; value=&quot;implements&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;dashed=1;&quot; edge=&quot;1&quot; source=&quot;c_mock&quot; target=&quot;c_port&quot; parent=&quot;zone_client&quot;&gt;
-          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
-        &lt;/mxCell&gt;
-        &lt;mxCell id=&quot;ec5&quot; value=&quot;implements&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;dashed=1;&quot; edge=&quot;1&quot; source=&quot;c_http&quot; target=&quot;c_port&quot; parent=&quot;zone_client&quot;&gt;
-          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
-        &lt;/mxCell&gt;
-
-        
-        &lt;mxCell id=&quot;zone_contract&quot; value=&quot;Contract Firewall&quot; style=&quot;swimlane;whiteSpace=wrap;html=1;fillColor=#fffbeb;strokeColor=#d97706;fontStyle=1;fontSize=13;startSize=35;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
-          &lt;mxGeometry x=&quot;535&quot; y=&quot;290&quot; width=&quot;210&quot; height=&quot;410&quot; as=&quot;geometry&quot; /&gt;
-        &lt;/mxCell&gt;
-
-        &lt;mxCell id=&quot;oas_box&quot; value=&quot;contracts/openapi/&amp;#10;openapi-v1.yaml (v1.0.0 Frozen)&amp;#10;&amp;#10;• POST /v1/events(/batch)&amp;#10;• POST /v1/recommendations/query&amp;#10;• POST /v1/feedback&amp;#10;• GET /v1/metrics/summary&amp;#10;• GET /v1/users/{id}/clusters&amp;#10;• DELETE /v1/users/{id} (LGPD)&amp;#10;• RFC 9457 Error Envelope&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;fontSize=11;align=left;spacingLeft=10;fontStyle=1;&quot; vertex=&quot;1&quot; parent=&quot;zone_contract&quot;&gt;
-          &lt;mxGeometry x=&quot;15&quot; y=&quot;55&quot; width=&quot;180&quot; height=&quot;230&quot; as=&quot;geometry&quot; /&gt;
-        &lt;/mxCell&gt;
-
-        &lt;mxCell id=&quot;ext_tenants&quot; value=&quot;External Partner Apps&amp;#10;(Extension Project Tenants)&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;fontSize=11;&quot; vertex=&quot;1&quot; parent=&quot;zone_contract&quot;&gt;
-          &lt;mxGeometry x=&quot;15&quot; y=&quot;315&quot; width=&quot;180&quot; height=&quot;65&quot; as=&quot;geometry&quot; /&gt;
-        &lt;/mxCell&gt;
-
-        &lt;mxCell id=&quot;eoas_ext&quot; value=&quot;HTTP/JSON&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;&quot; edge=&quot;1&quot; source=&quot;ext_tenants&quot; target=&quot;oas_box&quot; parent=&quot;zone_contract&quot;&gt;
-          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
-        &lt;/mxCell&gt;
-
-        
-        &lt;mxCell id=&quot;zone_backend&quot; value=&quot;backend — Multi-Module Java 21/25 LTS + Quarkus 3.x LTS (Virtual Threads)&quot; style=&quot;swimlane;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#334155;fontStyle=1;fontSize=13;startSize=35;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
-          &lt;mxGeometry x=&quot;780&quot; y=&quot;135&quot; width=&quot;820&quot; height=&quot;550&quot; as=&quot;geometry&quot; /&gt;
-        &lt;/mxCell&gt;
-
-        &lt;mxCell id=&quot;b_api&quot; value=&quot;lp-api (Quarkus 3.40.2 /v1) [M4 Done]&amp;#10;/v1/{users,items,events,recommendations,feedback,metrics}&amp;#10;Caffeine Profile Cache • Micrometer /q/metrics • RFC 9457&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontSize=12;fontStyle=1;&quot; vertex=&quot;1&quot; parent=&quot;zone_backend&quot;&gt;
-          &lt;mxGeometry x=&quot;30&quot; y=&quot;60&quot; width=&quot;360&quot; height=&quot;100&quot; as=&quot;geometry&quot; /&gt;
-        &lt;/mxCell&gt;
-
-        &lt;mxCell id=&quot;b_domain&quot; value=&quot;lp-domain (100% Pure Java) [M2 Done]&amp;#10;SpatioTemporalFeatures (sin/cos, Haversine, exp decay)&amp;#10;Local TZ Resolution &amp;amp; Validation Invariants&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontSize=12;fontStyle=1;&quot; vertex=&quot;1&quot; parent=&quot;zone_backend&quot;&gt;
-          &lt;mxGeometry x=&quot;430&quot; y=&quot;60&quot; width=&quot;360&quot; height=&quot;100&quot; as=&quot;geometry&quot; /&gt;
-        &lt;/mxCell&gt;
-
-        &lt;mxCell id=&quot;b_spi&quot; value=&quot;lp-engine-api (100% Pure Java Hexagonal SPI) [M4 Done]&amp;#10;ScoringEngine • FeedbackAdjuster • ResilientScoringEngine&amp;#10;ColdStartLadder • ClusteringProvider • Repository Ports&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontSize=12;fontStyle=1;&quot; vertex=&quot;1&quot; parent=&quot;zone_backend&quot;&gt;
-          &lt;mxGeometry x=&quot;220&quot; y=&quot;205&quot; width=&quot;390&quot; height=&quot;90&quot; as=&quot;geometry&quot; /&gt;
-        &lt;/mxCell&gt;
-
-        &lt;mxCell id=&quot;b_persist&quot; value=&quot;lp-persistence [M4 Done]&amp;#10;Hibernate @TenantId (UUID) + Flyway V1/V2&amp;#10;PostGIS GEOGRAPHY(Point,4326) + JSONB&amp;#10;Feedback Metrics &amp;amp; Idempotent Queries&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontSize=11;fontStyle=1;&quot; vertex=&quot;1&quot; parent=&quot;zone_backend&quot;&gt;
-          &lt;mxGeometry x=&quot;30&quot; y=&quot;355&quot; width=&quot;230&quot; height=&quot;110&quot; as=&quot;geometry&quot; /&gt;
-        &lt;/mxCell&gt;
-
-        &lt;mxCell id=&quot;b_base&quot; value=&quot;lp-engine-baseline (Tier 0) [M2 Done]&amp;#10;Cyclical Time + O-D Affinity + Decay&amp;#10;Cold-Start Ladder &amp;amp; Fallback Shim&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontSize=11;fontStyle=1;&quot; vertex=&quot;1&quot; parent=&quot;zone_backend&quot;&gt;
-          &lt;mxGeometry x=&quot;295&quot; y=&quot;355&quot; width=&quot;235&quot; height=&quot;110&quot; as=&quot;geometry&quot; /&gt;
-        &lt;/mxCell&gt;
-
-        &lt;mxCell id=&quot;b_smile&quot; value=&quot;lp-engine-smile (Tier 1) [M2 Done]&amp;#10;SMILE DBSCAN (Haversine 150m + 5D Time)&amp;#10;O-D Route Affinity &amp;amp; Cluster Ranker&amp;#10;(Extensible to ONNX Tier 2+)&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontSize=11;fontStyle=1;&quot; vertex=&quot;1&quot; parent=&quot;zone_backend&quot;&gt;
-          &lt;mxGeometry x=&quot;560&quot; y=&quot;355&quot; width=&quot;230&quot; height=&quot;110&quot; as=&quot;geometry&quot; /&gt;
-        &lt;/mxCell&gt;
-
-        &lt;mxCell id=&quot;b_sim&quot; value=&quot;lp-simulator [M2 Done] — RoutineSimulator &amp;amp; ChronologicalEvaluator (Online HR@1 88.8%, MRR 0.922, p95 1.0 ms)&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontSize=11;fontStyle=1;&quot; vertex=&quot;1&quot; parent=&quot;zone_backend&quot;&gt;
-          &lt;mxGeometry x=&quot;295&quot; y=&quot;490&quot; width=&quot;495&quot; height=&quot;45&quot; as=&quot;geometry&quot; /&gt;
-        &lt;/mxCell&gt;
-
-        &lt;mxCell id=&quot;eb1&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;&quot; edge=&quot;1&quot; source=&quot;b_api&quot; target=&quot;b_spi&quot; parent=&quot;zone_backend&quot;&gt;
-          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
-        &lt;/mxCell&gt;
-        &lt;mxCell id=&quot;eb2&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;&quot; edge=&quot;1&quot; source=&quot;b_spi&quot; target=&quot;b_domain&quot; parent=&quot;zone_backend&quot;&gt;
-          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
-        &lt;/mxCell&gt;
-        &lt;mxCell id=&quot;eb3&quot; value=&quot;implements&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;dashed=1;&quot; edge=&quot;1&quot; source=&quot;b_persist&quot; target=&quot;b_spi&quot; parent=&quot;zone_backend&quot;&gt;
-          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
-        &lt;/mxCell&gt;
-        &lt;mxCell id=&quot;eb4&quot; value=&quot;implements&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;dashed=1;&quot; edge=&quot;1&quot; source=&quot;b_base&quot; target=&quot;b_spi&quot; parent=&quot;zone_backend&quot;&gt;
-          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
-        &lt;/mxCell&gt;
-        &lt;mxCell id=&quot;eb5&quot; value=&quot;implements&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;dashed=1;&quot; edge=&quot;1&quot; source=&quot;b_smile&quot; target=&quot;b_spi&quot; parent=&quot;zone_backend&quot;&gt;
-          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
-        &lt;/mxCell&gt;
-        &lt;mxCell id=&quot;eb6&quot; value=&quot;benchmarks&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;&quot; edge=&quot;1&quot; source=&quot;b_sim&quot; target=&quot;b_base&quot; parent=&quot;zone_backend&quot;&gt;
-          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
-        &lt;/mxCell&gt;
-        &lt;mxCell id=&quot;eb7&quot; value=&quot;benchmarks&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;&quot; edge=&quot;1&quot; source=&quot;b_sim&quot; target=&quot;b_smile&quot; parent=&quot;zone_backend&quot;&gt;
-          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
-        &lt;/mxCell&gt;
-
-        
-        &lt;mxCell id=&quot;zone_infra&quot; value=&quot;infra — Lean Container Runtime (Verified 290.4 MiB RAM Combined — Budget &amp;lt; 350 MiB)&quot; style=&quot;swimlane;whiteSpace=wrap;html=1;fillColor=#f0fdf4;strokeColor=#16a34a;fontStyle=1;fontSize=13;startSize=35;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
-          &lt;mxGeometry x=&quot;780&quot; y=&quot;710&quot; width=&quot;820&quot; height=&quot;145&quot; as=&quot;geometry&quot; /&gt;
-        &lt;/mxCell&gt;
-
-        &lt;mxCell id=&quot;i_pg&quot; value=&quot;PostgreSQL 16 + PostGIS 3.4 [M5 Done — 32.6 MiB]&amp;#10;GEOGRAPHY(Point, 4326) GiST + Flyway V1/V2&amp;#10;Idempotent Demo Seeder (3 Tenants)&quot; style=&quot;shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=12;fillColor=#dcfce7;strokeColor=#16a34a;fontSize=11;fontStyle=1;&quot; vertex=&quot;1&quot; parent=&quot;zone_infra&quot;&gt;
-          &lt;mxGeometry x=&quot;30&quot; y=&quot;45&quot; width=&quot;360&quot; height=&quot;85&quot; as=&quot;geometry&quot; /&gt;
-        &lt;/mxCell&gt;
-
-        &lt;mxCell id=&quot;i_nginx&quot; value=&quot;Nginx Gateway Container [M5 Done — 13.4 MiB]&amp;#10;Serves Flutter Wasm PWA (COOP / COEP Credentialless)&amp;#10;+ Proxies /v1/*, /readyz &amp;amp; /q/* (p95 6.1 ms)&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontSize=11;fontStyle=1;&quot; vertex=&quot;1&quot; parent=&quot;zone_infra&quot;&gt;
-          &lt;mxGeometry x=&quot;430&quot; y=&quot;48&quot; width=&quot;360&quot; height=&quot;80&quot; as=&quot;geometry&quot; /&gt;
-        &lt;/mxCell&gt;
-
-        
-        &lt;mxCell id=&quot;ex_client_oas&quot; value=&quot;HTTP / JSON&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;strokeWidth=2;strokeColor=#d97706;fontStyle=1;&quot; edge=&quot;1&quot; source=&quot;c_http&quot; target=&quot;oas_box&quot; parent=&quot;1&quot;&gt;
-          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
-        &lt;/mxCell&gt;
-        &lt;mxCell id=&quot;ex_oas_api&quot; value=&quot;Contract Bound&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;strokeWidth=2;strokeColor=#d97706;fontStyle=1;&quot; edge=&quot;1&quot; source=&quot;oas_box&quot; target=&quot;b_api&quot; parent=&quot;1&quot;&gt;
-          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
-        &lt;/mxCell&gt;
-        &lt;mxCell id=&quot;ex_persist_pg&quot; value=&quot;JDBC / PostGIS&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;strokeWidth=2;strokeColor=#9333ea;fontStyle=1;&quot; edge=&quot;1&quot; source=&quot;b_persist&quot; target=&quot;i_pg&quot; parent=&quot;1&quot;&gt;
-          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
-        &lt;/mxCell&gt;
-      &lt;/root&gt;
-    &lt;/mxGraphModel&gt;
-  &lt;/diagram&gt;
-
-  &lt;/mxfile&gt;">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="1650px" height="1100px" viewBox="-0.5 -0.5 1650 1100" content="&lt;mxfile host=&quot;app.diagrams.net&quot; modified=&quot;2026-12-09T22:00:00.000Z&quot; agent=&quot;Antigravity&quot; version=&quot;24.7.0&quot; type=&quot;device&quot;&gt;&lt;diagram id=&quot;arch-overview&quot; name=&quot;1. Componentized Architecture&quot;&gt;     &lt;mxGraphModel dx=&quot;1600&quot; dy=&quot;1000&quot; grid=&quot;1&quot; gridSize=&quot;10&quot; guides=&quot;1&quot; tooltips=&quot;1&quot; connect=&quot;1&quot; arrows=&quot;1&quot; fold=&quot;1&quot; page=&quot;1&quot; pageScale=&quot;1&quot; pageWidth=&quot;1650&quot; pageHeight=&quot;1100&quot; math=&quot;0&quot; shadow=&quot;0&quot;&gt;       &lt;root&gt;         &lt;mxCell id=&quot;0&quot; /&gt;         &lt;mxCell id=&quot;1&quot; parent=&quot;0&quot; /&gt;                   &lt;mxCell id=&quot;title_box&quot; value=&quot;La Passion 2.0 — Componentized Architecture Overview&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#1e293b;strokeColor=#0f172a;fontColor=#ffffff;fontSize=16;fontStyle=1;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;           &lt;mxGeometry x=&quot;40&quot; y=&quot;20&quot; width=&quot;1560&quot; height=&quot;45&quot; as=&quot;geometry&quot; /&gt;         &lt;/mxCell&gt;                   &lt;mxCell id=&quot;leg_gov&quot; value=&quot;API Contract Boundary&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;fontStyle=1;fontSize=11;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;           &lt;mxGeometry x=&quot;40&quot; y=&quot;80&quot; width=&quot;250&quot; height=&quot;30&quot; as=&quot;geometry&quot; /&gt;         &lt;/mxCell&gt;         &lt;mxCell id=&quot;leg_pure&quot; value=&quot;Pure Business &amp;amp; Math Core&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontStyle=1;fontSize=11;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;           &lt;mxGeometry x=&quot;310&quot; y=&quot;80&quot; width=&quot;290&quot; height=&quot;30&quot; as=&quot;geometry&quot; /&gt;         &lt;/mxCell&gt;         &lt;mxCell id=&quot;leg_adapter&quot; value=&quot;Application &amp;amp; Engine Adapters&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#dbeafe;strokeColor=#2563eb;fontStyle=1;fontSize=11;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;           &lt;mxGeometry x=&quot;620&quot; y=&quot;80&quot; width=&quot;320&quot; height=&quot;30&quot; as=&quot;geometry&quot; /&gt;         &lt;/mxCell&gt;         &lt;mxCell id=&quot;leg_infra&quot; value=&quot;Container Infrastructure&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f3e8ff;strokeColor=#9333ea;fontStyle=1;fontSize=11;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;           &lt;mxGeometry x=&quot;960&quot; y=&quot;80&quot; width=&quot;300&quot; height=&quot;30&quot; as=&quot;geometry&quot; /&gt;         &lt;/mxCell&gt;         &lt;mxCell id=&quot;leg_stage&quot; value=&quot;Status: v1.0.0 Production Ready (290 MiB RAM)&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontStyle=1;fontSize=11;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;           &lt;mxGeometry x=&quot;1280&quot; y=&quot;80&quot; width=&quot;320&quot; height=&quot;30&quot; as=&quot;geometry&quot; /&gt;         &lt;/mxCell&gt;                   &lt;mxCell id=&quot;zone_client&quot; value=&quot;Client Application — Unified Flutter (Web PWA &amp;amp; Mobile)&quot; style=&quot;swimlane;whiteSpace=wrap;html=1;fillColor=#eff6ff;strokeColor=#3b82f6;fontStyle=1;fontSize=13;startSize=35;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;           &lt;mxGeometry x=&quot;40&quot; y=&quot;135&quot; width=&quot;460&quot; height=&quot;720&quot; as=&quot;geometry&quot; /&gt;         &lt;/mxCell&gt;          &lt;mxCell id=&quot;c_design&quot; value=&quot;Visual Theme &amp;amp; Language (core_design)&amp;#10;Adaptive dark/light layout with PT-BR &amp;amp; EN-US support&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontSize=12;fontStyle=1;&quot; vertex=&quot;1&quot; parent=&quot;zone_client&quot;&gt;           &lt;mxGeometry x=&quot;30&quot; y=&quot;55&quot; width=&quot;400&quot; height=&quot;70&quot; as=&quot;geometry&quot; /&gt;         &lt;/mxCell&gt;          &lt;mxCell id=&quot;c_mob&quot; value=&quot;Mobility &amp;amp; Map Showcase (feature_mobility)&amp;#10;Interactive OpenStreetMap cards with cluster halos&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontSize=12;fontStyle=1;&quot; vertex=&quot;1&quot; parent=&quot;zone_client&quot;&gt;           &lt;mxGeometry x=&quot;30&quot; y=&quot;150&quot; width=&quot;400&quot; height=&quot;80&quot; as=&quot;geometry&quot; /&gt;         &lt;/mxCell&gt;          &lt;mxCell id=&quot;c_sim&quot; value=&quot;Time-Travel &amp;amp; Inspector Lab (feature_simulator)&amp;#10;Interactive clock, personas, offline sync &amp;amp; metrics&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontSize=12;fontStyle=1;&quot; vertex=&quot;1&quot; parent=&quot;zone_client&quot;&gt;           &lt;mxGeometry x=&quot;30&quot; y=&quot;250&quot; width=&quot;400&quot; height=&quot;80&quot; as=&quot;geometry&quot; /&gt;         &lt;/mxCell&gt;          &lt;mxCell id=&quot;c_vert&quot; value=&quot;Multi-Vertical Switcher (feature_verticals)&amp;#10;Switch between Mobility, Delivery &amp;amp; Wellness scenarios&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontSize=12;fontStyle=1;&quot; vertex=&quot;1&quot; parent=&quot;zone_client&quot;&gt;           &lt;mxGeometry x=&quot;30&quot; y=&quot;350&quot; width=&quot;400&quot; height=&quot;75&quot; as=&quot;geometry&quot; /&gt;         &lt;/mxCell&gt;          &lt;mxCell id=&quot;c_port&quot; value=&quot;Client Communication Port (core_contracts)&amp;#10;Decouples UI screens from data source &amp;amp; real GPS&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontSize=12;fontStyle=1;&quot; vertex=&quot;1&quot; parent=&quot;zone_client&quot;&gt;           &lt;mxGeometry x=&quot;30&quot; y=&quot;460&quot; width=&quot;400&quot; height=&quot;70&quot; as=&quot;geometry&quot; /&gt;         &lt;/mxCell&gt;          &lt;mxCell id=&quot;c_mock&quot; value=&quot;Offline Demo Mode&amp;#10;(MockRecommendationGateway)&amp;#10;Runs standalone demos without backend&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontSize=11;fontStyle=1;&quot; vertex=&quot;1&quot; parent=&quot;zone_client&quot;&gt;           &lt;mxGeometry x=&quot;30&quot; y=&quot;575&quot; width=&quot;190&quot; height=&quot;95&quot; as=&quot;geometry&quot; /&gt;         &lt;/mxCell&gt;          &lt;mxCell id=&quot;c_http&quot; value=&quot;Live API &amp;amp; Offline Queue&amp;#10;(Http + Outbox Gateway)&amp;#10;Calls backend &amp;amp; queues offline actions&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontSize=11;fontStyle=1;&quot; vertex=&quot;1&quot; parent=&quot;zone_client&quot;&gt;           &lt;mxGeometry x=&quot;240&quot; y=&quot;575&quot; width=&quot;190&quot; height=&quot;95&quot; as=&quot;geometry&quot; /&gt;         &lt;/mxCell&gt;          &lt;mxCell id=&quot;ec1&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;&quot; edge=&quot;1&quot; source=&quot;c_mob&quot; target=&quot;c_port&quot; parent=&quot;zone_client&quot;&gt;           &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;         &lt;/mxCell&gt;         &lt;mxCell id=&quot;ec2&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;&quot; edge=&quot;1&quot; source=&quot;c_sim&quot; target=&quot;c_port&quot; parent=&quot;zone_client&quot;&gt;           &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;         &lt;/mxCell&gt;         &lt;mxCell id=&quot;ec3&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;&quot; edge=&quot;1&quot; source=&quot;c_vert&quot; target=&quot;c_port&quot; parent=&quot;zone_client&quot;&gt;           &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;         &lt;/mxCell&gt;         &lt;mxCell id=&quot;ec4&quot; value=&quot;implements&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;dashed=1;&quot; edge=&quot;1&quot; source=&quot;c_mock&quot; target=&quot;c_port&quot; parent=&quot;zone_client&quot;&gt;           &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;         &lt;/mxCell&gt;         &lt;mxCell id=&quot;ec5&quot; value=&quot;implements&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;dashed=1;&quot; edge=&quot;1&quot; source=&quot;c_http&quot; target=&quot;c_port&quot; parent=&quot;zone_client&quot;&gt;           &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;         &lt;/mxCell&gt;                   &lt;mxCell id=&quot;zone_contract&quot; value=&quot;API Contract Firewall&quot; style=&quot;swimlane;whiteSpace=wrap;html=1;fillColor=#fffbeb;strokeColor=#d97706;fontStyle=1;fontSize=13;startSize=35;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;           &lt;mxGeometry x=&quot;535&quot; y=&quot;290&quot; width=&quot;210&quot; height=&quot;410&quot; as=&quot;geometry&quot; /&gt;         &lt;/mxCell&gt;          &lt;mxCell id=&quot;oas_box&quot; value=&quot;OpenAPI v1 Contract (v1.0.0)&amp;#10;Single Integration Boundary&amp;#10;&amp;#10;• User &amp;amp; Catalog Registration&amp;#10;• Event Ingestion (Single / Batch)&amp;#10;• Contextual Recommendations&amp;#10;• Accept / Dismiss Feedback&amp;#10;• Cluster View &amp;amp; Metrics Summary&amp;#10;• User Data Erasure (LGPD)&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;fontSize=11;align=left;spacingLeft=10;fontStyle=1;&quot; vertex=&quot;1&quot; parent=&quot;zone_contract&quot;&gt;           &lt;mxGeometry x=&quot;15&quot; y=&quot;55&quot; width=&quot;180&quot; height=&quot;230&quot; as=&quot;geometry&quot; /&gt;         &lt;/mxCell&gt;          &lt;mxCell id=&quot;ext_tenants&quot; value=&quot;External Partner Apps&amp;#10;(Independent Extension Tenants)&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;fontSize=11;&quot; vertex=&quot;1&quot; parent=&quot;zone_contract&quot;&gt;           &lt;mxGeometry x=&quot;15&quot; y=&quot;315&quot; width=&quot;180&quot; height=&quot;65&quot; as=&quot;geometry&quot; /&gt;         &lt;/mxCell&gt;          &lt;mxCell id=&quot;eoas_ext&quot; value=&quot;HTTP / JSON&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;&quot; edge=&quot;1&quot; source=&quot;ext_tenants&quot; target=&quot;oas_box&quot; parent=&quot;zone_contract&quot;&gt;           &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;         &lt;/mxCell&gt;                   &lt;mxCell id=&quot;zone_backend&quot; value=&quot;Backend Service — Modular Java 21 + Quarkus (Virtual Threads)&quot; style=&quot;swimlane;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#334155;fontStyle=1;fontSize=13;startSize=35;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;           &lt;mxGeometry x=&quot;780&quot; y=&quot;135&quot; width=&quot;820&quot; height=&quot;550&quot; as=&quot;geometry&quot; /&gt;         &lt;/mxCell&gt;          &lt;mxCell id=&quot;b_api&quot; value=&quot;Web API &amp;amp; Security Layer (lp-api)&amp;#10;Authenticates tenant keys, caches profiles&amp;#10;and exposes REST endpoints &amp;amp; telemetry&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontSize=12;fontStyle=1;&quot; vertex=&quot;1&quot; parent=&quot;zone_backend&quot;&gt;           &lt;mxGeometry x=&quot;30&quot; y=&quot;60&quot; width=&quot;360&quot; height=&quot;100&quot; as=&quot;geometry&quot; /&gt;         &lt;/mxCell&gt;          &lt;mxCell id=&quot;b_domain&quot; value=&quot;Core Math &amp;amp; Domain Rules (lp-domain)&amp;#10;Extracts local cyclical time, distances&amp;#10;and recency decay in pure Java&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontSize=12;fontStyle=1;&quot; vertex=&quot;1&quot; parent=&quot;zone_backend&quot;&gt;           &lt;mxGeometry x=&quot;430&quot; y=&quot;60&quot; width=&quot;360&quot; height=&quot;100&quot; as=&quot;geometry&quot; /&gt;         &lt;/mxCell&gt;          &lt;mxCell id=&quot;b_spi&quot; value=&quot;Hexagonal Engine &amp;amp; Storage Ports (lp-engine-api)&amp;#10;Defines swappable interfaces for scoring, clustering,&amp;#10;cold-start fallback and data persistence&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontSize=12;fontStyle=1;&quot; vertex=&quot;1&quot; parent=&quot;zone_backend&quot;&gt;           &lt;mxGeometry x=&quot;220&quot; y=&quot;205&quot; width=&quot;390&quot; height=&quot;90&quot; as=&quot;geometry&quot; /&gt;         &lt;/mxCell&gt;          &lt;mxCell id=&quot;b_persist&quot; value=&quot;Multi-Tenant Storage (lp-persistence)&amp;#10;Isolates each organization automatically and&amp;#10;stores events, feedback &amp;amp; coordinates&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontSize=11;fontStyle=1;&quot; vertex=&quot;1&quot; parent=&quot;zone_backend&quot;&gt;           &lt;mxGeometry x=&quot;30&quot; y=&quot;355&quot; width=&quot;230&quot; height=&quot;110&quot; as=&quot;geometry&quot; /&gt;         &lt;/mxCell&gt;          &lt;mxCell id=&quot;b_base&quot; value=&quot;Baseline Engine — Tier 0 (lp-engine-baseline)&amp;#10;Reliable fallback scoring by time window&amp;#10;and cohort/tenant popularity&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontSize=11;fontStyle=1;&quot; vertex=&quot;1&quot; parent=&quot;zone_backend&quot;&gt;           &lt;mxGeometry x=&quot;295&quot; y=&quot;355&quot; width=&quot;235&quot; height=&quot;110&quot; as=&quot;geometry&quot; /&gt;         &lt;/mxCell&gt;          &lt;mxCell id=&quot;b_smile&quot; value=&quot;SMILE AI Engine — Tier 1 (lp-engine-smile)&amp;#10;Discovers spatial &amp;amp; time routine clusters&amp;#10;(Extensible to future ONNX neural tier)&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontSize=11;fontStyle=1;&quot; vertex=&quot;1&quot; parent=&quot;zone_backend&quot;&gt;           &lt;mxGeometry x=&quot;560&quot; y=&quot;355&quot; width=&quot;230&quot; height=&quot;110&quot; as=&quot;geometry&quot; /&gt;         &lt;/mxCell&gt;          &lt;mxCell id=&quot;b_sim&quot; value=&quot;Evaluation Lab (lp-simulator) — Chronological Replay Benchmark (88.8% Hit@1, 1.0 ms p95)&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontSize=11;fontStyle=1;&quot; vertex=&quot;1&quot; parent=&quot;zone_backend&quot;&gt;           &lt;mxGeometry x=&quot;295&quot; y=&quot;490&quot; width=&quot;495&quot; height=&quot;45&quot; as=&quot;geometry&quot; /&gt;         &lt;/mxCell&gt;          &lt;mxCell id=&quot;eb1&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;&quot; edge=&quot;1&quot; source=&quot;b_api&quot; target=&quot;b_spi&quot; parent=&quot;zone_backend&quot;&gt;           &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;         &lt;/mxCell&gt;         &lt;mxCell id=&quot;eb2&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;&quot; edge=&quot;1&quot; source=&quot;b_spi&quot; target=&quot;b_domain&quot; parent=&quot;zone_backend&quot;&gt;           &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;         &lt;/mxCell&gt;         &lt;mxCell id=&quot;eb3&quot; value=&quot;implements&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;dashed=1;&quot; edge=&quot;1&quot; source=&quot;b_persist&quot; target=&quot;b_spi&quot; parent=&quot;zone_backend&quot;&gt;           &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;         &lt;/mxCell&gt;         &lt;mxCell id=&quot;eb4&quot; value=&quot;implements&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;dashed=1;&quot; edge=&quot;1&quot; source=&quot;b_base&quot; target=&quot;b_spi&quot; parent=&quot;zone_backend&quot;&gt;           &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;         &lt;/mxCell&gt;         &lt;mxCell id=&quot;eb5&quot; value=&quot;implements&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;dashed=1;&quot; edge=&quot;1&quot; source=&quot;b_smile&quot; target=&quot;b_spi&quot; parent=&quot;zone_backend&quot;&gt;           &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;         &lt;/mxCell&gt;         &lt;mxCell id=&quot;eb6&quot; value=&quot;benchmarks&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;&quot; edge=&quot;1&quot; source=&quot;b_sim&quot; target=&quot;b_base&quot; parent=&quot;zone_backend&quot;&gt;           &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;         &lt;/mxCell&gt;         &lt;mxCell id=&quot;eb7&quot; value=&quot;benchmarks&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;&quot; edge=&quot;1&quot; source=&quot;b_sim&quot; target=&quot;b_smile&quot; parent=&quot;zone_backend&quot;&gt;           &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;         &lt;/mxCell&gt;                   &lt;mxCell id=&quot;zone_infra&quot; value=&quot;Lean Container Infrastructure (290 MiB RAM Total — Under 350 MiB Target)&quot; style=&quot;swimlane;whiteSpace=wrap;html=1;fillColor=#f0fdf4;strokeColor=#16a34a;fontStyle=1;fontSize=13;startSize=35;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;           &lt;mxGeometry x=&quot;780&quot; y=&quot;710&quot; width=&quot;820&quot; height=&quot;145&quot; as=&quot;geometry&quot; /&gt;         &lt;/mxCell&gt;          &lt;mxCell id=&quot;i_pg&quot; value=&quot;PostgreSQL + PostGIS Database (32.6 MiB)&amp;#10;Spatial indexing, versioned migrations&amp;#10;and automatic demo tenant seeding&quot; style=&quot;shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=12;fillColor=#dcfce7;strokeColor=#16a34a;fontSize=11;fontStyle=1;&quot; vertex=&quot;1&quot; parent=&quot;zone_infra&quot;&gt;           &lt;mxGeometry x=&quot;30&quot; y=&quot;45&quot; width=&quot;360&quot; height=&quot;85&quot; as=&quot;geometry&quot; /&gt;         &lt;/mxCell&gt;          &lt;mxCell id=&quot;i_nginx&quot; value=&quot;Nginx Web &amp;amp; API Gateway (13.4 MiB)&amp;#10;Delivers the Flutter Web app and safely&amp;#10;routes API requests (6.1 ms p95)&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;fontSize=11;fontStyle=1;&quot; vertex=&quot;1&quot; parent=&quot;zone_infra&quot;&gt;           &lt;mxGeometry x=&quot;430&quot; y=&quot;48&quot; width=&quot;360&quot; height=&quot;80&quot; as=&quot;geometry&quot; /&gt;         &lt;/mxCell&gt;                   &lt;mxCell id=&quot;ex_client_oas&quot; value=&quot;HTTP / JSON&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;strokeWidth=2;strokeColor=#d97706;fontStyle=1;&quot; edge=&quot;1&quot; source=&quot;c_http&quot; target=&quot;oas_box&quot; parent=&quot;1&quot;&gt;           &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;         &lt;/mxCell&gt;         &lt;mxCell id=&quot;ex_oas_api&quot; value=&quot;Contract Bound&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;strokeWidth=2;strokeColor=#d97706;fontStyle=1;&quot; edge=&quot;1&quot; source=&quot;oas_box&quot; target=&quot;b_api&quot; parent=&quot;1&quot;&gt;           &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;         &lt;/mxCell&gt;         &lt;mxCell id=&quot;ex_persist_pg&quot; value=&quot;Database Link&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;strokeWidth=2;strokeColor=#9333ea;fontStyle=1;&quot; edge=&quot;1&quot; source=&quot;b_persist&quot; target=&quot;i_pg&quot; parent=&quot;1&quot;&gt;           &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;         &lt;/mxCell&gt;       &lt;/root&gt;     &lt;/mxGraphModel&gt;   &lt;/diagram&gt;    &lt;/mxfile&gt;">
   <defs>
     <marker id="lp-arrow" markerWidth="10" markerHeight="10" refX="8" refY="3.5" orient="auto" markerUnits="strokeWidth">
       <path d="M0,0 L8,3.5 L0,7 z" fill="#334155"/>
@@ -185,16 +9,16 @@
   <rect x="0" y="0" width="1650" height="1100" fill="#ffffff"/>
   <rect x="40.0" y="135.0" width="460.0" height="720.0" rx="6" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.8"/>
   <rect x="40.0" y="135.0" width="460.0" height="35.0" rx="6" fill="#3b82f6" fill-opacity="0.12" stroke="#3b82f6" stroke-width="1.2"/>
-  <text x="270.0" y="155.51" text-anchor="middle" font-size="8.6" font-weight="700" fill="#0f172a">apps/client — Unified Flutter (Dart) Application (Web/Wasm PWA + Native Android &amp; iOS)</text>
+  <text x="270.0" y="157.05" text-anchor="middle" font-size="13.0" font-weight="700" fill="#0f172a">Client Application — Unified Flutter (Web PWA &amp; Mobile)</text>
   <rect x="535.0" y="290.0" width="210.0" height="410.0" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
   <rect x="535.0" y="290.0" width="210.0" height="35.0" rx="6" fill="#d97706" fill-opacity="0.12" stroke="#d97706" stroke-width="1.2"/>
-  <text x="640.0" y="312.05" text-anchor="middle" font-size="13.0" font-weight="700" fill="#0f172a">Contract Firewall</text>
+  <text x="640.0" y="312.05" text-anchor="middle" font-size="13.0" font-weight="700" fill="#0f172a">API Contract Firewall</text>
   <rect x="780.0" y="135.0" width="820.0" height="550.0" rx="6" fill="#f8fafc" stroke="#334155" stroke-width="1.8"/>
   <rect x="780.0" y="135.0" width="820.0" height="35.0" rx="6" fill="#334155" fill-opacity="0.12" stroke="#334155" stroke-width="1.2"/>
-  <text x="1190.0" y="157.05" text-anchor="middle" font-size="13.0" font-weight="700" fill="#0f172a">backend — Multi-Module Java 21/25 LTS + Quarkus 3.x LTS (Virtual Threads)</text>
+  <text x="1190.0" y="157.05" text-anchor="middle" font-size="13.0" font-weight="700" fill="#0f172a">Backend Service — Modular Java 21 + Quarkus (Virtual Threads)</text>
   <rect x="780.0" y="710.0" width="820.0" height="145.0" rx="6" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.8"/>
   <rect x="780.0" y="710.0" width="820.0" height="35.0" rx="6" fill="#16a34a" fill-opacity="0.12" stroke="#16a34a" stroke-width="1.2"/>
-  <text x="1190.0" y="732.05" text-anchor="middle" font-size="13.0" font-weight="700" fill="#0f172a">infra — Lean Container Runtime (Verified 290.4 MiB RAM Combined — Budget &lt; 350 MiB)</text>
+  <text x="1190.0" y="732.05" text-anchor="middle" font-size="13.0" font-weight="700" fill="#0f172a">Lean Container Infrastructure (290 MiB RAM Total — Under 350 MiB Target)</text>
   <path d="M 270.0,365.0 L 270.0,595.0" fill="none" stroke="#334155" stroke-width="1.5" marker-end="url(#lp-arrow)"/>
   <path d="M 270.0,465.0 L 270.0,595.0" fill="none" stroke="#334155" stroke-width="1.5" marker-end="url(#lp-arrow)"/>
   <path d="M 270.0,560.0 L 270.0,595.0" fill="none" stroke="#334155" stroke-width="1.5" marker-end="url(#lp-arrow)"/>
@@ -212,115 +36,108 @@
   <path d="M 730.0,460.0 L 770.0,460.0 L 770.0,245.0 L 810.0,245.0" fill="none" stroke="#d97706" stroke-width="2" marker-end="url(#lp-arrow)"/>
   <path d="M 925.0,600.0 L 925.0,677.5 L 990.0,677.5 L 990.0,755.0" fill="none" stroke="#9333ea" stroke-width="2" marker-end="url(#lp-arrow)"/>
   <rect x="40.0" y="20.0" width="1560.0" height="45.0" rx="8" fill="#1e293b" stroke="#0f172a" stroke-width="1.5"/>
-  <text x="820.0" y="46.019999999999996" text-anchor="middle" font-size="16.0" font-weight="700" fill="#ffffff">La Passion 2.0 — Componentized Hexagonal Monorepo Architecture (ADR-002 &amp; ADR-003)</text>
+  <text x="820.0" y="45.86" text-anchor="middle" font-size="16.0" font-weight="700" fill="#ffffff">La Passion 2.0 — Componentized Architecture Overview</text>
   <rect x="40.0" y="80.0" width="250.0" height="30.0" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
-  <text x="165.0" y="97.26599999999999" text-anchor="middle" font-size="10.3" font-weight="700" fill="#0f172a">Governance &amp; Contract Firewall (Active)</text>
+  <text x="165.0" y="97.31" text-anchor="middle" font-size="11.0" font-weight="700" fill="#0f172a">API Contract Boundary</text>
   <rect x="310.0" y="80.0" width="290.0" height="30.0" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
-  <text x="455.0" y="97.288" text-anchor="middle" font-size="10.4" font-weight="700" fill="#0f172a">Pure Domain / Hexagonal Port (Zero Framework)</text>
+  <text x="455.0" y="97.31" text-anchor="middle" font-size="11.0" font-weight="700" fill="#0f172a">Pure Business &amp; Math Core</text>
   <rect x="620.0" y="80.0" width="320.0" height="30.0" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
-  <text x="780.0" y="97.134" text-anchor="middle" font-size="9.7" font-weight="700" fill="#0f172a">Pluggable Runtime Adapter (Quarkus / SMILE / Flutter)</text>
+  <text x="780.0" y="97.31" text-anchor="middle" font-size="11.0" font-weight="700" fill="#0f172a">Application &amp; Engine Adapters</text>
   <rect x="960.0" y="80.0" width="300.0" height="30.0" rx="8" fill="#f3e8ff" stroke="#9333ea" stroke-width="1.5"/>
-  <text x="1110.0" y="97.2" text-anchor="middle" font-size="10.0" font-weight="700" fill="#0f172a">Lean Container Infrastructure (Docker / PostGIS)</text>
+  <text x="1110.0" y="97.31" text-anchor="middle" font-size="11.0" font-weight="700" fill="#0f172a">Container Infrastructure</text>
   <rect x="1280.0" y="80.0" width="320.0" height="30.0" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
-  <text x="1440.0" y="96.76" text-anchor="middle" font-size="8.0" font-weight="700" fill="#0f172a">Release Status: v1.0.0 Production Ready (M0–M5 Completed • 290 MiB RAM)</text>
+  <text x="1440.0" y="97.31" text-anchor="middle" font-size="11.0" font-weight="700" fill="#0f172a">Status: v1.0.0 Production Ready (290 MiB RAM)</text>
   <rect x="70.0" y="190.0" width="400.0" height="70.0" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
-  <text x="270.0" y="211.8" text-anchor="middle" font-size="12.0" font-weight="700" fill="#0f172a">core_design [M3 Done]</text>
-  <text x="270.0" y="227.64000000000001" text-anchor="middle" font-size="12.0" font-weight="700" fill="#0f172a">Adaptive Mobile/Projector Shell (Dark/Light)</text>
-  <text x="270.0" y="243.48000000000002" text-anchor="middle" font-size="12.0" font-weight="700" fill="#0f172a">PT-BR / EN-US i18n Catalogs</text>
+  <text x="270.0" y="219.48" text-anchor="middle" font-size="12.0" font-weight="700" fill="#0f172a">Visual Theme &amp; Language (core_design)</text>
+  <text x="270.0" y="235.56" text-anchor="middle" font-size="12.0" font-weight="700" fill="#0f172a">Adaptive dark/light layout with PT-BR &amp; EN-US support</text>
   <rect x="70.0" y="285.0" width="400.0" height="80.0" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
-  <text x="270.0" y="312.57" text-anchor="middle" font-size="11.3" font-weight="700" fill="#0f172a">feature_mobility [M4 Done] (Device GPS + Dismiss)</text>
-  <text x="270.0" y="327.486" text-anchor="middle" font-size="11.3" font-weight="700" fill="#0f172a">Uber-Inspired Destination Cards &amp; Accept/Dismiss Feedback</text>
-  <text x="270.0" y="342.402" text-anchor="middle" font-size="11.3" font-weight="700" fill="#0f172a">OpenStreetMap (flutter_map) + SMILE Cluster Halos</text>
+  <text x="270.0" y="319.48" text-anchor="middle" font-size="12.0" font-weight="700" fill="#0f172a">Mobility &amp; Map Showcase (feature_mobility)</text>
+  <text x="270.0" y="335.56" text-anchor="middle" font-size="12.0" font-weight="700" fill="#0f172a">Interactive OpenStreetMap cards with cluster halos</text>
   <rect x="70.0" y="385.0" width="400.0" height="80.0" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
-  <text x="270.0" y="411.90999999999997" text-anchor="middle" font-size="11.9" font-weight="700" fill="#0f172a">feature_simulator [M4 Done]</text>
-  <text x="270.0" y="427.618" text-anchor="middle" font-size="11.9" font-weight="700" fill="#0f172a">Time-Travel Clock (00:00–23:59) + Offline Outbox &amp; GPS</text>
-  <text x="270.0" y="443.32599999999996" text-anchor="middle" font-size="11.9" font-weight="700" fill="#0f172a">Persona Switcher + Live Cluster &amp; Metrics Inspector</text>
+  <text x="270.0" y="419.48" text-anchor="middle" font-size="12.0" font-weight="700" fill="#0f172a">Time-Travel &amp; Inspector Lab (feature_simulator)</text>
+  <text x="270.0" y="435.56" text-anchor="middle" font-size="12.0" font-weight="700" fill="#0f172a">Interactive clock, personas, offline sync &amp; metrics</text>
   <rect x="70.0" y="485.0" width="400.0" height="75.0" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
-  <text x="270.0" y="509.3" text-anchor="middle" font-size="12.0" font-weight="700" fill="#0f172a">feature_verticals [M3 Done]</text>
-  <text x="270.0" y="525.14" text-anchor="middle" font-size="12.0" font-weight="700" fill="#0f172a">Multi-Vertical RaaS Showcase Switcher</text>
-  <text x="270.0" y="540.98" text-anchor="middle" font-size="12.0" font-weight="700" fill="#0f172a">(Mobility • Food Delivery • Wellness Routine)</text>
+  <text x="270.0" y="517.026" text-anchor="middle" font-size="11.9" font-weight="700" fill="#0f172a">Multi-Vertical Switcher (feature_verticals)</text>
+  <text x="270.0" y="532.972" text-anchor="middle" font-size="11.9" font-weight="700" fill="#0f172a">Switch between Mobility, Delivery &amp; Wellness scenarios</text>
   <rect x="70.0" y="595.0" width="400.0" height="70.0" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
-  <text x="270.0" y="625.644" text-anchor="middle" font-size="9.9" font-weight="700" fill="#0f172a">core_contracts: RecommendationGateway &amp; LocationPort [M4 Done]</text>
-  <text x="270.0" y="638.712" text-anchor="middle" font-size="9.9" font-weight="700" fill="#0f172a">Decouples UI features (/query, /events, /feedback, /metrics, GPS)</text>
+  <text x="270.0" y="624.4799999999999" text-anchor="middle" font-size="12.0" font-weight="700" fill="#0f172a">Client Communication Port (core_contracts)</text>
+  <text x="270.0" y="640.56" text-anchor="middle" font-size="12.0" font-weight="700" fill="#0f172a">Decouples UI screens from data source &amp; real GPS</text>
   <rect x="70.0" y="710.0" width="190.0" height="95.0" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
-  <text x="165.0" y="747.27" text-anchor="middle" font-size="9.3" font-weight="700" fill="#0f172a">MockRecommendationGateway</text>
-  <text x="165.0" y="759.5459999999999" text-anchor="middle" font-size="9.3" font-weight="700" fill="#0f172a">[M3 Done] Stateful Multi-Vertical</text>
-  <text x="165.0" y="771.822" text-anchor="middle" font-size="9.3" font-weight="700" fill="#0f172a">&amp; Time-Travel Simulator</text>
+  <text x="165.0" y="747.895" text-anchor="middle" font-size="8.5" font-weight="700" fill="#0f172a">Offline Demo Mode</text>
+  <text x="165.0" y="759.285" text-anchor="middle" font-size="8.5" font-weight="700" fill="#0f172a">(MockRecommendationGateway)</text>
+  <text x="165.0" y="770.675" text-anchor="middle" font-size="8.5" font-weight="700" fill="#0f172a">Runs standalone demos without backend</text>
   <rect x="280.0" y="710.0" width="190.0" height="95.0" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
-  <text x="375.0" y="748.6999999999999" text-anchor="middle" font-size="8.0" font-weight="700" fill="#0f172a">HttpRecommendationGateway</text>
-  <text x="375.0" y="759.2599999999999" text-anchor="middle" font-size="8.0" font-weight="700" fill="#0f172a">+ OutboxRecommendationGateway [M4 Done]</text>
-  <text x="375.0" y="769.8199999999999" text-anchor="middle" font-size="8.0" font-weight="700" fill="#0f172a">SharedPrefs Idempotent Queue</text>
+  <text x="375.0" y="747.895" text-anchor="middle" font-size="8.5" font-weight="700" fill="#0f172a">Live API &amp; Offline Queue</text>
+  <text x="375.0" y="759.285" text-anchor="middle" font-size="8.5" font-weight="700" fill="#0f172a">(Http + Outbox Gateway)</text>
+  <text x="375.0" y="770.675" text-anchor="middle" font-size="8.5" font-weight="700" fill="#0f172a">Calls backend &amp; queues offline actions</text>
   <rect x="550.0" y="345.0" width="180.0" height="230.0" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
-  <text x="564.0" y="414.46000000000004" text-anchor="start" font-size="9.0" font-weight="700" fill="#0f172a">contracts/openapi/</text>
-  <text x="564.0" y="426.34000000000003" text-anchor="start" font-size="9.0" font-weight="700" fill="#0f172a">openapi-v1.yaml (v1.0.0 Frozen)</text>
-  <text x="564.0" y="438.22" text-anchor="start" font-size="9.0" font-weight="700" fill="#0f172a">• POST /v1/events(/batch)</text>
-  <text x="564.0" y="450.1" text-anchor="start" font-size="9.0" font-weight="700" fill="#0f172a">• POST /v1/recommendations/query</text>
-  <text x="564.0" y="461.98" text-anchor="start" font-size="9.0" font-weight="700" fill="#0f172a">• POST /v1/feedback</text>
-  <text x="564.0" y="473.86" text-anchor="start" font-size="9.0" font-weight="700" fill="#0f172a">• GET /v1/metrics/summary</text>
-  <text x="564.0" y="485.74" text-anchor="start" font-size="9.0" font-weight="700" fill="#0f172a">• GET /v1/users/{id}/clusters</text>
-  <text x="564.0" y="497.62000000000006" text-anchor="start" font-size="9.0" font-weight="700" fill="#0f172a">• DELETE /v1/users/{id} (LGPD)</text>
-  <text x="564.0" y="509.50000000000006" text-anchor="start" font-size="9.0" font-weight="700" fill="#0f172a">• RFC 9457 Error Envelope</text>
+  <text x="564.0" y="421.92" text-anchor="start" font-size="8.5" font-weight="700" fill="#0f172a">OpenAPI v1 Contract (v1.0.0)</text>
+  <text x="564.0" y="433.31" text-anchor="start" font-size="8.5" font-weight="700" fill="#0f172a">Single Integration Boundary</text>
+  <text x="564.0" y="444.70000000000005" text-anchor="start" font-size="8.5" font-weight="700" fill="#0f172a">• User &amp; Catalog Registration</text>
+  <text x="564.0" y="456.09000000000003" text-anchor="start" font-size="8.5" font-weight="700" fill="#0f172a">• Event Ingestion (Single / Batch)</text>
+  <text x="564.0" y="467.48" text-anchor="start" font-size="8.5" font-weight="700" fill="#0f172a">• Contextual Recommendations</text>
+  <text x="564.0" y="478.87" text-anchor="start" font-size="8.5" font-weight="700" fill="#0f172a">• Accept / Dismiss Feedback</text>
+  <text x="564.0" y="490.26" text-anchor="start" font-size="8.5" font-weight="700" fill="#0f172a">• Cluster View &amp; Metrics Summary</text>
+  <text x="564.0" y="501.65000000000003" text-anchor="start" font-size="8.5" font-weight="700" fill="#0f172a">• User Data Erasure (LGPD)</text>
   <rect x="550.0" y="605.0" width="180.0" height="65.0" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
-  <text x="640.0" y="632.792" text-anchor="middle" font-size="10.7" fill="#0f172a">External Partner Apps</text>
-  <text x="640.0" y="646.916" text-anchor="middle" font-size="10.7" fill="#0f172a">(Extension Project Tenants)</text>
+  <text x="640.0" y="633.222" text-anchor="middle" font-size="9.3" font-weight="700" fill="#0f172a">External Partner Apps</text>
+  <text x="640.0" y="645.684" text-anchor="middle" font-size="9.3" fill="#0f172a">(Independent Extension Tenants)</text>
   <rect x="810.0" y="195.0" width="360.0" height="100.0" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
-  <text x="990.0" y="233.78" text-anchor="middle" font-size="10.2" font-weight="700" fill="#0f172a">lp-api (Quarkus 3.40.2 /v1) [M4 Done]</text>
-  <text x="990.0" y="247.244" text-anchor="middle" font-size="10.2" font-weight="700" fill="#0f172a">/v1/{users,items,events,recommendations,feedback,metrics}</text>
-  <text x="990.0" y="260.708" text-anchor="middle" font-size="10.2" font-weight="700" fill="#0f172a">Caffeine Profile Cache • Micrometer /q/metrics • RFC 9457</text>
+  <text x="990.0" y="231.44" text-anchor="middle" font-size="12.0" font-weight="700" fill="#0f172a">Web API &amp; Security Layer (lp-api)</text>
+  <text x="990.0" y="247.52" text-anchor="middle" font-size="12.0" font-weight="700" fill="#0f172a">Authenticates tenant keys, caches profiles</text>
+  <text x="990.0" y="263.6" text-anchor="middle" font-size="12.0" font-weight="700" fill="#0f172a">and exposes REST endpoints &amp; telemetry</text>
   <rect x="1210.0" y="195.0" width="360.0" height="100.0" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
-  <text x="1390.0" y="233.23" text-anchor="middle" font-size="10.7" font-weight="700" fill="#0f172a">lp-domain (100% Pure Java) [M2 Done]</text>
-  <text x="1390.0" y="247.35399999999998" text-anchor="middle" font-size="10.7" font-weight="700" fill="#0f172a">SpatioTemporalFeatures (sin/cos, Haversine, exp decay)</text>
-  <text x="1390.0" y="261.478" text-anchor="middle" font-size="10.7" font-weight="700" fill="#0f172a">Local TZ Resolution &amp; Validation Invariants</text>
+  <text x="1390.0" y="231.44" text-anchor="middle" font-size="12.0" font-weight="700" fill="#0f172a">Core Math &amp; Domain Rules (lp-domain)</text>
+  <text x="1390.0" y="247.52" text-anchor="middle" font-size="12.0" font-weight="700" fill="#0f172a">Extracts local cyclical time, distances</text>
+  <text x="1390.0" y="263.6" text-anchor="middle" font-size="12.0" font-weight="700" fill="#0f172a">and recency decay in pure Java</text>
   <rect x="1000.0" y="340.0" width="390.0" height="90.0" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
-  <text x="1195.0" y="372.90000000000003" text-anchor="middle" font-size="11.0" font-weight="700" fill="#0f172a">lp-engine-api (100% Pure Java Hexagonal SPI) [M4 Done]</text>
-  <text x="1195.0" y="387.42" text-anchor="middle" font-size="11.0" font-weight="700" fill="#0f172a">ScoringEngine • FeedbackAdjuster • ResilientScoringEngine</text>
-  <text x="1195.0" y="401.94000000000005" text-anchor="middle" font-size="11.0" font-weight="700" fill="#0f172a">ColdStartLadder • ClusteringProvider • Repository Ports</text>
+  <text x="1195.0" y="371.666" text-anchor="middle" font-size="11.8" font-weight="700" fill="#0f172a">Hexagonal Engine &amp; Storage Ports (lp-engine-api)</text>
+  <text x="1195.0" y="387.478" text-anchor="middle" font-size="11.8" font-weight="700" fill="#0f172a">Defines swappable interfaces for scoring, clustering,</text>
+  <text x="1195.0" y="403.29" text-anchor="middle" font-size="11.8" font-weight="700" fill="#0f172a">cold-start fallback and data persistence</text>
   <rect x="810.0" y="490.0" width="230.0" height="110.0" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
-  <text x="925.0" y="529.16" text-anchor="middle" font-size="9.0" font-weight="700" fill="#0f172a">lp-persistence [M4 Done]</text>
-  <text x="925.0" y="541.04" text-anchor="middle" font-size="9.0" font-weight="700" fill="#0f172a">Hibernate @TenantId (UUID) + Flyway V1/V2</text>
-  <text x="925.0" y="552.92" text-anchor="middle" font-size="9.0" font-weight="700" fill="#0f172a">PostGIS GEOGRAPHY(Point,4326) + JSONB</text>
-  <text x="925.0" y="564.8" text-anchor="middle" font-size="9.0" font-weight="700" fill="#0f172a">Feedback Metrics &amp; Idempotent Queries</text>
+  <text x="925.0" y="535.395" text-anchor="middle" font-size="8.5" font-weight="700" fill="#0f172a">Multi-Tenant Storage (lp-persistence)</text>
+  <text x="925.0" y="546.785" text-anchor="middle" font-size="8.5" font-weight="700" fill="#0f172a">Isolates each organization automatically and</text>
+  <text x="925.0" y="558.175" text-anchor="middle" font-size="8.5" font-weight="700" fill="#0f172a">stores events, feedback &amp; coordinates</text>
   <rect x="1075.0" y="490.0" width="235.0" height="110.0" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
-  <text x="1192.5" y="533.78" text-anchor="middle" font-size="10.2" font-weight="700" fill="#0f172a">lp-engine-baseline (Tier 0) [M2 Done]</text>
-  <text x="1192.5" y="547.244" text-anchor="middle" font-size="10.2" font-weight="700" fill="#0f172a">Cyclical Time + O-D Affinity + Decay</text>
-  <text x="1192.5" y="560.708" text-anchor="middle" font-size="10.2" font-weight="700" fill="#0f172a">Cold-Start Ladder &amp; Fallback Shim</text>
+  <text x="1192.5" y="535.395" text-anchor="middle" font-size="8.5" font-weight="700" fill="#0f172a">Baseline Engine — Tier 0 (lp-engine-baseline)</text>
+  <text x="1192.5" y="546.785" text-anchor="middle" font-size="8.5" font-weight="700" fill="#0f172a">Reliable fallback scoring by time window</text>
+  <text x="1192.5" y="558.175" text-anchor="middle" font-size="8.5" font-weight="700" fill="#0f172a">and cohort/tenant popularity</text>
   <rect x="1340.0" y="490.0" width="230.0" height="110.0" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
-  <text x="1455.0" y="528.28" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f172a">lp-engine-smile (Tier 1) [M2 Done]</text>
-  <text x="1455.0" y="540.8199999999999" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f172a">SMILE DBSCAN (Haversine 150m + 5D Time)</text>
-  <text x="1455.0" y="553.36" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f172a">O-D Route Affinity &amp; Cluster Ranker</text>
-  <text x="1455.0" y="565.9" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f172a">(Extensible to ONNX Tier 2+)</text>
+  <text x="1455.0" y="535.056" text-anchor="middle" font-size="8.8" font-weight="700" fill="#0f172a">SMILE AI Engine — Tier 1 (lp-engine-smile)</text>
+  <text x="1455.0" y="546.8480000000001" text-anchor="middle" font-size="8.8" font-weight="700" fill="#0f172a">Discovers spatial &amp; time routine clusters</text>
+  <text x="1455.0" y="558.6400000000001" text-anchor="middle" font-size="8.8" font-weight="700" fill="#0f172a">(Extensible to future ONNX neural tier)</text>
   <rect x="1075.0" y="625.0" width="495.0" height="45.0" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
-  <text x="1322.5" y="649.26" text-anchor="middle" font-size="8.0" font-weight="700" fill="#0f172a">lp-simulator [M2 Done] — RoutineSimulator &amp; ChronologicalEvaluator (Online HR@1 88.8%, MRR 0.922, p95 1.0 ms)</text>
+  <text x="1322.5" y="649.39" text-anchor="middle" font-size="9.0" font-weight="700" fill="#0f172a">Evaluation Lab (lp-simulator) — Chronological Replay Benchmark (88.8% Hit@1, 1.0 ms p95)</text>
   <rect x="810.0" y="765.0" width="360.0" height="65.0" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
   <ellipse cx="990.0" cy="830.0" rx="180.0" ry="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
   <ellipse cx="990.0" cy="765.0" rx="180.0" ry="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
-  <text x="990.0" y="785.4" text-anchor="middle" font-size="11.0" font-weight="700" fill="#0f172a">PostgreSQL 16 + PostGIS 3.4 [M5 Done — 32.6 MiB]</text>
-  <text x="990.0" y="799.92" text-anchor="middle" font-size="11.0" font-weight="700" fill="#0f172a">GEOGRAPHY(Point, 4326) GiST + Flyway V1/V2</text>
-  <text x="990.0" y="814.4399999999999" text-anchor="middle" font-size="11.0" font-weight="700" fill="#0f172a">Idempotent Demo Seeder (3 Tenants)</text>
+  <text x="990.0" y="785.0699999999999" text-anchor="middle" font-size="11.0" font-weight="700" fill="#0f172a">PostgreSQL + PostGIS Database (32.6 MiB)</text>
+  <text x="990.0" y="799.81" text-anchor="middle" font-size="11.0" font-weight="700" fill="#0f172a">Spatial indexing, versioned migrations</text>
+  <text x="990.0" y="814.55" text-anchor="middle" font-size="11.0" font-weight="700" fill="#0f172a">and automatic demo tenant seeding</text>
   <rect x="1210.0" y="758.0" width="360.0" height="80.0" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
-  <text x="1390.0" y="785.9" text-anchor="middle" font-size="11.0" font-weight="700" fill="#0f172a">Nginx Gateway Container [M5 Done — 13.4 MiB]</text>
-  <text x="1390.0" y="800.42" text-anchor="middle" font-size="11.0" font-weight="700" fill="#0f172a">Serves Flutter Wasm PWA (COOP / COEP Credentialless)</text>
-  <text x="1390.0" y="814.9399999999999" text-anchor="middle" font-size="11.0" font-weight="700" fill="#0f172a">+ Proxies /v1/*, /readyz &amp; /q/* (p95 6.1 ms)</text>
-  <rect x="180.5" y="677.5" width="74.0" height="18" rx="4" fill="#ffffff" fill-opacity="0.94"/>
-  <text x="217.5" y="690.5" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1e293b">implements</text>
-  <rect x="285.5" y="677.5" width="74.0" height="18" rx="4" fill="#ffffff" fill-opacity="0.94"/>
-  <text x="322.5" y="690.5" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1e293b">implements</text>
-  <rect x="606.1" y="580.0" width="67.80000000000001" height="18" rx="4" fill="#ffffff" fill-opacity="0.94"/>
-  <text x="640.0" y="593.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1e293b">HTTP/JSON</text>
-  <rect x="1023.0" y="450.0" width="74.0" height="18" rx="4" fill="#ffffff" fill-opacity="0.94"/>
-  <text x="1060.0" y="463.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1e293b">implements</text>
-  <rect x="1156.75" y="450.0" width="74.0" height="18" rx="4" fill="#ffffff" fill-opacity="0.94"/>
-  <text x="1193.75" y="463.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1e293b">implements</text>
-  <rect x="1288.0" y="450.0" width="74.0" height="18" rx="4" fill="#ffffff" fill-opacity="0.94"/>
-  <text x="1325.0" y="463.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1e293b">implements</text>
-  <rect x="1220.5" y="602.5" width="74.0" height="18" rx="4" fill="#ffffff" fill-opacity="0.94"/>
-  <text x="1257.5" y="615.5" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1e293b">benchmarks</text>
-  <rect x="1351.75" y="602.5" width="74.0" height="18" rx="4" fill="#ffffff" fill-opacity="0.94"/>
-  <text x="1388.75" y="615.5" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1e293b">benchmarks</text>
-  <rect x="467.4" y="632.5" width="80.2" height="18" rx="4" fill="#ffffff" fill-opacity="0.94"/>
-  <text x="507.5" y="645.5" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1e293b">HTTP / JSON</text>
-  <rect x="720.6" y="342.5" width="98.8" height="18" rx="4" fill="#ffffff" fill-opacity="0.94"/>
-  <text x="770.0" y="355.5" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1e293b">Contract Bound</text>
-  <rect x="908.1" y="667.5" width="98.8" height="18" rx="4" fill="#ffffff" fill-opacity="0.94"/>
-  <text x="957.5" y="680.5" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1e293b">JDBC / PostGIS</text>
+  <text x="1390.0" y="785.5699999999999" text-anchor="middle" font-size="11.0" font-weight="700" fill="#0f172a">Nginx Web &amp; API Gateway (13.4 MiB)</text>
+  <text x="1390.0" y="800.31" text-anchor="middle" font-size="11.0" font-weight="700" fill="#0f172a">Delivers the Flutter Web app and safely</text>
+  <text x="1390.0" y="815.05" text-anchor="middle" font-size="11.0" font-weight="700" fill="#0f172a">routes API requests (6.1 ms p95)</text>
+  <rect x="178.5" y="677.5" width="78.0" height="18" rx="4" fill="#ffffff" fill-opacity="0.94"/>
+  <text x="217.5" y="690.5" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">implements</text>
+  <rect x="283.5" y="677.5" width="78.0" height="18" rx="4" fill="#ffffff" fill-opacity="0.94"/>
+  <text x="322.5" y="690.5" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">implements</text>
+  <rect x="597.8" y="580.0" width="84.4" height="18" rx="4" fill="#ffffff" fill-opacity="0.94"/>
+  <text x="640.0" y="593.0" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">HTTP / JSON</text>
+  <rect x="1021.0" y="450.0" width="78.0" height="18" rx="4" fill="#ffffff" fill-opacity="0.94"/>
+  <text x="1060.0" y="463.0" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">implements</text>
+  <rect x="1154.75" y="450.0" width="78.0" height="18" rx="4" fill="#ffffff" fill-opacity="0.94"/>
+  <text x="1193.75" y="463.0" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">implements</text>
+  <rect x="1286.0" y="450.0" width="78.0" height="18" rx="4" fill="#ffffff" fill-opacity="0.94"/>
+  <text x="1325.0" y="463.0" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">implements</text>
+  <rect x="1218.5" y="602.5" width="78.0" height="18" rx="4" fill="#ffffff" fill-opacity="0.94"/>
+  <text x="1257.5" y="615.5" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">benchmarks</text>
+  <rect x="1349.75" y="602.5" width="78.0" height="18" rx="4" fill="#ffffff" fill-opacity="0.94"/>
+  <text x="1388.75" y="615.5" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">benchmarks</text>
+  <rect x="465.3" y="632.5" width="84.4" height="18" rx="4" fill="#ffffff" fill-opacity="0.94"/>
+  <text x="507.5" y="645.5" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">HTTP / JSON</text>
+  <rect x="718.2" y="342.5" width="103.60000000000001" height="18" rx="4" fill="#ffffff" fill-opacity="0.94"/>
+  <text x="770.0" y="355.5" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">Contract Bound</text>
+  <rect x="908.9" y="667.5" width="97.2" height="18" rx="4" fill="#ffffff" fill-opacity="0.94"/>
+  <text x="957.5" y="680.5" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">Database Link</text>
 </svg>
