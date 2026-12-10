@@ -114,6 +114,11 @@ def main() -> int:
     st, _, metrics_prom = http_call("GET", "/q/metrics")
     assert st == 200 and "jvm_" in metrics_prom, f"/q/metrics failed: {st}"
 
+    st, _, swagger_html = http_call("GET", "/q/swagger-ui/")
+    assert st == 200 and "swagger-ui" in swagger_html, f"/q/swagger-ui/ failed: {st}"
+    st, _, swagger_js = http_call("GET", "/q/swagger-ui/swagger-ui-bundle.js")
+    assert st == 200 and "SwaggerUIBundle" in swagger_js, f"Swagger JS asset failed via Nginx: {st}"
+
     # 2. Functional E2E lifecycle: cold start -> batch ingest -> clusters -> morning/evening shift -> feedback -> LGPD erasure
     e2e_user = f"e2e-user-{int(time.time())}"
     st, _, cold_raw = http_call(
