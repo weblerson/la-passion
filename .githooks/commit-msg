@@ -43,14 +43,14 @@ esac
 
 # 4. Enforce strict <type>(<scope>): <lowercase summary>
 types="feat|fix|docs|refactor|perf|test|build|ci|chore"
-scopes="kb|repo|ci|infra|contracts|article|diagrams|domain|engine|persistence|api|sim|client|pwa"
+scopes="kb|repo|ci|infra|contracts|article|diagrams|domain|engine|ml|persistence|api|sim|client|pwa"
 pattern="^(${types})\((${scopes})\)(!)?: [a-z0-9][a-zA-Z0-9 _,/+'\"()&:.-]{2,}$"
 
 if ! printf '%s\n' "$first_line" | grep -Eq "$pattern"; then
     echo "ERROR [commit-msg]: Commit message violates La Passion Conventional Commits contract."
     echo "  Expected: <type>(<scope>): <imperative lowercase summary in English>"
     echo "  Types:    feat, fix, docs, refactor, perf, test, build, ci, chore"
-    echo "  Scopes:   kb, repo, ci, infra, contracts, article, diagrams, domain, engine, persistence, api, sim, client, pwa"
+    echo "  Scopes:   kb, repo, ci, infra, contracts, article, diagrams, domain, engine, ml, persistence, api, sim, client, pwa"
     echo "  Got:      $first_line"
     exit 1
 fi

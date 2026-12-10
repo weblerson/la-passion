@@ -44,6 +44,7 @@ fi
 
 # 3. Atomicity & Component Isolation Guard
 has_backend=0
+has_ml=0
 has_client=0
 has_contract_or_adr=0
 has_changelog=0
@@ -56,6 +57,7 @@ for f in $staged_files; do
     file_count=$((file_count + 1))
     case "$f" in
         backend/*) has_backend=1 ;;
+        ml/*) has_ml=1 ;;
         apps/client/*) has_client=1 ;;
         .kb/contracts/*|.kb/architecture/adr/*|contracts/*) has_contract_or_adr=1 ;;
     esac
@@ -69,10 +71,10 @@ for f in $staged_files; do
     esac
 done
 
-if [ "$has_backend" -eq 1 ] && [ "$has_client" -eq 1 ] && [ "${ALLOW_CROSS_COMPONENT_COMMIT:-0}" != "1" ]; then
+if [ $((has_backend + has_ml + has_client)) -gt 1 ] && [ "${ALLOW_CROSS_COMPONENT_COMMIT:-0}" != "1" ]; then
     echo "ERROR [pre-commit]: Non-atomic cross-component commit detected."
-    echo "  Staged files touch BOTH 'backend/' and 'apps/client/'."
-    echo "  Rule: Split backend and client changes into separate atomic commits"
+    echo "  Staged files mix multiple runtime components ('backend/', 'ml/', 'apps/client/')."
+    echo "  Rule: Split backend, ML trainer, and client changes into separate atomic commits"
     echo "        (or set ALLOW_CROSS_COMPONENT_COMMIT=1 only when strictly justified)."
     exit 1
 fi
