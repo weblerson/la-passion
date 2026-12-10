@@ -62,13 +62,13 @@ O sistema La Passion 2.0 é dividido em quatro camadas desacopladas por portas e
 
 **Figura 1 — Arquitetura hexagonal componentizada em monorepo do La Passion 2.0 (ADR-002 e ADR-003)**
 
-*Fonte: Elaborado pelos autores (2026), diagrama fonte `01-componentized-architecture.drawio.svg`.*
+*Fonte: Elaborado pelos autores (2026), diagrama fonte `01-componentized-architecture.pt-br.drawio.svg`.*
 
 O fluxo operacional do serviço no backend divide-se em três ciclos integrados (conforme detalhado na **Figura 2**): (1) Ingestão (POST /v1/events e fila offline), que grava interações de forma atômica e idempotente (RETURNING \*) e invalida caches de perfil; (2) Consulta Contextual (POST /v1/recommendations/query), que combina cache Caffeine (< 25 ms em aquecimento), escore espaço-temporal e ajustes do FeedbackAdjuster retornando confiança e códigos de explicabilidade (reason\_codes); e (3) Feedback e Telemetria Online (POST /v1/feedback, GET /v1/metrics/summary e /q/metrics), que contabiliza impressões, aceitações (@1/@K), rejeições e latências p50/p95 por *tenant*.
 
 **Figura 2 — Fluxo multi-tenant de ingestão, clustering SMILE, cache Caffeine e scoring online**
 
-*Fonte: Elaborado pelos autores (2026), diagrama fonte `03-backend-service-and-clustering-flow.drawio.svg`.*
+*Fonte: Elaborado pelos autores (2026), diagrama fonte `03-backend-service-and-clustering-flow.pt-br.drawio.svg`.*
 
 ### 2.3 Tecnologias Utilizadas
 
@@ -86,7 +86,7 @@ Outro pilar conceitual mantido e aprofundado é o trabalho *AI as a Design Mater
 
 **Figura 3 — Fluxo de experiência do usuário final, Laboratório Time-Travel e feedback em ciclo fechado**
 
-*Fonte: Elaborado pelos autores (2026), diagrama fonte `02-end-user-and-demo-flow.drawio.svg`.*
+*Fonte: Elaborado pelos autores (2026), diagrama fonte `02-end-user-and-demo-flow.pt-br.drawio.svg`.*
 
 ### 2.5 Indústria 4.0 e Extensibilidade Multi-Vertical
 
