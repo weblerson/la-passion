@@ -17,7 +17,7 @@ This contract governs the two mandatory **living visual and academic deliverable
 | :--- | :--- | :--- | :--- |
 | **Legacy v1.0 Baseline Paper** *(Read-Only Reference)* | [`docs/La Passion.docx`](../../docs/La%20Passion.docx) | — *(Historical archive — never modify)* | `PT-BR` + `EN` Abstract (`.docx`) |
 | **Living v2.0 Academic Paper** | [`docs/article/la-passion-2-artigo.md`](../../docs/article/la-passion-2-artigo.md) | **Google Doc ID:** `13uSjBf5HrL5qaY6BzxeqGbD9JQCA3vQIQu3p654nM7M`<br>**URL:** [La Passion 2.0 - Artigo (Projeto de Extensão)](https://docs.google.com/document/d/13uSjBf5HrL5qaY6BzxeqGbD9JQCA3vQIQu3p654nM7M/edit) | Formal Academic **`PT-BR`** + Bilingual `Resumo` / `Abstract` (Google-Docs-safe Markdown) |
-| **Architecture & Flow Diagrams** | [`docs/diagrams/la-passion-architecture-and-flows.drawio`](../../docs/diagrams/la-passion-architecture-and-flows.drawio) | Rendered/editable in VS Code (`hediet.vscode-drawio`) & `app.diagrams.net` | English technical labels (3-tab `mxfile` XML) |
+| **Architecture & Flow Diagrams** | [`docs/diagrams/01-componentized-architecture.drawio.svg`](../../docs/diagrams/01-componentized-architecture.drawio.svg), [`02-end-user-and-demo-flow.drawio.svg`](../../docs/diagrams/02-end-user-and-demo-flow.drawio.svg), [`03-backend-service-and-clustering-flow.drawio.svg`](../../docs/diagrams/03-backend-service-and-clustering-flow.drawio.svg) | Editable in VS Code (`hediet.vscode-drawio`) & `app.diagrams.net`, directly previewable as SVG images | English technical labels (dual SVG + embedded `<mxfile>` XML, one diagram per file) |
 
 ---
 
@@ -79,12 +79,12 @@ Because co-authors actively edit and comment on the online Google Doc (`13uSjBf5
 
 ---
 
-## 4. Living `draw.io` Architecture & Flow Diagram Rules
+## 4. Living `drawio.svg` Architecture & Flow Diagram Rules
 
-[`docs/diagrams/la-passion-architecture-and-flows.drawio`](../../docs/diagrams/la-passion-architecture-and-flows.drawio) MUST remain continuously synchronized with the real implementation across its three required tabs:
+Every implementation milestone MUST keep the three standalone `.drawio.svg` files synchronized with the real implementation, following `.agents/skills/drawio-svg-diagrams/SKILL.md`:
 
-1. **Tab 1 — `1. Componentized Architecture`:** Shows every Maven module (`backend/lp-*`), the OpenAPI `/v1` firewall, every Flutter module (`apps/client/lib/*`), and container infrastructure (`PostgreSQL + PostGIS`, `Nginx`), updating component status badges (`Planned` $\to$ `Implemented in Mx`) as slices land.
-2. **Tab 2 — `2. End-User & Demo UX Flow`:** Reflects the exact user & presentation journey (PWA Time-Travel Lab vs. Native Mobile GPS, cold-start vs. personalized cards, `accepted`/`overridden`/`dismissed` feedback, and offline outbox).
-3. **Tab 3 — `3. Backend Service & Clustering Flow`:** Reflects the exact `X-API-Key` `@TenantId` gate, Pipeline A (Ingestion & SMILE clustering), Pipeline B (Caffeine cache & `ScoringEngine` cold-start ladder), and Pipeline C (Feedback metrics & LGPD erasure).
+1. **[`docs/diagrams/01-componentized-architecture.drawio.svg`](../../docs/diagrams/01-componentized-architecture.drawio.svg) (`arch-overview`):** Shows every Maven module (`backend/lp-*`), the OpenAPI `/v1` firewall, every Flutter module (`apps/client/lib/*`), and container infrastructure (`PostgreSQL + PostGIS`, `Nginx`), updating component status badges (`Planned` -> `Implemented in Mx`) as slices land.
+2. **[`docs/diagrams/02-end-user-and-demo-flow.drawio.svg`](../../docs/diagrams/02-end-user-and-demo-flow.drawio.svg) (`user-flow`):** Reflects the exact user & presentation journey (PWA Time-Travel Lab vs. Native Mobile GPS, cold-start vs. personalized cards, `accepted`/`overridden`/`dismissed` feedback, and offline outbox).
+3. **[`docs/diagrams/03-backend-service-and-clustering-flow.drawio.svg`](../../docs/diagrams/03-backend-service-and-clustering-flow.drawio.svg) (`service-flow`):** Reflects the exact `X-API-Key` `@TenantId` gate, Pipeline A (Ingestion & SMILE clustering), Pipeline B (Caffeine cache & `ScoringEngine` cold-start ladder), and Pipeline C (Feedback metrics & LGPD erasure).
 
-**Structural XML Gate:** Every edit to `*.drawio` is automatically checked by `make check-diagrams` and `.githooks/pre-commit` to guarantee well-formed `<mxfile>` XML, unique `mxCell` IDs per tab, and valid `source`/`target` edge endpoints.
+**Structural Dual SVG + XML Gate:** Every `*.drawio.svg` file MUST contain rendered SVG geometry/text AND an embedded `<mxfile>` XML payload in `<svg content="...">`, with one diagram per file so standard image viewers and AI agents inspect the rendered visual graph directly while VS Code (`hediet.vscode-drawio`) edits the embedded XML natively. Legacy bare `*.drawio` files are rejected by `make check-diagrams` and `.githooks/pre-commit`.
