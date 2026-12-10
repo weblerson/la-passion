@@ -38,5 +38,5 @@ Deliver an interactive, presentation-ready **Web/Wasm PWA** built from the unifi
 
 ## 3. Non-Blocking Isolation, `draw.io` & Living Paper Deliverables
 - Because every UI feature consumes `RecommendationGateway`, `M3` runs standalone via `MockRecommendationGateway` or live against Quarkus `/v1`.
-- **`draw.io` Sync (`docs(diagrams)`):** Update Tab 1 (`apps/client` modules) and Tab 2 (`2. End-User & Demo UX Flow`) in [`la-passion-architecture-and-flows.drawio`](../../../docs/diagrams/la-passion-architecture-and-flows.drawio) reflecting the final Time-Travel & Multi-Vertical UX flow.
+- **`draw.io` Sync (`docs(diagrams)`):** Update Architecture (`apps/client` modules in [`01-componentized-architecture.drawio.svg`](../../../docs/diagrams/01-componentized-architecture.drawio.svg)) and UX Flow ([`02-end-user-and-demo-flow.drawio.svg`](../../../docs/diagrams/02-end-user-and-demo-flow.drawio.svg)) reflecting the final Time-Travel & Multi-Vertical UX flow.
 - **Article & Google Docs Sync (`docs(article)`):** Update Sections `2.2` and `2.4.2` (*UX Design e Agência*) of [`la-passion-2-artigo.md`](../../../docs/article/la-passion-2-artigo.md) with real PWA screenshots (`.png`, auto-uploaded inline via `gdocs mutate sync`) demonstrating destination shifts across simulated hours and verticals.

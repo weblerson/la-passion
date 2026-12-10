@@ -83,7 +83,9 @@ la_passion/
 │   ├── article/
 │   │   └── la-passion-2-artigo.md             # Living PT-BR academic paper (3-way synced to Google Docs)
 │   └── diagrams/
-│       └── la-passion-architecture-and-flows.drawio # Living 3-tab draw.io architecture, user & service flows
+│       ├── 01-componentized-architecture.drawio.svg
+│       ├── 02-end-user-and-demo-flow.drawio.svg
+│       └── 03-backend-service-and-clustering-flow.drawio.svg
 ├── contracts/
 │   └── openapi/
 │       └── openapi-v1.yaml                    # Canonical OpenAPI 3.1 contract firewall (M0+)

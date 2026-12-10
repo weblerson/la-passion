@@ -45,5 +45,5 @@ flowchart LR
 ## 3. Definition of Done & Change-Isolation Verification
 1. `./backend/mvnw test` passed cleanly across all 8 Maven reactor modules (10 tests: 4 `lp-domain`, 4 `lp-engine-baseline` contract tests, 2 `lp-api` `@QuarkusTest`) with zero Quarkus/JPA imports inside `lp-domain` and `lp-engine-api`.
 2. `contracts/openapi/openapi-v1.yaml` locks the wire contract for `M1` and `M3`.
-3. **Living `draw.io` & Google Docs Sync:** Updated Tab 1 (`1. Componentized Architecture`) in [`la-passion-architecture-and-flows.drawio`](../../../docs/diagrams/la-passion-architecture-and-flows.drawio), updated [`la-passion-2-artigo.md`](../../../docs/article/la-passion-2-artigo.md), and ran `gdocs` 3-way sync + ABNT `3, 2, 3, 2` / `Times New Roman` verification.
+3. **Living `draw.io` & Google Docs Sync:** Updated Diagram 1 (`Componentized Architecture`, now [`01-componentized-architecture.drawio.svg`](../../../docs/diagrams/01-componentized-architecture.drawio.svg)), updated [`la-passion-2-artigo.md`](../../../docs/article/la-passion-2-artigo.md), and ran `gdocs` 3-way sync + ABNT `3, 2, 3, 2` / `Times New Roman` verification.
 4. `make check` passed and `README.md`, `CHANGELOG.md`, and [v0.0.1.md](../../history/releases/v0.0.1.md) reflect `v0.0.1`.

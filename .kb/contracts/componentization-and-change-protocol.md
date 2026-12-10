@@ -75,7 +75,7 @@ To prevent cascading breakage or schedule delays across subsequent stages:
 
 ### Step 5 — Commit Governance, Diagram & Article Updates Atomically
 - Update `.kb/history/CHANGELOG.md` and root `README.md`.
-- If the change alters module topology, user flows, or service pipelines, update [`docs/diagrams/la-passion-architecture-and-flows.drawio`](../../docs/diagrams/la-passion-architecture-and-flows.drawio) (`docs(diagrams): ...`) and synchronize [`docs/article/la-passion-2-artigo.md`](../../docs/article/la-passion-2-artigo.md) with the online Google Doc mirror (`13uSjBf5HrL5qaY6BzxeqGbD9JQCA3vQIQu3p654nM7M`) per [living-docs-article-and-diagrams-contract.md](./living-docs-article-and-diagrams-contract.md) (`docs(article): ...`).
+- If the change alters module topology, user flows, or service pipelines, update the matching `docs/diagrams/*.drawio.svg` diagrams ([`01-componentized-architecture.drawio.svg`](../../docs/diagrams/01-componentized-architecture.drawio.svg), [`02-end-user-and-demo-flow.drawio.svg`](../../docs/diagrams/02-end-user-and-demo-flow.drawio.svg), [`03-backend-service-and-clustering-flow.drawio.svg`](../../docs/diagrams/03-backend-service-and-clustering-flow.drawio.svg)) (`docs(diagrams): ...`) and synchronize [`docs/article/la-passion-2-artigo.md`](../../docs/article/la-passion-2-artigo.md) with the online Google Doc mirror (`13uSjBf5HrL5qaY6BzxeqGbD9JQCA3vQIQu3p654nM7M`) per [living-docs-article-and-diagrams-contract.md](./living-docs-article-and-diagrams-contract.md) (`docs(article): ...`).
 - Create dedicated atomic documentation commit(s) **before** mixing in implementation code.
 
 ### Step 6 — Implement in Component-Scoped Atomic Commits

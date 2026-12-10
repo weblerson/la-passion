@@ -42,5 +42,5 @@ Replace v1.0's fragile raw-SQL prototype with a production-grade, strictly isola
 
 ## 3. Non-Blocking Isolation, `draw.io` & Living Paper Deliverables
 - All SQL/Hibernate details remain strictly inside `lp-persistence`; repository ports and `/v1` JSON DTOs shield `M2` and `M3` completely.
-- **`draw.io` Sync (`docs(diagrams)`):** Update Tab 1 (`lp-persistence` / PostGIS badges) and Tab 3 (`Pipeline A — Ingestion` & `Pipeline C — LGPD Erasure`) in [`la-passion-architecture-and-flows.drawio`](../../../docs/diagrams/la-passion-architecture-and-flows.drawio).
+- **`draw.io` Sync (`docs(diagrams)`):** Update Architecture (`lp-persistence` / PostGIS badges in [`01-componentized-architecture.drawio.svg`](../../../docs/diagrams/01-componentized-architecture.drawio.svg)) and Service Flow (`Pipeline A — Ingestion` & `Pipeline C — LGPD Erasure` in [`03-backend-service-and-clustering-flow.drawio.svg`](../../../docs/diagrams/03-backend-service-and-clustering-flow.drawio.svg)).
 - **Article & Google Docs Sync (`docs(article)`):** Update Sections `2.1`, `2.3`, and `2.4.1` (*Tratamento de Dados, Multi-Tenancy e Privacidade*) of [`la-passion-2-artigo.md`](../../../docs/article/la-passion-2-artigo.md) with real `@TenantId` isolation and idempotent `RETURNING *` ingestion verification, then 3-way sync to Google Doc `13uSjBf5HrL5qaY6BzxeqGbD9JQCA3vQIQu3p654nM7M`.
