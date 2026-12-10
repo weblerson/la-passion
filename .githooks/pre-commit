@@ -4,7 +4,7 @@
 #   2. Blocks accidental .env / private key / credential commits
 #   3. Enforces commit atomicity (no mixing backend + client runtime code; size guard)
 #   4. Enforces Hexagonal & Wasm component firewalls on staged Java/Dart files
-#   5. Validates .drawio XML structure/edges & Google-Docs-safe article markdown
+#   5. Validates .drawio.svg dual SVG+mxfile structure/edges & Google-Docs-safe article markdown
 #   6. Validates .kb/ contract->CHANGELOG sync & relative markdown links
 
 set -eu
@@ -65,7 +65,7 @@ for f in $staged_files; do
     case "$f" in
         docs/article/*.md) has_article=1; has_md=1 ;;
         *.md) has_md=1 ;;
-        *.drawio) has_drawio=1 ;;
+        *.drawio|*.drawio.svg) has_drawio=1 ;;
     esac
 done
 
@@ -106,13 +106,25 @@ for f in $staged_files; do
     esac
 done
 
-# 5. Validate draw.io XML structure & edge integrity
+# 5. Validate *.drawio.svg dual SVG + embedded mxfile structure & edge integrity
 if [ "$has_drawio" -eq 1 ] && command -v python3 >/dev/null 2>&1; then
     python3 -c '
 import glob, sys, xml.etree.ElementTree as ET
-for fp in glob.glob("docs/diagrams/*.drawio"):
-    tree = ET.parse(fp)
-    diagrams = tree.getroot().findall("diagram")
+svg_ns = "{http://www.w3.org/2000/svg}"
+legacy = glob.glob("docs/diagrams/*.drawio")
+if legacy:
+    print(f"ERROR [pre-commit]: Legacy .drawio files forbidden; use *.drawio.svg: {legacy}")
+    sys.exit(1)
+for fp in glob.glob("docs/diagrams/*.drawio.svg"):
+    svg = ET.parse(fp).getroot()
+    if "content" not in svg.attrib:
+        print(f"ERROR [pre-commit]: {fp} missing embedded mxfile content attribute.")
+        sys.exit(1)
+    if not (svg.findall(f".//{svg_ns}rect") or svg.findall(f".//{svg_ns}path") or svg.findall(f".//{svg_ns}polygon")) or not svg.findall(f".//{svg_ns}text"):
+        print(f"ERROR [pre-commit]: {fp} missing rendered SVG geometry or text.")
+        sys.exit(1)
+    mxfile = ET.fromstring(svg.attrib["content"])
+    diagrams = mxfile.findall("diagram")
     if not diagrams:
         print(f"ERROR [pre-commit]: {fp} contains zero <diagram> tabs.")
         sys.exit(1)

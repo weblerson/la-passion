@@ -28,17 +28,27 @@ check-kb: ## Validate .kb/ structure and all relative Markdown links
 	and not os.path.exists(os.path.normpath(os.path.join(dp, m.group(1).split("#")[0].replace("%20", " "))))]; \
 	print("ERROR: Broken links:", broken) or sys.exit(1) if broken else print("KB & Markdown links OK.")'
 
-check-diagrams: ## Validate draw.io XML syntax, unique cell IDs, and edge endpoints
+check-diagrams: ## Validate *.drawio.svg dual SVG+mxfile syntax, unique cell IDs, and edge endpoints
 	@python3 -c 'import glob, sys, xml.etree.ElementTree as ET; \
-	files = glob.glob("docs/diagrams/*.drawio"); \
-	assert files, "No .drawio files found in docs/diagrams/"; \
-	[([sys.exit(f"Duplicate IDs in {fp}") for d in ET.parse(fp).getroot().findall("diagram") \
+	svg_ns = "{http://www.w3.org/2000/svg}"; \
+	legacy = glob.glob("docs/diagrams/*.drawio"); \
+	assert not legacy, f"Legacy .drawio files forbidden; migrate to *.drawio.svg: {legacy}"; \
+	files = sorted(glob.glob("docs/diagrams/*.drawio.svg")); \
+	assert files, "No *.drawio.svg files found in docs/diagrams/"; \
+	[sys.exit(f"Missing SVG geometry/text or content attribute in {fp}") for fp in files \
+	for svg in [ET.parse(fp).getroot()] \
+	if "content" not in svg.attrib \
+	or not (svg.findall(f".//{svg_ns}rect") or svg.findall(f".//{svg_ns}path") or svg.findall(f".//{svg_ns}polygon")) \
+	or not svg.findall(f".//{svg_ns}text")]; \
+	[sys.exit(f"No <diagram> tabs in embedded mxfile of {fp}") for fp in files \
+	if not ET.fromstring(ET.parse(fp).getroot().attrib["content"]).findall("diagram")]; \
+	[([sys.exit(f"Duplicate IDs in {fp}") for d in ET.fromstring(ET.parse(fp).getroot().attrib["content"]).findall("diagram") \
 	if len([c.attrib["id"] for c in d.findall(".//mxCell")]) != len({c.attrib["id"] for c in d.findall(".//mxCell")})], \
-	[sys.exit(f"Dangling edge in {fp}") for d in ET.parse(fp).getroot().findall("diagram") \
+	[sys.exit(f"Dangling edge in {fp}") for d in ET.fromstring(ET.parse(fp).getroot().attrib["content"]).findall("diagram") \
 	for ids in [{c.attrib["id"] for c in d.findall(".//mxCell")}] \
 	for c in d.findall(".//mxCell") if c.attrib.get("edge") == "1" \
 	for ep in ("source", "target") if ep in c.attrib and c.attrib[ep] not in ids]) for fp in files]; \
-	print(f"draw.io diagrams OK ({len(files)} file(s) verified).")'
+	print(f"drawio.svg diagrams OK ({len(files)} file(s) verified).")'
 
 check-article: ## Validate living PT-BR academic article for Google Docs sync safety
 	@python3 -c 'import glob, re, sys; \
